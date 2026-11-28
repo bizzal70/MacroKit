@@ -965,14 +965,17 @@ ns.SETS.HUNTER = {
 /cast [nopet] Call Pet; [@pet,dead] Revive Pet; Mend Pet]]),
         -- Its own icon (the pet bar's Attack paw): when the pet is out the
         -- macro casts nothing, so #showtooltip has no spell to show.
-        M("Pet Attack", "Sends your pet in; Shift brings it back",
-          "Sends your pet at the enemy under your mouse, else your target, else the nearest enemy (it targets it for you), without you pulling or shooting, so your pet can start the fight and hold it. If your pet isn't out, the first press calls it."
-          .. " Hold Shift to bring your pet back to you, or Ctrl to make it stay where it is.",
+        -- One button both ways: while the pet has a live enemy targeted it
+        -- comes back, otherwise it goes in. The game answers pet orders on a
+        -- later frame, so both lines see the pet as it was before the press.
+        M("Pet Attack", "Press to send your pet in, again to call it back",
+          "Press it to send your pet at the enemy under your mouse, else your target, else the nearest enemy (it targets it for you), without you pulling or shooting. Press it again while your pet is fighting to call it back to you. If your pet isn't out, the first press calls it."
+          .. " Hold Shift to call it back, or Ctrl to make it stay. To move your pet to a new enemy straight away, use Shoot.",
           { "Call Pet" }, [[
 #showtooltip
-/petfollow [mod:shift]
+/petfollow [mod:shift][@pettarget,harm,nodead]
 /petstay [mod:ctrl]
-/stopmacro [mod]
+/stopmacro [mod][@pettarget,harm,nodead]
 /cast [nopet] Call Pet
 /target [@mouseover,harm,nodead]
 /targetenemy [noharm][dead]

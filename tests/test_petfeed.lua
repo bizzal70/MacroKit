@@ -101,5 +101,9 @@ for _, macro in ipairs(ns.SETS.HUNTER.shared) do if macro.name == "Pet Attack" t
 check(attack and attack.body:find("/petattack", 1, true) and attack.body:find("/petfollow [mod:shift]", 1, true)
     and attack.body:find("/petstay [mod:ctrl]", 1, true) and attack.body:find("/cast [nopet] Call Pet", 1, true)
     and not attack.body:find("startattack", 1, true), "Pet Attack sends only the pet; Shift recalls it, Ctrl makes it stay")
+check(attack.body:find("/petfollow [mod:shift][@pettarget,harm,nodead]", 1, true)
+    and attack.body:find("/stopmacro [mod][@pettarget,harm,nodead]", 1, true)
+    and attack.body:find("/stopmacro", 1, true) < attack.body:find("/petattack", 1, true),
+    "pressed again while the pet is fighting, it calls the pet back instead of sending it")
 check(ns.AddOne(attack) and MACROS[GetMacroIndexByName("Pet Attack")].icon == "Ability_GhoulFrenzy",
     "it is added with the pet bar's Attack icon")

@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.15.1
+
+- **Pet Attack is one button both ways:** press it to send your pet in, press it again while your pet is fighting to call it back. Shift (back) and Ctrl (stay) still work. A Pet Attack you already added is updated by itself, unless you changed it. To move your pet to a new enemy straight away, use Shoot, which always sends it at your target.
+
 ## 0.15.0
 
 - **New hunter macro, Pet Attack:** sends your pet at the enemy under your mouse, else your target, else the nearest enemy, without you pulling or shooting, so your pet can open the fight and hold it. If your pet isn't out, the first press calls it. Hold Shift to bring your pet back, Ctrl to make it stay. It has the pet bar's Attack paw as its icon. Offered for every hunter spec; added only when you ask (or by itself if you have that on).
