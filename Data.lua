@@ -34,8 +34,8 @@ local addonName, ns = ...
 ns.SETS = {}
 
 -- A macro: name, one-line description, how it works, spells, body.
-local function M(name, desc, how, spells, body)
-    return { name = name, desc = desc, how = how, spells = spells, body = body }
+local function M(name, desc, how, spells, body, icon)
+    return { name = name, desc = desc, how = how, spells = spells, body = body, icon = icon }
 end
 
 -- In Forever, Judgement does not use up the seal, so no macro re-seals.
@@ -963,6 +963,20 @@ ns.SETS.HUNTER = {
           { "Call Pet" }, [[
 #showtooltip
 /cast [nopet] Call Pet; [@pet,dead] Revive Pet; Mend Pet]]),
+        -- Its own icon (the pet bar's Attack paw): when the pet is out the
+        -- macro casts nothing, so #showtooltip has no spell to show.
+        M("Pet Attack", "Sends your pet in; Shift brings it back",
+          "Sends your pet at the enemy under your mouse, else your target, else the nearest enemy (it targets it for you), without you pulling or shooting, so your pet can start the fight and hold it. If your pet isn't out, the first press calls it."
+          .. " Hold Shift to bring your pet back to you, or Ctrl to make it stay where it is.",
+          { "Call Pet" }, [[
+#showtooltip
+/petfollow [mod:shift]
+/petstay [mod:ctrl]
+/stopmacro [mod]
+/cast [nopet] Call Pet
+/target [@mouseover,harm,nodead]
+/targetenemy [noharm][dead]
+/petattack]], "Ability_GhoulFrenzy"),
         M("Trap", "Freezing Trap; Shift for Frost, Ctrl for Explosive",
           "Places Freezing Trap. Hold Shift for Frost Trap or Ctrl for Explosive Trap. In Forever traps can be placed in combat and all share one 30 second cooldown.",
           { "Freezing Trap" }, [[

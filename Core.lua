@@ -459,7 +459,8 @@ function ns.AddOne(macro)
         return false
     end
     local body = macro == ns.BUFF_MACRO and ns.BuffMacroBody() or macro.body
-    local ok, index = pcall(CreateMacro, macro.name, ICON, body, true)
+    local ok, index = pcall(CreateMacro, macro.name, macro.icon or ICON, body, true)
+    if not ok and macro.icon then ok, index = pcall(CreateMacro, macro.name, ICON, body, true) end
     if ok and index then
         ns.char.made[macro.name] = true
         ns.char.written[macro.name] = body
@@ -500,7 +501,8 @@ function ns.Install(quiet, auto)
             noRoom[#noRoom + 1] = macro.name
         else
             local body = macro == ns.BUFF_MACRO and ns.BuffMacroBody() or macro.body
-            local ok, index = pcall(CreateMacro, macro.name, ICON, body, true)
+            local ok, index = pcall(CreateMacro, macro.name, macro.icon or ICON, body, true)
+            if not ok and macro.icon then ok, index = pcall(CreateMacro, macro.name, ICON, body, true) end
             if ok and index then
                 added[#added + 1] = macro.name
                 ns.char.made[macro.name] = true

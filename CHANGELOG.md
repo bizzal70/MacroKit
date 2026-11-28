@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.15.0
+
+- **New hunter macro, Pet Attack:** sends your pet at the enemy under your mouse, else your target, else the nearest enemy, without you pulling or shooting, so your pet can open the fight and hold it. If your pet isn't out, the first press calls it. Hold Shift to bring your pet back, Ctrl to make it stay. It has the pet bar's Attack paw as its icon. Offered for every hunter spec; added only when you ask (or by itself if you have that on).
+
 ## 0.14.1
 
 - The window's Position button for the missing-buffs row now sits on its own line under its tick box, so the tick box's words no longer run under it.

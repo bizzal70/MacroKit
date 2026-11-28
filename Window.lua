@@ -102,6 +102,7 @@ local function ClassColour(class)
 end
 
 local function Icon(macro)
+    if macro.icon then return "Interface\\Icons\\" .. macro.icon end
     local spell = macro.spells and macro.spells[1]
     if spell and C_Spell and C_Spell.GetSpellTexture then
         local ok, icon = pcall(C_Spell.GetSpellTexture, spell)

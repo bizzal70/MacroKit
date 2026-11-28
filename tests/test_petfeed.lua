@@ -93,3 +93,13 @@ CLASS = "HUNTER"
 GetPetHappiness = nil
 Fire("UNIT_HAPPINESS", "pet")
 check(Body() == ns.PET_NORMAL, "a game without pet happiness leaves the macro alone")
+
+-- Pet Attack: the pet goes in without you; Shift brings it back.
+CLASS = "HUNTER"
+local attack
+for _, macro in ipairs(ns.SETS.HUNTER.shared) do if macro.name == "Pet Attack" then attack = macro end end
+check(attack and attack.body:find("/petattack", 1, true) and attack.body:find("/petfollow [mod:shift]", 1, true)
+    and attack.body:find("/petstay [mod:ctrl]", 1, true) and attack.body:find("/cast [nopet] Call Pet", 1, true)
+    and not attack.body:find("startattack", 1, true), "Pet Attack sends only the pet; Shift recalls it, Ctrl makes it stay")
+check(ns.AddOne(attack) and MACROS[GetMacroIndexByName("Pet Attack")].icon == "Ability_GhoulFrenzy",
+    "it is added with the pet bar's Attack icon")

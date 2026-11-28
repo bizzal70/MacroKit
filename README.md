@@ -66,7 +66,7 @@ Each class has macros for every spec, plus a few for each talent tree. Hover a m
 
 **Hunter**
 
-- Every spec: Shoot, Mark, Sting, Arcane Shot, Aimed Shot, Multi-Shot, Concussive, Pet, Trap, Melee, Aspect, Lacerate.
+- Every spec: Shoot, Mark, Sting, Arcane Shot, Aimed Shot, Multi-Shot, Concussive, Pet, Pet Attack, Trap, Melee, Aspect, Lacerate.
 - Beast Mastery: Bestial Wrath, Intimidation, Hawk.
 - Marksmanship: Scatter Shot, Sniper Shot.
 - Survival: Deterrence, Counterattack, Strider Kick.
