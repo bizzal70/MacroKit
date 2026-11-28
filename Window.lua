@@ -16,7 +16,7 @@ local ROW_HEIGHT = 36
 local TAB_TOP = HEADER_HEIGHT + 40      -- the tabs sit under the class line
 local TAB_HEIGHT = 26
 local LIST_TOP = TAB_TOP + TAB_HEIGHT + 8
-local FOOTER_HEIGHT = 96
+local FOOTER_HEIGHT = 120
 local HOW_HEIGHT = 84                    -- the How it works panel under the list
 -- Shown in the How it works panel while no macro is hovered: how to get
 -- a macro onto an action bar, then how to read about one.
@@ -544,7 +544,7 @@ local function CreateWindow()
     staleBar:Hide()
 
     addAllButton = TextButton(window, 170, "Add all missing", function() ns.Install(false) end)
-    addAllButton:SetPoint("BOTTOMLEFT", PADDING, 62)
+    addAllButton:SetPoint("BOTTOMLEFT", PADDING, 86)
     -- Deleting asks for a second press, within 4 seconds.
     removeButton = TextButton(window, 200, "Remove MacroKit's macros", function()
         if removeArmed then
@@ -561,7 +561,7 @@ local function CreateWindow()
             end
         end)
     end)
-    removeButton:SetPoint("BOTTOMRIGHT", -PADDING, 62)
+    removeButton:SetPoint("BOTTOMRIGHT", -PADDING, 86)
 
     -- A tick box row: label, where, and what a click does.
     local function TickBox(text, y, onClick)
@@ -583,19 +583,19 @@ local function CreateWindow()
         row:SetScript("OnClick", onClick)
         return row
     end
-    autoBox = TickBox("Add new macros by themselves as I learn their spells", 34, function()
+    autoBox = TickBox("Add new macros by themselves as I learn their spells", 58, function()
         SlashCmdList.MACROKIT(ns.char.auto and "auto off" or "auto on")
     end)
-    buffBox = TickBox("Show my missing buffs and tracking", 12, function()
+    buffBox = TickBox("Show my missing buffs and tracking", 36, function()
         SlashCmdList.MACROKIT("buffs")
     end)
-    buffBox:SetWidth(200)
     -- Steps the buff row through set spots on screen: works with a gamepad.
+    -- On its own line under its tick box, so a long label never runs into it.
     buffSpotButton = TextButton(window, 220, "Position", function()
         ns.NextBuffSpot()
         ns.RefreshWindow()
     end)
-    buffSpotButton:SetPoint("BOTTOMRIGHT", -PADDING, 10)
+    buffSpotButton:SetPoint("BOTTOMLEFT", PADDING + 24, 10)
 end
 
 function ns.ToggleWindow()

@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.14.1
+
+- The window's Position button for the missing-buffs row now sits on its own line under its tick box, so the tick box's words no longer run under it.
+
 ## 0.14.0
 
 - **Keeps room for your own macros:** adding macros by itself now always leaves 3 of your 18 character macro slots free, for macros you make and other addons' (GamepadMacros' Heal Me, Heal Nearest and Buff Nearest). It says once which macros it held back; add them from the window if you want them.
