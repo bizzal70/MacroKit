@@ -101,7 +101,7 @@ Each class has macros for every spec, plus a few for each talent tree. Hover a m
 
 **Warlock**
 
-- Every spec: Shadow Bolt, Corruption, Agony, Curse, Immolate, Fear, Banish, Drain, Death Coil.
+- Every spec: Shadow Bolt, Pet Attack, Corruption, Agony, Curse, Immolate, Fear, Banish, Drain, Death Coil.
 - Affliction: Siphon Life, Exhaustion, Big Agony, Wrack.
 - Demonology: Quick Demon, Sacrifice, Soul Link.
 - Destruction: Conflagrate, Shadowburn, Havoc, Incinerate.

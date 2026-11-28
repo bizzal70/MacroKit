@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.15.2
+
+- **Pet Attack for warlocks too:** press it to send your demon in, again while it fights to call it back (Shift: back, Ctrl: stay). Unlike the hunter's, it never summons: with no demon out it does nothing, as summoning is a long cast that can cost a Soul Shard. Offered for every warlock spec; added only when you ask (or by itself if you have that on).
+
 ## 0.15.1
 
 - **Pet Attack is one button both ways:** press it to send your pet in, press it again while your pet is fighting to call it back. Shift (back) and Ctrl (stay) still work. A Pet Attack you already added is updated by itself, unless you changed it. To move your pet to a new enemy straight away, use Shoot, which always sends it at your target.

@@ -20,7 +20,7 @@ for class, set in pairs(ns.SETS) do
             assert(macro.how and #macro.how > 40, class .. ": no explanation of how " .. macro.name .. " works")
             assert(not macro.body:find("^%s") and not macro.body:find("%s$"), "stray space around " .. macro.name)
             assert(macro.spells and #macro.spells > 0, "no spells listed for " .. macro.name)
-            for _, spell in ipairs(macro.spells) do
+            for _, spell in ipairs(macro.gate and {} or macro.spells) do
                 assert(macro.body:find(spell, 1, true), macro.name .. " lists " .. spell .. " but does not cast it")
             end
         end

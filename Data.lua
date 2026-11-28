@@ -38,6 +38,12 @@ local function M(name, desc, how, spells, body, icon)
     return { name = name, desc = desc, how = how, spells = spells, body = body, icon = icon }
 end
 
+-- A macro whose spells only say when it's offered (it casts none of them).
+local function Gate(macro)
+    macro.gate = true
+    return macro
+end
+
 -- In Forever, Judgement does not use up the seal, so no macro re-seals.
 ns.SETS.PALADIN = {
     shared = {
@@ -1212,6 +1218,19 @@ ns.SETS.WARLOCK = {
 /petattack [harm,nodead]
 /startattack [harm,nodead]
 /cast [@mouseover,harm,nodead][] Shadow Bolt]]),
+        -- As the hunter's: one button both ways. It never summons (a long
+        -- cast that can cost a Soul Shard); with no demon out it does nothing.
+        Gate(M("Pet Attack", "Press to send your demon in, again to call it back",
+          "Press it to send your demon at the enemy under your mouse, else your target, else the nearest enemy (it targets it for you), without you casting anything. Press it again while your demon is fighting to call it back to you."
+          .. " Hold Shift to call it back, or Ctrl to make it stay. To move your demon to a new enemy straight away, use Shadow Bolt.",
+          { "Summon Imp" }, [[
+#showtooltip
+/petfollow [mod:shift][@pettarget,harm,nodead]
+/petstay [mod:ctrl]
+/stopmacro [mod][@pettarget,harm,nodead][nopet]
+/target [@mouseover,harm,nodead]
+/targetenemy [noharm][dead]
+/petattack]], "Ability_GhoulFrenzy")),
         M("Corruption", "Corruption on mouseover or target",
           "Casts Corruption on the enemy under your mouse, else your target, so you can spread it without changing target.",
           { "Corruption" }, [[

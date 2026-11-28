@@ -107,3 +107,10 @@ check(attack.body:find("/petfollow [mod:shift][@pettarget,harm,nodead]", 1, true
     "pressed again while the pet is fighting, it calls the pet back instead of sending it")
 check(ns.AddOne(attack) and MACROS[GetMacroIndexByName("Pet Attack")].icon == "Ability_GhoulFrenzy",
     "it is added with the pet bar's Attack icon")
+
+-- Warlocks get it too, without summoning.
+local demon
+for _, macro in ipairs(ns.SETS.WARLOCK.shared) do if macro.name == "Pet Attack" then demon = macro end end
+check(demon and demon.body:find("/petattack", 1, true) and demon.body:find("[@pettarget,harm,nodead]", 1, true)
+    and not demon.body:find("Summon", 1, true) and not demon.body:find("Call Pet", 1, true) and demon.icon == "Ability_GhoulFrenzy",
+    "warlocks get Pet Attack too, which never summons a demon")
