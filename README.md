@@ -140,6 +140,10 @@ Each class has macros for every spec, plus a few for each talent tree. Hover a m
 
 With a game controller, the **B** button closes the MacroKit window, like the X and Escape do. While a window is open, B closes it; once it is closed, B goes back to whatever you have it set to. When a fight starts, B goes straight back to its usual job, even with the window open.
 
+## Other languages
+
+MacroKit works on English game clients only for now: its macros are written with English spell names, which the game does not recognise in other languages. Support for other languages is planned.
+
 ## More from this author
 
 Other small addons for World of Warcraft: Forever, all free:
