@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.16.0
+
+- **Found a bug? Copy it:** when MacroKit hits a Lua error it now notes it (the last 25, repeats counted rather than repeated) and says so in chat once. `/macrokit errors` lists them, `/macrokit errors copy` opens them ready to copy into a comment on CurseForge or an issue on GitHub, and `/macrokit errors clear` empties the log. The game's own error handling is unchanged.
+
 ## 0.15.2
 
 - **Pet Attack for warlocks too:** press it to send your demon in, again while it fights to call it back (Shift: back, Ctrl: stay). Unlike the hunter's, it never summons: with no demon out it does nothing, as summoning is a long cast that can cost a Soul Shard. Offered for every warlock spec; added only when you ask (or by itself if you have that on).

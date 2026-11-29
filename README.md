@@ -144,6 +144,10 @@ With a game controller, the **B** button closes the MacroKit window, like the X 
 
 MacroKit works on English game clients only for now: its macros are written with English spell names, which the game does not recognise in other languages. Support for other languages is planned.
 
+## Found a bug?
+
+If something goes wrong, MacroKit notes the Lua error and says so in chat once. Type `/macrokit errors` to see what it noted, or `/macrokit errors copy` to open it ready to copy (Ctrl+C), then paste it into a comment on the addon's CurseForge page or an [issue on GitHub](https://github.com/bizzal70/MacroKit/issues). Read it first: it can name items or characters. `/macrokit errors clear` empties the log.
+
 ## More from this author
 
 Other small addons for World of Warcraft: Forever, all free:
