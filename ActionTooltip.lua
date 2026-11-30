@@ -54,6 +54,6 @@ end
 -- Action buttons show their tooltip with GameTooltip:SetAction(slot).
 if GameTooltip and type(GameTooltip.SetAction) == "function" then
     hooksecurefunc(GameTooltip, "SetAction", function(tooltip, slot)
-        pcall(AddExplanation, tooltip, slot)
+        ns.Try("AddExplanation", AddExplanation, tooltip, slot)
     end)
 end

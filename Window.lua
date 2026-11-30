@@ -639,7 +639,7 @@ local function RegisterSettings()
     local category = Settings.RegisterCanvasLayoutCategory(panel, "MacroKit")
     Settings.RegisterAddOnCategory(category)
 end
-pcall(RegisterSettings)
+ns.Try("RegisterSettings", RegisterSettings)
 
 -- The action bars changing: the To bar buttons follow.
 local barWatcher = CreateFrame("Frame")
