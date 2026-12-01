@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.17.0
+
+- **Spell names corrected for you, behind the scenes:** if your spellbook has one of MacroKit's spells under a different name (Forever renamed it, or it differs only in capitals, punctuation or a rank), MacroKit now recognises it, offers the macro, and writes the macro with your spellbook's name so it casts. It matches by the spell's ID first, then by name, and guesses from a near spelling only when the game has never heard of the original name and exactly one spell in your spellbook is that close (never one of MacroKit's other spells). Macros MacroKit added that you haven't changed are corrected quietly; ones you've edited are left alone. `/macrokit spells` lists any names it matched, should you ever want to report one.
+
 ## 0.16.2
 
 - **Spells you've learned are seen more reliably:** on an Enhancement shaman, MacroKit didn't see Ghost Wolf or Rage of the Farseer as learned, so it never offered their macros (thanks, Turnpulse). Forever can give a spell's name a different ID from the one in your spellbook, and MacroKit asked the game only one way. Now it asks every way the game offers, and if those all say no, it looks the spell up in your spellbook by name (learned spells only, not the greyed-out ones still to come or another spec's). This can help any class whose spells were missed the same way.

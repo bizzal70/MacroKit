@@ -140,7 +140,7 @@ local function ShowTooltip(row)
         GameTooltip:AddLine(macro.desc, 1, 1, 1, true)
     end
     GameTooltip:AddLine(" ")
-    for line in (macro.body .. "\n"):gmatch("(.-)\n") do
+    for line in ((macro == ns.BUFF_MACRO and macro.body or ns.BodyFor(macro)) .. "\n"):gmatch("(.-)\n") do
         GameTooltip:AddLine(line, 0.6, 0.8, 1)
     end
     GameTooltip:AddLine(" ")

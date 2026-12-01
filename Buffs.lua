@@ -73,7 +73,7 @@ ns.TRACKING = { "Find Herbs", "Find Minerals", "Find Fish", "Find Treasure" }
 -- The first learned spell of a list, or nil.
 local function FirstLearned(list)
     for _, spell in ipairs(list or {}) do
-        if ns.Learned(spell) then return spell end
+        if ns.Learned(spell) then return ns.GameName(spell) or spell end
     end
 end
 

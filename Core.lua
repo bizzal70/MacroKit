@@ -40,6 +40,7 @@ local defaults = {
     done = {},     -- spec ID (or "any") -> true once it has been offered
     made = {},     -- macro name -> true for each macro MacroKit added
     written = {},  -- macro name -> the text MacroKit last gave it
+    renamed = {},  -- spell name in Data.lua -> the name this character's spellbook gives it
 }
 
 function ns.Print(msg)
@@ -49,12 +50,14 @@ end
 -- The names of the spells in this character's spellbook (learned ones
 -- only: not the greyed-out ones still to come, nor another spec's), read
 -- at most every couple of seconds. false when the spellbook can't be read.
+-- Each entry: the name as the game writes it, plus every spell ID it goes
+-- by (its own, the base spell it overrides and the spell overriding it).
 local book, bookRead
 local function SpellbookNames()
     local now = type(GetTime) == "function" and GetTime() or 0
     if book ~= nil and bookRead and now - bookRead < 2 then return book end
     bookRead = now
-    local names = {}
+    local names, actual, ids = {}, {}, {}
     local ok = pcall(function()
         local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
         local future = Enum and Enum.SpellBookItemType and Enum.SpellBookItemType.FutureSpell
@@ -65,12 +68,23 @@ local function SpellbookNames()
                     local item = C_SpellBook.GetSpellBookItemInfo and C_SpellBook.GetSpellBookItemInfo(index, bank)
                     local learned = not (type(item) == "table" and ((future and item.itemType == future) or item.isOffSpec))
                     local name = learned and C_SpellBook.GetSpellBookItemName(index, bank)
-                    if type(name) == "string" then names[name:lower()] = true end
+                    if type(name) == "string" then
+                        names[name:lower()] = true
+                        actual[#actual + 1] = name
+                        local id = type(item) == "table" and (item.spellID or item.actionID) or nil
+                        if type(id) == "number" then
+                            ids[id] = name
+                            local okBase, base = pcall(function() return FindBaseSpellByID and FindBaseSpellByID(id) end)
+                            if okBase and type(base) == "number" then ids[base] = ids[base] or name end
+                            local okOver, over = pcall(function() return C_Spell.GetOverrideSpell and C_Spell.GetOverrideSpell(id) end)
+                            if okOver and type(over) == "number" then ids[over] = ids[over] or name end
+                        end
+                    end
                 end
             end
         end
     end)
-    book = ok and next(names) and names or false
+    book = ok and next(names) and { lower = names, actual = actual, ids = ids, resolved = {} } or false
     return book
 end
 function ns.ForgetSpellbook() book, bookRead = nil, nil end
@@ -100,7 +114,122 @@ end
 local function InBook(name)
     local names = SpellbookNames()
     if not names then return nil end
-    return names[tostring(name):lower()] == true
+    return names.lower[tostring(name):lower()] == true
+end
+
+----------------------------------------------------------------------------
+-- Names corrected in the background. Data.lua names each spell the way we
+-- believe Forever does; when the character's spellbook has it under
+-- another name (renamed, a rank in the name, different punctuation or
+-- capitals), the macro is offered anyway and written with the spellbook's
+-- name, so it casts. Nothing is said in chat; /macrokit spells lists them.
+----------------------------------------------------------------------------
+
+-- Lower case, without "Rank 3", punctuation or spaces.
+local function Plain(name)
+    return (tostring(name):lower():gsub("%(%s*rank%s*%d+%s*%)", ""):gsub("rank%s*%d+", ""):gsub("[^%w]", ""))
+end
+
+local function Distance(a, b)
+    if math.abs(#a - #b) > 2 then return 99 end
+    local previous = {}
+    for j = 0, #b do previous[j] = j end
+    for i = 1, #a do
+        local current = { [0] = i }
+        for j = 1, #b do
+            local cost = a:sub(i, i) == b:sub(j, j) and 0 or 1
+            current[j] = math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost)
+        end
+        previous = current
+    end
+    return previous[#b]
+end
+
+-- Every spell name Data.lua uses for this character's class: a near
+-- spelling is never taken for one of these (Holy Light is not Holy Might).
+local function ClassSpellNames()
+    local names = {}
+    local class = select(2, UnitClass("player"))
+    local set = ns.SETS and ns.SETS[class]
+    local function Add(list)
+        for _, macro in ipairs(list or {}) do
+            for _, spell in ipairs(macro.spells or {}) do names[Plain(spell)] = true end
+        end
+    end
+    if set then
+        Add(set.shared)
+        for _, list in pairs(set.specs or {}) do Add(list) end
+    end
+    return names
+end
+
+-- The name this character's spellbook gives a spell Data.lua names, or nil
+-- when the spellbook doesn't have it (or can't be read).
+function ns.GameName(name)
+    local names = SpellbookNames()
+    if not names or type(name) ~= "string" then return nil end
+    local known = names.resolved[name]
+    if known ~= nil then return known or nil end
+    local found
+    if names.lower[name:lower()] then
+        for _, actual in ipairs(names.actual) do
+            if actual:lower() == name:lower() then found = actual; break end
+        end
+    end
+    -- The same spell by ID, under another name.
+    local heard = C_Spell and C_Spell.GetSpellInfo and select(2, pcall(C_Spell.GetSpellInfo, name))
+    local id = type(heard) == "table" and heard.spellID or nil
+    if not found and id then
+        found = names.ids[id]
+        if not found then
+            for _, other in ipairs({ FindBaseSpellByID or false, C_Spell and C_Spell.GetOverrideSpell or false }) do
+                if other then
+                    local ok, otherID = pcall(other, id)
+                    if ok and type(otherID) == "number" and names.ids[otherID] then found = names.ids[otherID]; break end
+                end
+            end
+        end
+    end
+    -- The same name but for capitals, punctuation or a rank.
+    if not found then
+        local plain = Plain(name)
+        for _, actual in ipairs(names.actual) do
+            if Plain(actual) == plain then found = actual; break end
+        end
+    end
+    -- A near spelling, only for a name the game has never heard of, and only
+    -- when exactly one spell in the spellbook is that close.
+    if not found and not id and #Plain(name) >= 6 then
+        local plain, ours, best, count = Plain(name), ClassSpellNames(), nil, 0
+        for _, actual in ipairs(names.actual) do
+            local other = Plain(actual)
+            if not ours[other] and Distance(plain, other) <= 2 then
+                if best ~= actual then count = count + 1; best = actual end
+            end
+        end
+        if count == 1 then found = best end
+    end
+    -- A macro casts a spell by its name alone, without "(Rank 1)".
+    if found then found = (found:gsub("%s*%(%s*[Rr]ank%s*%d+%s*%)%s*$", "")) end
+    names.resolved[name] = found or false
+    if ns.char then
+        ns.char.renamed = ns.char.renamed or {}
+        ns.char.renamed[name] = (found and found ~= name) and found or nil
+    end
+    return found
+end
+
+-- A macro's text with each spell written the way this character's
+-- spellbook names it.
+function ns.BodyFor(macro)
+    local body = macro.body or ""
+    for _, spell in ipairs(macro.spells or {}) do
+        local actual = ns.GameName(spell)
+        if actual and actual ~= spell then
+            body = body:gsub(spell:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"), (actual:gsub("%%", "%%%%")))
+        end
+    end
+    return body
 end
 
 -- Whether this character knows a spell, by name. A name neither the client
@@ -109,10 +238,10 @@ function ns.Knows(name)
     if not (C_Spell and C_Spell.GetSpellInfo) then return true end
     local ok, info = pcall(C_Spell.GetSpellInfo, name)
     if not ok then return true end           -- the client refused to answer: do not hold it back
-    if type(info) ~= "table" or not info.spellID then return InBook(name) == true end
+    if type(info) ~= "table" or not info.spellID then return InBook(name) == true or ns.GameName(name) ~= nil end
     local known = KnownByID(info.spellID)
     if known then return true end
-    if InBook(name) then return true end
+    if InBook(name) or ns.GameName(name) then return true end
     if known == nil then return true end    -- no way to ask: do not hold it back
     return false
 end
@@ -120,10 +249,10 @@ end
 -- Whether the character has certainly learned a spell (unlike ns.Knows,
 -- an unanswered question counts as no).
 function ns.Learned(name)
-    if not (C_Spell and C_Spell.GetSpellInfo) then return InBook(name) == true end
+    if not (C_Spell and C_Spell.GetSpellInfo) then return InBook(name) == true or ns.GameName(name) ~= nil end
     local ok, info = pcall(C_Spell.GetSpellInfo, name)
     if ok and type(info) == "table" and info.spellID and KnownByID(info.spellID) then return true end
-    return InBook(name) == true
+    return InBook(name) == true or ns.GameName(name) ~= nil
 end
 
 -- Talent points in each tree, from the trait system, the way Forever's own
@@ -439,6 +568,10 @@ function ns.ListSpells()
         return
     end
     ns.Print(#names .. " spells: " .. table.concat(names, ", "))
+    local renamed = {}
+    for name, actual in pairs(ns.char and ns.char.renamed or {}) do renamed[#renamed + 1] = name .. " = " .. actual end
+    table.sort(renamed)
+    if #renamed > 0 then ns.Print("Spell names matched to your spellbook: " .. table.concat(renamed, ", ") .. ".") end
 end
 
 local function Exists(name)
@@ -514,7 +647,7 @@ function ns.AddOne(macro)
         ns.Print("Your character macros are full, so " .. macro.name .. " was not added.")
         return false
     end
-    local body = macro == ns.BUFF_MACRO and ns.BuffMacroBody() or macro.body
+    local body = macro == ns.BUFF_MACRO and ns.BuffMacroBody() or ns.BodyFor(macro)
     local ok, index = pcall(CreateMacro, macro.name, macro.icon or ICON, body, true)
     if not ok and macro.icon then ok, index = pcall(CreateMacro, macro.name, ICON, body, true) end
     if ok and index then
@@ -556,7 +689,7 @@ function ns.Install(quiet, auto)
         elseif free <= 0 then
             noRoom[#noRoom + 1] = macro.name
         else
-            local body = macro == ns.BUFF_MACRO and ns.BuffMacroBody() or macro.body
+            local body = macro == ns.BUFF_MACRO and ns.BuffMacroBody() or ns.BodyFor(macro)
             local ok, index = pcall(CreateMacro, macro.name, macro.icon or ICON, body, true)
             if not ok and macro.icon then ok, index = pcall(CreateMacro, macro.name, ICON, body, true) end
             if ok and index then
@@ -649,11 +782,18 @@ function ns.UpgradeMacros()
         if not okIndex or type(index) ~= "number" or index == 0 then return end
         local okInfo, _, _, current = pcall(GetMacroInfo, index)
         if not okInfo or type(current) ~= "string" then return end
-        local wanted = Clean(macro.body)
+        local body = ns.BodyFor(macro)       -- with spell names as this character's spellbook has them
+        local wanted = Clean(body)
         if Clean(current) == wanted then
             -- Already current: remembered as what MacroKit wrote (macros
             -- added before 0.11.8 have no record until now).
-            ns.char.written[macro.name] = macro.body
+            ns.char.written[macro.name] = body
+            return
+        end
+        -- Only a spell's name differs from the spellbook's: corrected
+        -- quietly, nothing for the player to read.
+        if body ~= macro.body and Clean(current) == Clean(macro.body) then
+            if pcall(EditMacro, index, nil, nil, body) then ns.char.written[macro.name] = body end
             return
         end
         local written = ns.char.written[macro.name]
@@ -661,8 +801,8 @@ function ns.UpgradeMacros()
         -- from the auto-attack lines MacroKit adds (0.7.0, or 0.8.0 with a
         -- hunter's !Auto Shot): bring it up to date.
         local untouched = (written and Clean(current) == Clean(written)) or Before080(current) == Before080(wanted)
-        if untouched and pcall(EditMacro, index, nil, nil, macro.body) then
-            ns.char.written[macro.name] = macro.body
+        if untouched and pcall(EditMacro, index, nil, nil, body) then
+            ns.char.written[macro.name] = body
             updated[#updated + 1] = macro.name
         end
     end
