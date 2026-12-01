@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.16.2
+
+- **Spells you've learned are seen more reliably:** on an Enhancement shaman, MacroKit didn't see Ghost Wolf or Rage of the Farseer as learned, so it never offered their macros (thanks, Turnpulse). Forever can give a spell's name a different ID from the one in your spellbook, and MacroKit asked the game only one way. Now it asks every way the game offers, and if those all say no, it looks the spell up in your spellbook by name (learned spells only, not the greyed-out ones still to come or another spec's). This can help any class whose spells were missed the same way.
+
 ## 0.16.1
 
 - **Every failure goes in the error log:** when a part of MacroKit runs into trouble and carries on (the ones it used to catch quietly), that's now noted in the error log too, with which part it was, as well as Lua errors. `/macrokit errors` shows them; with your saved data shared, they can be read from either device.

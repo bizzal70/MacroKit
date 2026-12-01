@@ -46,28 +46,84 @@ function ns.Print(msg)
     print("|cffd9a066MacroKit|r: " .. tostring(msg))
 end
 
--- Whether this character knows a spell, by name. A name the client does
--- not recognise counts as not known.
+-- The names of the spells in this character's spellbook (learned ones
+-- only: not the greyed-out ones still to come, nor another spec's), read
+-- at most every couple of seconds. false when the spellbook can't be read.
+local book, bookRead
+local function SpellbookNames()
+    local now = type(GetTime) == "function" and GetTime() or 0
+    if book ~= nil and bookRead and now - bookRead < 2 then return book end
+    bookRead = now
+    local names = {}
+    local ok = pcall(function()
+        local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
+        local future = Enum and Enum.SpellBookItemType and Enum.SpellBookItemType.FutureSpell
+        for line = 1, C_SpellBook.GetNumSpellBookSkillLines() do
+            local info = C_SpellBook.GetSpellBookSkillLineInfo(line)
+            if info and not info.shouldHide and not info.offSpecID then
+                for index = info.itemIndexOffset + 1, info.itemIndexOffset + info.numSpellBookItems do
+                    local item = C_SpellBook.GetSpellBookItemInfo and C_SpellBook.GetSpellBookItemInfo(index, bank)
+                    local learned = not (type(item) == "table" and ((future and item.itemType == future) or item.isOffSpec))
+                    local name = learned and C_SpellBook.GetSpellBookItemName(index, bank)
+                    if type(name) == "string" then names[name:lower()] = true end
+                end
+            end
+        end
+    end)
+    book = ok and next(names) and names or false
+    return book
+end
+function ns.ForgetSpellbook() book, bookRead = nil, nil end
+
+-- Asked every way the client offers whether a spell ID is learned:
+-- true, false, or nil when it gives no answer at all. Forever can give a
+-- spell's name a different ID from the one in the spellbook (a rank, an
+-- override, a spell it reworked), which IsPlayerSpell alone says no to:
+-- Ghost Wolf and Rage of the Farseer on a shaman (CurseForge, 2026-11-30).
+local function KnownByID(spellID)
+    local answered = false
+    for _, check in ipairs({ IsPlayerSpell, IsSpellKnownOrOverridesKnown, IsSpellKnown,
+            C_SpellBook and C_SpellBook.IsSpellKnown }) do
+        if type(check) == "function" then
+            local ok, known = pcall(check, spellID)
+            if ok and known ~= nil then
+                answered = true
+                if known then return true end
+            end
+        end
+    end
+    if answered then return false end
+end
+
+-- Whether the spellbook lists a spell by this name: true, false, or nil
+-- when the spellbook can't be read.
+local function InBook(name)
+    local names = SpellbookNames()
+    if not names then return nil end
+    return names[tostring(name):lower()] == true
+end
+
+-- Whether this character knows a spell, by name. A name neither the client
+-- nor the spellbook recognises counts as not known.
 function ns.Knows(name)
     if not (C_Spell and C_Spell.GetSpellInfo) then return true end
     local ok, info = pcall(C_Spell.GetSpellInfo, name)
     if not ok then return true end           -- the client refused to answer: do not hold it back
-    if type(info) ~= "table" or not info.spellID then return false end
-    if type(IsPlayerSpell) == "function" then
-        local ok2, known = pcall(IsPlayerSpell, info.spellID)
-        if ok2 and known ~= nil then return known and true or false end
-    end
-    return true
+    if type(info) ~= "table" or not info.spellID then return InBook(name) == true end
+    local known = KnownByID(info.spellID)
+    if known then return true end
+    if InBook(name) then return true end
+    if known == nil then return true end    -- no way to ask: do not hold it back
+    return false
 end
 
 -- Whether the character has certainly learned a spell (unlike ns.Knows,
 -- an unanswered question counts as no).
 function ns.Learned(name)
-    if not (C_Spell and C_Spell.GetSpellInfo) or type(IsPlayerSpell) ~= "function" then return false end
+    if not (C_Spell and C_Spell.GetSpellInfo) then return InBook(name) == true end
     local ok, info = pcall(C_Spell.GetSpellInfo, name)
-    if not ok or type(info) ~= "table" or not info.spellID then return false end
-    local ok2, known = pcall(IsPlayerSpell, info.spellID)
-    return ok2 and known == true
+    if ok and type(info) == "table" and info.spellID and KnownByID(info.spellID) then return true end
+    return InBook(name) == true
 end
 
 -- Talent points in each tree, from the trait system, the way Forever's own
@@ -871,6 +927,7 @@ ns.MAX_NAME, ns.MAX_BODY = MAX_NAME, MAX_BODY
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
 frame:SetScript("OnEvent", function(self, event, arg)
+    ns.ForgetSpellbook()                     -- spells, talents or spec may have changed
     if event == "ADDON_LOADED" then
         if arg ~= addonName then return end
         local newInstall = MacroKitDB == nil
