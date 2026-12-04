@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.19.0
+
+- **The controller's D-pad moves through the window:** A presses, B closes, and the cursor goes where you look: Up and Down keep to the same column, Left and Right to the same row, and back the way you came returns you.
+
 ## 0.18.0
 
 - **New paladin macro, Judgement:** turns on your auto-attack and casts Judgement on the enemy under your mouse, else your target, in one press, so you keep swinging while you judge. Offered for every paladin spec.
