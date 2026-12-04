@@ -84,6 +84,7 @@ local function TextButton(parent, width, text, onClick)
     local label = Label(button, "GameFontHighlightSmall", "CENTER")
     label:SetPoint("CENTER")
     label:SetText(text)
+    button.label = label
     button:SetScript("OnClick", function(self)
         if self.active ~= false then onClick(self) end
     end)
@@ -546,6 +547,7 @@ local function CreateWindow()
 
     addAllButton = TextButton(window, 170, "Add all missing", function() ns.Install(false) end)
     addAllButton:SetPoint("BOTTOMLEFT", PADDING, 86)
+    if ns.DPad then ns.DPad.Go(addAllButton) end
     -- Deleting asks for a second press, within 4 seconds.
     removeButton = TextButton(window, 200, "Remove MacroKit's macros", function()
         if removeArmed then
