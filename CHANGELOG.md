@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.18.0
+
+- **New paladin macro, Judgement:** turns on your auto-attack and casts Judgement on the enemy under your mouse, else your target, in one press, so you keep swinging while you judge. Offered for every paladin spec.
+
 ## 0.17.0
 
 - **Spell names corrected for you, behind the scenes:** if your spellbook has one of MacroKit's spells under a different name (Forever renamed it, or it differs only in capitals, punctuation or a rank), MacroKit now recognises it, offers the macro, and writes the macro with your spellbook's name so it casts. It matches by the spell's ID first, then by name, and guesses from a near spelling only when the game has never heard of the original name and exactly one spell in your spellbook is that close (never one of MacroKit's other spells). Macros MacroKit added that you haven't changed are corrected quietly; ones you've edited are left alone. `/macrokit spells` lists any names it matched, should you ever want to report one.

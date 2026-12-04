@@ -44,7 +44,7 @@ for class, set in pairs(ns.SETS) do
     Each(set.shared)
     for _, list in pairs(set.specs or {}) do Each(list) end
 end
-check(count == 81, "81 attack macros start auto-attack (" .. count .. ")")
+check(count == 82, "82 attack macros start auto-attack (" .. count .. ")")
 check(Find("PRIEST", "Mind Blast") and Has(Find("PRIEST", "Mind Blast").body, "/startattack [harm,nodead]"), "every priest has Mind Blast, starting auto-attack")
 for _, id in ipairs({ 256, 257 }) do
     local found
@@ -66,6 +66,8 @@ CreateMacro("Stun", 1, oldStun, true)                       -- added by MacroKit
 CreateMacro("Heal", 1, "/say my own heal", true)            -- the player's own
 Fire("ADDON_LOADED", "MacroKit")
 ns.char.made.Stun = true
+local judge = Find("PALADIN", "Judgement")
+check(judge and Has(judge.body, "/startattack [harm,nodead]") and Has(judge.body, "Judgement"), "the paladin's Judgement starts the auto-attack too")
 local mine = Find("PALADIN", "Exorcism")
 CreateMacro("Exorcism", 1, "#showtooltip\n/cast Exorcism\n/say changed by me", true)
 ns.char.made.Exorcism = true

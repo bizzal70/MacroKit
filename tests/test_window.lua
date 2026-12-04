@@ -55,7 +55,7 @@ end
 -- The minimap button counts the macros ready to add.
 Fire("PLAYER_ENTERING_WORLD")
 RunAfters()
-check(Badge() == "3", "the minimap button shows how many macros are ready to add: " .. tostring(Badge()))
+check(Badge() == "4", "the minimap button shows how many macros are ready to add: " .. tostring(Badge()))
 check(MacroKitMinimapBadge.__shown, "on a red badge")
 
 -- Opening it, with no talents yet.
@@ -69,11 +69,11 @@ check(AllTexts():find("Your spec shows once you learn a talent spell. Until then
 
 -- The tabs. Known: Holy Strike, Seal, Heal (the player's own), Might.
 local readyTab, laterTab = Button("^Ready to use"), Button("^Not learned yet")
-check(readyTab.label.__text == "Ready to use (5)" and laterTab.label.__text == "Not learned yet (9)",
+check(readyTab.label.__text == "Ready to use (6)" and laterTab.label.__text == "Not learned yet (9)",
     "the tabs count the macros whose spells are known and those still waiting: "
     .. readyTab.label.__text .. ", " .. laterTab.label.__text)
 check(readyTab.underline.__shown and not laterTab.underline.__shown, "Ready to use is the tab shown first")
-check(#Rows() == 5 and RowFor("Missing Buff") and RowFor("Holy Strike") and RowFor("Seal") and not RowFor("Quick Heal"), "it lists the ready macros only")
+check(#Rows() == 6 and RowFor("Judgement") and RowFor("Missing Buff") and RowFor("Holy Strike") and RowFor("Seal") and not RowFor("Quick Heal"), "it lists the ready macros only")
 local strike, heal = RowFor("Holy Strike"), RowFor("Heal")
 check(strike.status.__text:find("Ready to add", 1, true) and strike.add.__shown, "a macro that can be added has an Add button")
 check(heal.status.__text:find("In your macros", 1, true) and heal.add.__shown and heal.add.label.__text == "To bar", "one already in the macro list says so, with a To bar button")
@@ -117,7 +117,7 @@ Learn("Flash of Light")
 local before = #PRINTED
 Fire("TRAINER_CLOSED")
 RunAfters()
-check(readyTab.label.__text == "Ready to use (6)" and RowFor("Quick Heal"), "a newly learned spell moves its macro to Ready to use while the window is open")
+check(readyTab.label.__text == "Ready to use (7)" and RowFor("Quick Heal"), "a newly learned spell moves its macro to Ready to use while the window is open")
 check(table.concat(PRINTED, " | ", before + 1):find("New macro ready: Quick Heal", 1, true), "and it is announced in chat")
 check(Badge() == "" and RowFor("Quick Heal").status.__text:find("New", 1, true), "it is marked New in the open window, and the badge stays hidden")
 
@@ -138,7 +138,7 @@ check(not AllTexts():find("Your spec shows once", 1, true), "and the line about 
 
 -- Add all missing, combat, and Remove.
 local addAll, remove = Button("^Add all missing"), Button("^Remove MacroKit")
-check(addAll.label.__text == "Add all missing (6)", "Add all counts the macros it can add: " .. addAll.label.__text)
+check(addAll.label.__text == "Add all missing (7)", "Add all counts the macros it can add: " .. addAll.label.__text)
 IN_COMBAT = true
 Fire("PLAYER_REGEN_DISABLED")
 check(addAll.active == false and RowFor("Quick Heal").add.active == false, "in combat the buttons are greyed out")
@@ -190,10 +190,10 @@ for i = #MACROS, 1, -1 do DeleteMacro(i) end
 ns.char.view = "shared"
 Fire("SPELLS_CHANGED")
 RunAfters()
-check(#Rows() == 1 and RowFor("Missing Buff") and laterTab.label.__text == "Not learned yet (13)",
+check(#Rows() == 1 and RowFor("Missing Buff") and laterTab.label.__text == "Not learned yet (14)",
     "with no spells known, only Missing Buff (which needs none) is ready")
 Click(laterTab)
-check(#Rows() == 13, "where all 13 shared macros are listed")
+check(#Rows() == 14, "where all 14 shared macros are listed")
 Click(readyTab)
 
 -- A class with no macros yet.

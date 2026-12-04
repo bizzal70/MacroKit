@@ -54,6 +54,13 @@ ns.SETS.PALADIN = {
 /startattack
 /cast Holy Strike]] },
 
+        { name = "Judgement", desc = "Starts attacking and judges your mouseover or target",
+          how = "Turns on your auto-attack and casts Judgement on the enemy under your mouse, else your target, in the same press, so you keep swinging while you judge. In Forever, Judgement doesn't use up your seal.",
+          spells = { "Judgement" }, body = [[
+#showtooltip Judgement
+/startattack [harm,nodead]
+/cast [@mouseover,harm,nodead][] Judgement]] },
+
         { name = "Seal", desc = "Seal of Righteousness; Shift for the Crusader",
           how = "Puts up Seal of Righteousness, which adds Holy damage to your swings. Hold Shift to put up Seal of the Crusader instead, for faster attacks. In Forever, Judgement no longer removes your seal, so you only recast it when it runs out.",
           spells = { "Seal of Righteousness", "Seal of the Crusader" }, body = [[
