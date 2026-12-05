@@ -1,5 +1,12 @@
 # MacroKit
 
+## 0.20.1
+
+Hunter, checked against Forever's spellbook:
+- **Melee** also uses **Mongoose Bite** (level 16) whenever it lights up just after you dodge. A Melee you already added is updated by itself, unless you changed it.
+- **Lacerate is right:** every Forever hunter trains it at level 30. Its explanation now says it is a 21-second bleed that needs a melee weapon.
+- **Disengage** says that in Forever it turns off your auto-attack (press Shoot after), and **Feign Death** that staying down 6 minutes kills you.
+
 ## 0.20.0
 
 - **A new window.** Every macro in one scrolling list under three headings (Ready to add, In your macros, Not learned yet), with the macro you choose shown in full beside it: what it does, its text, what it still needs, and its buttons. No hovering needed, so it reads the same with a mouse, a finger or a controller. Counts along the top show what is ready and how full your 18 macro slots are.

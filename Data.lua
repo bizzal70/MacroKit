@@ -1119,31 +1119,35 @@ ns.SETS.HUNTER = {
           { "Freezing Trap" }, [[
 #showtooltip
 /cast [mod:ctrl] Explosive Trap; [mod:shift] Frost Trap; Freezing Trap]]),
-        M("Melee", "Raptor Strike; Shift for Wing Clip",
-          "Starts attacking and uses Raptor Strike for when an enemy reaches you (from level 1); with no enemy targeted it targets the nearest one. Hold Shift for Wing Clip instead (level 12) to slow them so you can step away.",
+        -- Mongoose Bite (level 16) is only usable for a moment after you
+        -- dodge, so it rides along: when it can't be used, the press is
+        -- Raptor Strike's alone (foreverchanges.pro, 2026-12-05).
+        M("Melee", "Raptor Strike and Mongoose Bite; Shift for Wing Clip",
+          "Starts attacking and uses Raptor Strike for when an enemy reaches you (from level 1); with no enemy targeted it targets the nearest one. From level 16 it also uses Mongoose Bite whenever it lights up, which is just after you dodge. Hold Shift for Wing Clip instead (level 12) to slow them so you can step away. All three need a melee weapon.",
           { "Raptor Strike" }, [[
 #showtooltip
 /targetenemy [noharm][dead]
 /startattack [harm,nodead]
-/cast [mod:shift] Wing Clip; Raptor Strike]]),
+/cast [mod:shift] Wing Clip; Raptor Strike
+/cast [nomod,harm,nodead] Mongoose Bite]]),
         M("Aspect", "Hawk; Shift for Cheetah, Ctrl for Monkey",
           "Uses Aspect of the Hawk. Hold Shift for Aspect of the Cheetah (level 20) or Ctrl for Aspect of the Monkey.",
           { "Aspect of the Hawk" }, [[
 #showtooltip
 /cast [mod:ctrl] Aspect of the Monkey; [mod:shift] Aspect of the Cheetah; Aspect of the Hawk]]),
         M("Lacerate", "Lacerate on mouseover or target",
-          "Uses Lacerate, a melee bleed new for hunters in Forever (level 30), on the enemy under your mouse, else your target.",
+          "Uses Lacerate on the enemy under your mouse, else your target: a bleed new for hunters in Forever, trained at level 30, that does its damage over 21 seconds. It needs a melee weapon and melee range.",
           { "Lacerate" }, [[
 #showtooltip Lacerate
 /startattack [harm,nodead]
 /cast [@mouseover,harm,nodead][] Lacerate]]),
         M("Feign Death", "Feign Death",
-          "Uses Feign Death (level 30): you drop as if dead and enemies stop attacking you. Stand up to carry on.",
+          "Uses Feign Death (level 30): you drop as if dead and enemies stop attacking you. Stand up to carry on; in Forever, staying down for 6 minutes kills you for real.",
           { "Feign Death" }, [[
 #showtooltip Feign Death
 /cast Feign Death]]),
         M("Disengage", "Disengage",
-          "Uses Disengage (level 20) to get some distance from an enemy in melee, so you can shoot again.",
+          "Uses Disengage (level 20) to get some distance from an enemy in melee, so you can shoot again. It needs a melee weapon, and in Forever it turns off your auto-attack: use Shoot afterwards to start Auto Shot.",
           { "Disengage" }, [[
 #showtooltip Disengage
 /cast Disengage]]),
