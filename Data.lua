@@ -248,16 +248,19 @@ ns.SETS.PALADIN = {
             -- the press (and again when an enemy dies), so the sequence went
             -- back to the start just after casting its first step and the
             -- Crusader went up twice (the author's rotation log, 2026-12-05).
+            -- Targeting comes first, so the first press's Judgement has a
+            -- target for the Crusader (with it last, Judgement failed and the
+            -- next press judged Righteousness instead).
             { name = "Ret Rotation", desc = "Your whole Retribution rotation: keep pressing it",
           how = "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. First press: Seal of the Crusader, judged straight away so the enemy takes more Holy damage. Then it puts up Seal of Righteousness (Seal of Command once you learn it) and uses Holy Strike and Judgement whenever they are ready, putting both seals up again before their 30 seconds run out. It starts over after each fight. On several enemies at once it carries on round: the Crusader comes back, and is judged, every 25 seconds or so.",
           spells = { "Seal of the Crusader", "Seal of Righteousness", "Holy Strike", "Judgement" },
           upgrade = { { learned = "Seal of Command", from = "Seal of Righteousness", to = "Seal of Command" } },
           body = [[
 #showtooltip
-/castsequence [harm,nodead] reset=combat Seal of the Crusader, Seal of Righteousness, Holy Strike, Holy Strike, Holy Strike
-/cast [harm,nodead] Judgement
 /targetenemy [noharm][dead]
-/startattack]] },
+/startattack [harm,nodead]
+/castsequence [harm,nodead] reset=combat Seal of the Crusader, Seal of Righteousness, Holy Strike, Holy Strike, Holy Strike
+/cast [harm,nodead] Judgement]] },
 
             { name = "Command", desc = "Seal of Command; Shift for the Crusader",
           how = "Puts up Seal of Command, whose hits can deal extra Holy damage; its Judgement hits twice as hard on stunned enemies. Hold Shift for Seal of the Crusader instead.",
