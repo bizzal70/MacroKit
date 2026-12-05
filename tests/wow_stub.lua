@@ -56,8 +56,11 @@ RAID_CLASS_COLORS = { PALADIN = { r = 0.96, g = 0.55, b = 0.73 }, WARRIOR = { r 
 PICKED = nil
 PickupMacro = function(name) PICKED = name end
 -- Like the game's: the hook runs after the original, with the same arguments.
+-- A global function is hooked by name alone: hooksecurefunc("Name", hook).
 function hooksecurefunc(object, method, hook)
+    if type(object) == "string" then object, method, hook = _G, object, method end
     local original = object[method]
+    assert(type(original) == "function", "hooksecurefunc: no function called " .. tostring(method))
     object[method] = function(...) local results = { original(...) }; hook(...); return unpack(results) end
 end
 GameTooltip.SetAction = function(self, slot) TOOLTIP = { "spell tooltip for slot " .. slot } end

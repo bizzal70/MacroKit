@@ -1,5 +1,11 @@
 # MacroKit
 
+## 0.20.4
+
+- **Ret Rotation's button shows Judgement**, with its cooldown swirl, so you can see when Judgement is ready again. Before, it showed whichever seal came next, and the icon kept flipping between seals. Yours updates by itself, unless you changed its text.
+- **No more "Spell is not ready yet" from the rotation buttons.** Ret Rotation and Prot Rotation try Judgement on every press, so the game said it almost every time. That text is now cleared when it comes from one of them. Other errors still show.
+- The rotation test log (`/macrokit log`, off unless you turn it on) now also records spell ranks, the macro's text, and spells learned.
+
 ## 0.20.3
 
 - **New ranks work straight away.** After you learn a spell or a new rank of one (Seal of the Crusader rank 2, say), MacroKit saves its macros again so the game uses the new rank at once. Before, a /castsequence macro like Ret Rotation kept the old rank and stalled until a /reload. Learned in a fight: done as soon as the fight ends.

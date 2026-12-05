@@ -9,6 +9,7 @@ local addonName, ns = ...
 -- refuse some of them, and the log must never get in the way.
 
 local MAX = 1500
+local DumpBodies, HookSaves
 local MACROS = { "Ret Rotation", "Prot Rotation" }
 
 local start = GetTime and GetTime() or 0
@@ -59,7 +60,7 @@ local function NextSteps()
             local index = GetMacroIndexByName(name)
             if index and index > 0 then
                 local id = GetMacroSpell(index)
-                parts[#parts + 1] = name:gsub(" Rotation", "") .. " next: " .. (id and SpellName(id) or "?")
+                parts[#parts + 1] = name:gsub(" Rotation", "") .. " next: " .. (id and (SpellName(id) .. " #" .. id) or "?")
             end
         end)
     end
@@ -105,6 +106,44 @@ local function HookPresses()
     end)
 end
 
+-- Each rotation macro's text, when it differs from what was last logged
+-- (always at login): shows whether anything rewrote it.
+local lastBody = {}
+DumpBodies = function(why)
+    for _, name in ipairs(MACROS) do
+        pcall(function()
+            local index = GetMacroIndexByName(name)
+            if not index or index == 0 then return end
+            local _, _, body = GetMacroInfo(index)
+            body = tostring(body)
+            if why == "AT LOGIN" or body ~= lastBody[name] then
+                lastBody[name] = body
+                Write("TEXT " .. why .. " " .. name .. ": " .. body:gsub("%c+", " || "))
+            end
+        end)
+    end
+end
+
+-- MacroKit (or anything) saving or making a rotation macro.
+HookSaves = function()
+    if not hooksecurefunc then return end
+    pcall(hooksecurefunc, "EditMacro", function(index, _, _, body)
+        if not On() then return end
+        pcall(function()
+            local name = type(index) == "number" and GetMacroInfo(index) or tostring(index)
+            for _, wanted in ipairs(MACROS) do
+                if name == wanted then Write("SAVED " .. name .. (body and "" or " (no text given)")) end
+            end
+        end)
+    end)
+    pcall(hooksecurefunc, "CreateMacro", function(name)
+        if not On() then return end
+        for _, wanted in ipairs(MACROS) do
+            if name == wanted then Write("MADE " .. name) end
+        end
+    end)
+end
+
 local lastSeal
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_LOGIN")
@@ -115,29 +154,32 @@ frame:SetScript("OnEvent", function(self, event, ...)
         if ns.db and ns.db.rotLogOn ~= nil then ns.db.rotLogOn, ns.db.rotLog = nil, nil end
         for _, name in ipairs({ "UNIT_SPELLCAST_SENT", "UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST_FAILED",
                 "UNIT_SPELLCAST_FAILED_QUIET", "UNIT_SPELLCAST_INTERRUPTED", "UI_ERROR_MESSAGE",
-                "PLAYER_TARGET_CHANGED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "UNIT_AURA" }) do
+                "PLAYER_TARGET_CHANGED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "UNIT_AURA",
+                "LEARNED_SPELL_IN_TAB", "LEARNED_SPELL_IN_SKILL_LINE", "TRAINER_CLOSED", "PLAYER_LEVEL_UP", "UPDATE_MACROS" }) do
             pcall(self.RegisterEvent, self, name)
         end
         HookPresses()
+        HookSaves()
         if On() then
             Write("LOGIN (MacroKit " .. tostring(C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addonName, "Version")) .. ")")
             ns.Print("Recording a rotation test log. /reload to save it; /macrokit log turns it off.")
+            DumpBodies("AT LOGIN")
         end
         return
     end
     if not On() then return end
     local a, b, c, d = ...
     if event == "UNIT_SPELLCAST_SENT" then
-        if a == "player" then Write("SENT " .. SpellName(d)) end
+        if a == "player" then Write("SENT " .. SpellName(d) .. " #" .. tostring(d)) end
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
         if a == "player" then
             local name = SpellName(c)
             -- Seal and judgement auras land a moment later.
-            Write("CAST " .. name)
+            Write("CAST " .. name .. " #" .. tostring(c))
             if C_Timer then C_Timer.After(0.3, function() Write("  after " .. name) end) end
         end
     elseif event == "UNIT_SPELLCAST_FAILED" or event == "UNIT_SPELLCAST_FAILED_QUIET" or event == "UNIT_SPELLCAST_INTERRUPTED" then
-        if a == "player" then Write(event:gsub("UNIT_SPELLCAST_", "") .. " " .. SpellName(c)) end
+        if a == "player" then Write(event:gsub("UNIT_SPELLCAST_", "") .. " " .. SpellName(c) .. " #" .. tostring(c)) end
     elseif event == "UI_ERROR_MESSAGE" then
         Write("ERROR " .. tostring(b))
     elseif event == "PLAYER_TARGET_CHANGED" then
@@ -146,6 +188,12 @@ frame:SetScript("OnEvent", function(self, event, ...)
         Write("FIGHT STARTS")
     elseif event == "PLAYER_REGEN_ENABLED" then
         Write("FIGHT ENDS")
+    elseif event == "LEARNED_SPELL_IN_TAB" or event == "LEARNED_SPELL_IN_SKILL_LINE" then
+        Write("LEARNED " .. SpellName(a) .. " #" .. tostring(a))
+    elseif event == "TRAINER_CLOSED" or event == "PLAYER_LEVEL_UP" then
+        Write(event .. (a and (" " .. tostring(a)) or ""))
+    elseif event == "UPDATE_MACROS" then
+        DumpBodies("MACROS CHANGED")
     elseif event == "UNIT_AURA" and a == "player" then
         local seal = Auras("player", "HELPFUL", { "Seal" }):gsub(" %d+s", "")
         if seal ~= lastSeal then

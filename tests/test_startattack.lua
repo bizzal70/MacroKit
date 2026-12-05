@@ -37,8 +37,9 @@ check(not Has(Find("PALADIN", "Heal").body, "/startattack"), "heals do not start
 local ret = Find("PALADIN", "Ret Rotation")
 check(Has(ret.body, "reset=combat Seal of the Crusader, Seal of Righteousness,")
     and ret.body:find("/targetenemy", 1, true) < ret.body:find("/castsequence", 1, true)
-    and ret.body:find("/castsequence", 1, true) < ret.body:find("Judgement", 1, true),
+    and ret.body:find("/castsequence", 1, true) < ret.body:find("/cast [harm,nodead] Judgement", 1, true),
     "Ret Rotation targets first, starts over after each fight (not on a new target), and judges after the seal goes up")
+check(ret.body:find("^#showtooltip Judgement\n") ~= nil, "Ret Rotation's button shows Judgement and its cooldown, not the next seal")
 check(not Has(ns.BodyFor(ret), "Seal of Command"), "before level 56 it uses Seal of Righteousness")
 Learn("Seal of Command")
 ns.ForgetSpellbook()
