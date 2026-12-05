@@ -55,7 +55,7 @@ for class, set in pairs(ns.SETS) do
     Each(set.shared)
     for _, list in pairs(set.specs or {}) do Each(list) end
 end
-check(count == 93, "93 attack macros start auto-attack (" .. count .. ")")
+check(count == 95, "95 attack macros start auto-attack (" .. count .. ")")
 
 -- Every class has a first attack button from level 1: it needs only a
 -- spell the class starts with, picks the nearest enemy when none is

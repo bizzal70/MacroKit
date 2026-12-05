@@ -1,5 +1,13 @@
 # MacroKit
 
+## 0.20.2
+
+Every class checked against Forever's spellbooks and class guides:
+- **New:** Warrior **Bloodrage** (Rage, and Charge in the same press) and **Sunder** (Protection); Rogue **Bleed** (Garrote in stealth, else Rupture) and **Feint**; Warlock **Hellfire**.
+- **Stances:** Recklessness, Sweeping Strikes and Spearing Strike switch you to the stance they need on the first press.
+- **Drain** no longer restarts its channel when pressed again.
+- **Corrections:** Devouring Plague and Fear Ward are racial priest spells in Forever (Dwarf, Human, Night Elf, Troll, Undead), not every priest's as 0.20.0 said. Prayer of Mending is a Holy talent. Holy Shield is a talent from level 30 and needs a shield; Seal of Command is a Retribution talent. Feral Charge is bear form only. Lightning Mastery takes Elemental Mastery's place. Primal Bite takes Mangle's place. Wrack, Shadowburn, Gouge, Shank, Ice Lance, Ice Barrier, Riptide, Rebirth and a few cooldowns now say what Forever really does.
+
 ## 0.20.1
 
 Hunter, checked against Forever's spellbook:

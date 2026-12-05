@@ -152,7 +152,7 @@ ns.SETS.PALADIN = {
         -- Holy
         [65] = {
             { name = "Holy Shock", desc = "Heals a friend or hits a foe under the mouse",
-          how = "Casts Holy Shock on whoever is under your mouse, friend or foe: it heals a friend or damages an enemy. With nothing under the mouse it uses your target. Its cooldown is 10 seconds in Forever.",
+          how = "Casts Holy Shock on whoever is under your mouse, friend or foe: it heals a friend or damages an enemy. With nothing under the mouse it uses your target.",
           spells = { "Holy Shock" }, body = [[
 #showtooltip Holy Shock
 /startattack [harm,nodead]
@@ -166,7 +166,7 @@ ns.SETS.PALADIN = {
 /cast [@mouseover,help,nodead][help,nodead][@player] Holy Light]] },
 
             { name = "Oath", desc = "Oath of Light on a mouseover friend, target or you",
-          how = "Casts Oath of Light on the friend under your mouse, else your friendly target, else you. It makes your heals on them stronger for 5 minutes; only one person can be under your Oath at a time.",
+          how = "Casts Oath of Light on the friend under your mouse, else your friendly target, else you. It makes your heals on them stronger for an hour; only one person can be under your Oath at a time.",
           spells = { "Oath of Light" }, body = [[
 #showtooltip Oath of Light
 /cast [@mouseover,help,nodead][help,nodead][@player] Oath of Light]] },
@@ -212,7 +212,7 @@ ns.SETS.PALADIN = {
             -- after its first step, so the seal went up twice (the author's
             -- Ret test, 2026-12-05).
             { name = "Prot Rotation", desc = "Your whole tanking rotation: keep pressing it",
-          how = "Press it again and again through the fight. It targets the nearest enemy if you have none, starts attacking, uses Holy Shield and Judgement whenever they are ready (Judgement with Seal of Fury also taunts), and goes round Seal of Fury, Holy Strike and Consecration, putting the seal up again before its 30 seconds run out. It starts over after each fight. Holy Shield joins in once you have it (level 42 talent).",
+          how = "Press it again and again through the fight. It targets the nearest enemy if you have none, starts attacking, uses Holy Shield and Judgement whenever they are ready (Judgement with Seal of Fury also taunts), and goes round Seal of Fury, Holy Strike and Consecration, putting the seal up again before its 30 seconds run out. It starts over after each fight. Holy Shield joins in once you have it (a talent from level 30). Holy Shield and Seal of Fury's absorb need a shield.",
           spells = { "Seal of Fury", "Holy Strike", "Consecration", "Judgement" }, body = [[
 #showtooltip
 /targetenemy [noharm][dead]
@@ -242,8 +242,8 @@ ns.SETS.PALADIN = {
             -- Judgement and Holy Strike on cooldown. Judgement no longer uses up
             -- the seal in Forever. Three Holy Strikes (10 second cooldown) take
             -- the sequence round in about 25 seconds, so the seals go up again
-            -- before their 30 seconds run out. Seal of Command takes
-            -- Righteousness's place once learned (level 56). Not reset=target:
+            -- before their 30 seconds run out. Seal of Command (a Retribution
+            -- talent from level 20) takes Righteousness's place once learned. Not reset=target:
             -- on a controller Forever picks the target in the same moment as
             -- the press (and again when an enemy dies), so the sequence went
             -- back to the start just after casting its first step and the
@@ -299,7 +299,7 @@ ns.SETS.PRIEST = {
 #showtooltip Power Word: Shield
 /cast [@mouseover,help,nodead][help,nodead][@player] Power Word: Shield]]),
         M("Renew", "Renew on a mouseover friend, target or you",
-          "Casts Renew, a heal over time, on the friend under your mouse, else your friendly target, else you. In Forever, Renew's ticks can be critical.",
+          "Casts Renew, a heal over time, on the friend under your mouse, else your friendly target, else you.",
           { "Renew" }, [[
 #showtooltip Renew
 /cast [@mouseover,help,nodead][help,nodead][@player] Renew]]),
@@ -357,12 +357,12 @@ ns.SETS.PRIEST = {
 /startattack [harm,nodead]
 /cast [@mouseover,harm,nodead][] Shadow Word: Death]]),
         M("Fear Ward", "Fear Ward on a mouseover friend, target or you",
-          "Casts Fear Ward on the friend under your mouse, else your friendly target, else you. Every race has it in Forever.",
+          "Casts Fear Ward on the friend under your mouse, else your friendly target, else you. In Forever it is a racial priest spell: Dwarf, Human, Night Elf, Troll and Undead priests have it.",
           { "Fear Ward" }, [[
 #showtooltip Fear Ward
 /cast [@mouseover,help,nodead][help,nodead][@player] Fear Ward]]),
         M("Plague", "Devouring Plague on mouseover or target",
-          "Casts Devouring Plague (level 20; every priest has it in Forever) on the enemy under your mouse, else your target: shadow damage over time that heals you.",
+          "Casts Devouring Plague (level 20) on the enemy under your mouse, else your target: shadow damage over time that heals you, with a 24 second cooldown. In Forever Dwarf, Human, Night Elf, Troll and Undead priests have it.",
           { "Devouring Plague" }, [[
 #showtooltip Devouring Plague
 /startattack [harm,nodead]
@@ -383,7 +383,7 @@ ns.SETS.PRIEST = {
     specs = {
         [256] = {
             M("Penance", "Penance on whoever is under the mouse",
-              "Channels Penance, new in Forever, on whoever is under your mouse: it heals a friend or damages an enemy, at once and then every second for 2 seconds. With nothing under the mouse it uses your target. 12 second cooldown.",
+              "Channels Penance, new in Forever, on whoever is under your mouse: it heals a friend or damages an enemy, at once and then every second for 2 seconds. With nothing under the mouse it uses your target.",
               { "Penance" }, [[
 #showtooltip Penance
 /startattack [harm,nodead]
@@ -408,7 +408,7 @@ ns.SETS.PRIEST = {
         },
         [257] = {
             M("Mending", "Prayer of Mending on a mouseover friend, target or you",
-              "Casts Prayer of Mending, new in Forever, on the friend under your mouse, else your friendly target, else you. It heals them the next time they are hit or healed, then jumps to another party member, up to 5 times.",
+              "Casts Prayer of Mending, new in Forever (a Holy talent from level 40), on the friend under your mouse, else your friendly target, else you. It heals them the next time they take damage, then jumps to another party member within 20 yards, up to 5 times.",
               { "Prayer of Mending" }, [[
 #showtooltip Prayer of Mending
 /cast [@mouseover,help,nodead][help,nodead][@player] Prayer of Mending]]),
@@ -547,7 +547,7 @@ ns.SETS.SHAMAN = {
     specs = {
         [262] = {
             M("Mastery Bolt", "Lightning Mastery, then Lightning Bolt",
-              "Uses Lightning Mastery (Forever's new name for Elemental Mastery: faster Lightning Bolts and no Chain Lightning cooldown for 15 seconds), then casts Lightning Bolt on the enemy under your mouse, else your target. 3 minute cooldown.",
+              "Uses Lightning Mastery (a Forever talent that takes Elemental Mastery's place: faster Lightning Bolts and no Chain Lightning cooldown for 15 seconds), then casts Lightning Bolt on the enemy under your mouse, else your target. 3 minute cooldown.",
               { "Lightning Mastery", "Lightning Bolt" }, [[
 #showtooltip Lightning Mastery
 /startattack [harm,nodead]
@@ -567,7 +567,7 @@ ns.SETS.SHAMAN = {
         },
         [263] = {
             M("Stormstrike", "Starts attacking and uses Stormstrike",
-              "Turns on your auto-attack and uses Stormstrike, which also makes your next Lightning Bolt, Chain Lightning or Earth Shock on the target hit harder. 6 second cooldown in Forever.",
+              "Turns on your auto-attack and uses Stormstrike, which also makes your next Lightning Bolt, Chain Lightning or Earth Shock on the target hit harder. Short cooldown.",
               { "Stormstrike" }, [[
 #showtooltip Stormstrike
 /startattack
@@ -581,7 +581,7 @@ ns.SETS.SHAMAN = {
         },
         [264] = {
             M("Riptide", "Riptide on a mouseover friend, target or you",
-              "Casts Riptide, new in Forever, on the friend under your mouse, else your friendly target, else you: an instant heal over 15 seconds, and your next Chain Heal on them heals 25% more.",
+              "Casts Riptide, new in Forever, on the friend under your mouse, else your friendly target, else you: an instant-cast heal over time for 15 seconds (12 second cooldown), and your next Chain Heal on them heals 25% more.",
               { "Riptide" }, [[
 #showtooltip Riptide
 /cast [@mouseover,help,nodead][help,nodead][@player] Riptide]]),
@@ -652,7 +652,7 @@ ns.SETS.DRUID = {
 #showtooltip Innervate
 /cast [@mouseover,help,nodead][help,nodead][@player] Innervate]]),
         M("Battle Rez", "Rebirth on a dead mouseover friend or target",
-          "Casts Rebirth on a dead friend under your mouse, else on your target. It works in combat and needs an Ironwood Seed.",
+          "Casts Rebirth on a dead friend under your mouse, else on your target. It works in combat, needs a seed reagent, and casting it takes you out of your form.",
           { "Rebirth" }, [[
 #showtooltip Rebirth
 /cast [@mouseover,help,dead][] Rebirth]]),
@@ -672,7 +672,7 @@ ns.SETS.DRUID = {
 #showtooltip Hibernate
 /cast [@mouseover,harm,nodead][] Hibernate]]),
         M("Faerie Fire", "Faerie Fire on mouseover or target, in any form",
-          "Casts Faerie Fire on the enemy under your mouse, else your target. In Forever it also works in Cat and Bear form (free, 6 second cooldown there); the old Faerie Fire (Feral) is gone.",
+          "Casts Faerie Fire on the enemy under your mouse, else your target. In Forever it also works in Cat and Bear form; the old Faerie Fire (Feral) is gone.",
           { "Faerie Fire" }, [[
 #showtooltip Faerie Fire
 /startattack [harm,nodead]
@@ -694,7 +694,7 @@ ns.SETS.DRUID = {
     specs = {
         [102] = {
             M("Moonkin", "Moonkin Form, without leaving it",
-              "Enters Moonkin Form. The ! stops a second press from leaving it. In Forever you can cast every non-healing spell in Moonkin Form.",
+              "Enters Moonkin Form. The ! stops a second press from leaving it. You can cast your non-healing spells in Moonkin Form.",
               { "Moonkin Form" }, [[
 #showtooltip Moonkin Form
 /cast !Moonkin Form]]),
@@ -712,7 +712,7 @@ ns.SETS.DRUID = {
         },
         [103] = {
             M("Feral Charge", "Feral Charge on mouseover or target",
-              "Uses Feral Charge on the enemy under your mouse, else your target. In bear form it charges and roots them; in Forever it also works in cat form, where it leaps behind them.",
+              "Uses Feral Charge on the enemy under your mouse, else your target. Bear form only: it charges them, roots them and interrupts their spell for 4 seconds.",
               { "Feral Charge" }, [[
 #showtooltip Feral Charge
 /startattack [harm,nodead]
@@ -724,7 +724,7 @@ ns.SETS.DRUID = {
 /startattack
 /cast Lacerate]]),
             M("Primal Bite", "Starts attacking and uses Primal Bite",
-              "Turns on your auto-attack and uses Primal Bite, new in Forever: a high-threat bite in bear form with a 6 second cooldown.",
+              "Turns on your auto-attack and uses Primal Bite, new in Forever (level 40, takes Mangle's place): a high-threat bite in bear form with a 6 second cooldown.",
               { "Primal Bite" }, [[
 #showtooltip Primal Bite
 /startattack
@@ -819,6 +819,12 @@ ns.SETS.WARRIOR = {
           { "Berserker Rage" }, [[
 #showtooltip Berserker Rage
 /cast Berserker Rage]]),
+        M("Bloodrage", "Bloodrage for Rage, then Charge if you can",
+          "Uses Bloodrage (level 10) for Rage, paid with a little health. It costs no global cooldown, so in Battle Stance the same press also Charges your target if the fight hasn't started.",
+          { "Bloodrage" }, [[
+#showtooltip Bloodrage
+/cast Bloodrage
+/cast [stance:1,harm,nodead] Charge]]),
     },
     order = { 71, 72, 73 },
     names = { [71] = "Arms", [72] = "Fury", [73] = "Protection" },
@@ -836,16 +842,16 @@ ns.SETS.WARRIOR = {
 /startattack
 /cast Mortal Strike]]),
             M("Sweeping", "Sweeping Strikes",
-              "Uses Sweeping Strikes: your next 5 melee attacks also hit a nearby enemy.",
+              "Uses Sweeping Strikes: your next 5 melee attacks also hit a nearby enemy. It needs Battle Stance: the first press switches you there if you are not in it.",
               { "Sweeping Strikes" }, [[
 #showtooltip Sweeping Strikes
-/cast Sweeping Strikes]]),
+/cast [nostance:1] Battle Stance; Sweeping Strikes]]),
             M("Spearing", "Spearing Strike on mouseover or target",
-              "Uses Spearing Strike, new in Forever, on the enemy under your mouse, else your target. It hits harder against giants, dragonkin and riders, and knocks riders off their mounts. Battle Stance.",
+              "Uses Spearing Strike, new in Forever, on the enemy under your mouse, else your target. It hits harder against giants, dragonkin and riders, and knocks riders off their mounts. It needs Battle Stance: the first press switches you there if you are not in it.",
               { "Spearing Strike" }, [[
 #showtooltip Spearing Strike
 /startattack [harm,nodead]
-/cast [@mouseover,harm,nodead][] Spearing Strike]]),
+/cast [nostance:1] Battle Stance; [@mouseover,harm,nodead][] Spearing Strike]]),
             M("Slam", "Slam, starting the attack",
           "Starts your auto-attack and uses Slam, a heavy strike. In Forever, Improved Slam no longer resets your swing, so it fits between swings.",
           { "Slam" }, [[
@@ -855,7 +861,7 @@ ns.SETS.WARRIOR = {
         },
         [72] = {
             M("Bloodthirst", "Starts attacking and uses Bloodthirst",
-              "Turns on your auto-attack and uses Bloodthirst. In Forever it no longer heals; it gives you 10% move speed for 10 seconds. 6 second cooldown.",
+              "Turns on your auto-attack and uses Bloodthirst. In Forever it no longer heals; it gives you 10% move speed for 10 seconds.",
               { "Bloodthirst" }, [[
 #showtooltip Bloodthirst
 /startattack
@@ -872,11 +878,11 @@ ns.SETS.WARRIOR = {
 /startattack [harm,nodead]
 /cast [nostance:3] Berserker Stance; Whirlwind]]),
             M("Recklessness", "Recklessness and attack",
-          "Uses Recklessness (level 50) for big hits for a short time, and starts your auto-attack. In Forever it no longer shares a cooldown with your other big ones.",
+          "Uses Recklessness (level 50) for big hits for a short time, and starts your auto-attack. It needs Berserker Stance: the first press switches you there if you are not in it, the next uses it.",
           { "Recklessness" }, [[
 #showtooltip Recklessness
 /startattack [harm,nodead]
-/cast Recklessness]]),
+/cast [nostance:3] Berserker Stance; Recklessness]]),
         },
         [73] = {
             M("Shield Slam", "Starts attacking and uses Shield Slam",
@@ -907,6 +913,12 @@ ns.SETS.WARRIOR = {
 #showtooltip Thunder Clap
 /startattack [harm,nodead]
 /cast Thunder Clap]]),
+            M("Sunder", "Sunder Armor on mouseover or target",
+              "Starts attacking and uses Sunder Armor (level 10) on the enemy under your mouse, else your target: it lowers their armor and builds a lot of threat, so it is a tank's main button for holding an enemy.",
+              { "Sunder Armor" }, [[
+#showtooltip Sunder Armor
+/startattack [harm,nodead]
+/cast [@mouseover,harm,nodead][] Sunder Armor]]),
         },
     },
 }
@@ -950,7 +962,7 @@ ns.SETS.ROGUE = {
 /startattack [harm,nodead]
 /cast [mod:shift] Slice and Dice; Eviscerate]]),
         M("Shank", "Starts attacking and uses Shank",
-          "Turns on your auto-attack and uses Shank, new in Forever: a cheap off-hand stab that gives you Energy back and cannot miss. 10 second cooldown.",
+          "Turns on your auto-attack and uses Shank, new in Forever (level 24): a cheap off-hand stab that gives you Energy back and cannot miss. It needs an off-hand weapon. 10 second cooldown.",
           { "Shank" }, [[
 #showtooltip Shank
 /startattack
@@ -976,10 +988,21 @@ ns.SETS.ROGUE = {
 #showtooltip Sprint
 /cast Sprint]]),
         M("Gouge", "Gouge on mouseover or target",
-          "Uses Gouge on the enemy under your mouse, else your target: it is stunned until hit, so you can bandage, step behind it or get away.",
+          "Uses Gouge on the enemy under your mouse, else your target: it can't act for 4 seconds unless it takes damage, so you can bandage, step behind it or get away. It has to be facing you.",
           { "Gouge" }, [[
 #showtooltip Gouge
 /cast [@mouseover,harm,nodead][] Gouge]]),
+        M("Bleed", "Garrote from stealth, else Rupture",
+          "Uses Garrote while you are in stealth (level 14, from behind), otherwise Rupture (level 20), the finisher that makes the target bleed over time. Subtlety's talents make both stronger.",
+          { "Garrote" }, [[
+#showtooltip
+/startattack [nostealth,harm,nodead]
+/cast [stealth] Garrote; Rupture]]),
+        M("Feint", "Feint",
+          "Uses Feint (level 16) to lower the threat you have built, so in a group the enemy stays on your tank.",
+          { "Feint" }, [[
+#showtooltip Feint
+/cast Feint]]),
     },
     order = { 259, 260, 261 },
     names = { [259] = "Assassination", [260] = "Combat", [261] = "Subtlety" },
@@ -1325,7 +1348,7 @@ ns.SETS.MAGE = {
 /cast Presence of Mind
 /cast [@mouseover,harm,nodead][] Arcane Blast]]),
             M("Arcane Wrath", "Arcane Wrath on mouseover or target",
-          "Casts Arcane Wrath, new in Forever, on the enemy under your mouse, else your target: a long, heavy arcane spell that grows with your mana. Cast it with 3 or 4 Arcane Blast stacks up.",
+          "Casts Arcane Wrath, new in Forever, on the enemy under your mouse, else your target: a long, heavy arcane spell that grows with your mana. Your Arcane Blast stacks make it hit harder.",
           { "Arcane Wrath" }, [[
 #showtooltip Arcane Wrath
 /startattack [harm,nodead]
@@ -1356,7 +1379,7 @@ ns.SETS.MAGE = {
         },
         [64] = {
             M("Ice Lance", "Ice Lance on mouseover or target",
-              "Casts Ice Lance, new in Forever, on the enemy under your mouse, else your target. It does triple damage to frozen targets; 8 second cooldown.",
+              "Casts Ice Lance, new in Forever, on the enemy under your mouse, else your target. It does four times the damage to frozen targets; 8 second cooldown.",
               { "Ice Lance" }, [[
 #showtooltip Ice Lance
 /startattack [harm,nodead]
@@ -1368,12 +1391,12 @@ ns.SETS.MAGE = {
 /cancelaura Ice Block
 /cast Ice Block]]),
             M("Ice Barrier", "Ice Barrier",
-              "Uses Ice Barrier, a shield that absorbs damage for up to a minute.",
+              "Uses Ice Barrier, a shield that absorbs damage for up to a minute. In Forever it also makes your Frost spells stronger and stops your casts being pushed back, so Frost mages keep it up all fight.",
               { "Ice Barrier" }, [[
 #showtooltip Ice Barrier
 /cast Ice Barrier]]),
             M("Cold Snap", "Cold Snap, then Ice Block ready again",
-          "Uses Cold Snap: every Frost spell's cooldown is finished at once, so Ice Block, Frost Nova and Ice Barrier are ready again. 10 minute cooldown.",
+          "Uses Cold Snap: every Frost spell's cooldown is finished at once, so Ice Block, Frost Nova and Ice Barrier are ready again.",
           { "Cold Snap" }, [[
 #showtooltip Cold Snap
 /cast Cold Snap]]),
@@ -1440,9 +1463,10 @@ ns.SETS.WARLOCK = {
 #showtooltip Banish
 /cast [@mouseover,harm,nodead][] Banish]]),
         M("Drain", "Drain Soul; Shift for Drain Life",
-          "Channels Drain Soul on your target, which can give you Soul Shards. Hold Shift for Drain Life instead (level 14).",
+          "Channels Drain Soul on your target, which can give you Soul Shards. Hold Shift for Drain Life instead (level 14). Pressing it again while you channel does nothing, so a mashed button doesn't restart the channel.",
           { "Drain Soul" }, [[
 #showtooltip
+/stopmacro [channeling]
 /startattack [harm,nodead]
 /cast [mod:shift] Drain Life; Drain Soul]]),
         M("Death Coil", "Death Coil on mouseover or target",
@@ -1461,6 +1485,11 @@ ns.SETS.WARLOCK = {
           { "Howl of Terror" }, [[
 #showtooltip Howl of Terror
 /cast Howl of Terror]]),
+        M("Hellfire", "Hellfire",
+          "Channels Hellfire (level 30): fire burns the enemies around you while you channel it. For packs, with Rain of Fire.",
+          { "Hellfire" }, [[
+#showtooltip Hellfire
+/cast Hellfire]]),
     },
     order = { 265, 266, 267 },
     names = { [265] = "Affliction", [266] = "Demonology", [267] = "Destruction" },
@@ -1491,7 +1520,7 @@ ns.SETS.WARLOCK = {
 /cast Amplify Curse
 /cast [@mouseover,harm,nodead][] Bane of Agony]]),
             M("Wrack", "Wrack on mouseover or target",
-              "Casts Wrack, new in Forever, on the enemy under your mouse, else your target: damage over time that also makes your other shadow effects on them 10% stronger.",
+              "Casts Wrack, new in Forever, on the enemy under your mouse, else your target: a channel that deals Shadow damage every second for 6 seconds, and while you channel it your Corruption, Siphon Life and Bane of Agony on them tick twice as fast. Use it on an enemy that already has your damage over time spells.",
               { "Wrack" }, [[
 #showtooltip Wrack
 /startattack [harm,nodead]
@@ -1523,7 +1552,7 @@ ns.SETS.WARLOCK = {
 /startattack [harm,nodead]
 /cast [@mouseover,harm,nodead][] Conflagrate]]),
             M("Shadowburn", "Shadowburn on mouseover or target",
-              "Uses Shadowburn on the enemy under your mouse, else your target. In Forever you get the Soul Shard back.",
+              "Uses Shadowburn on the enemy under your mouse, else your target. It costs a Soul Shard; you get it back if the enemy dies within 8 seconds.",
               { "Shadowburn" }, [[
 #showtooltip Shadowburn
 /startattack [harm,nodead]
