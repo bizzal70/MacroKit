@@ -21,3 +21,4 @@ Look.lua
 Window.lua
 MinimapButton.lua
 ActionTooltip.lua
+RotationLog.lua

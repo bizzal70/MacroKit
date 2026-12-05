@@ -1172,6 +1172,8 @@ SlashCmdList.MACROKIT = function(msg)
     local command, rest = (msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
     if command == "" or command == "window" then
         ns.ToggleWindow()
+    elseif command == "log" then
+        if ns.RotationLogCommand then ns.RotationLogCommand(rest) end
     elseif command == "install" or command == "add" then
         ns.Install(false)
     elseif command == "buffs" then
