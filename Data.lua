@@ -243,17 +243,22 @@ ns.SETS.PALADIN = {
             -- the seal in Forever. Three Holy Strikes (10 second cooldown) take
             -- the sequence round in about 25 seconds, so the seals go up again
             -- before their 30 seconds run out. Seal of Command takes
-            -- Righteousness's place once learned (level 56).
+            -- Righteousness's place once learned (level 56). It starts over on
+            -- each new target, so every enemy gets the Crusader judgement. The
+            -- targeting comes last: a press that picks a new target casts
+            -- nothing, as the game resets the sequence just after that press
+            -- (with targeting first, the first seal went up twice: the author's
+            -- test, 2026-12-05).
             { name = "Ret Rotation", desc = "Your whole Retribution rotation: keep pressing it",
-          how = "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. First press: Seal of the Crusader, judged straight away so the enemy takes more Holy damage. Then it puts up Seal of Righteousness (Seal of Command once you learn it) and uses Holy Strike and Judgement whenever they are ready, putting both seals up again before their 30 seconds run out. It starts over after each fight, so on several enemies at once it just carries on.",
+          how = "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. First press: Seal of the Crusader, judged straight away so the enemy takes more Holy damage. Then it puts up Seal of Righteousness (Seal of Command once you learn it) and uses Holy Strike and Judgement whenever they are ready, putting both seals up again before their 30 seconds run out. Each new enemy gets the same start: with no enemy targeted (or yours just died), the first press only targets the nearest one and starts your swing, and the next press begins with Seal of the Crusader again.",
           spells = { "Seal of the Crusader", "Seal of Righteousness", "Holy Strike", "Judgement" },
           upgrade = { { learned = "Seal of Command", from = "Seal of Righteousness", to = "Seal of Command" } },
           body = [[
 #showtooltip
+/castsequence [harm,nodead] reset=target Seal of the Crusader, Seal of Righteousness, Holy Strike, Holy Strike, Holy Strike
+/cast [harm,nodead] Judgement
 /targetenemy [noharm][dead]
-/startattack [harm,nodead]
-/castsequence [harm,nodead] reset=combat Seal of the Crusader, Seal of Righteousness, Holy Strike, Holy Strike, Holy Strike
-/cast [harm,nodead] Judgement]] },
+/startattack]] },
 
             { name = "Command", desc = "Seal of Command; Shift for the Crusader",
           how = "Puts up Seal of Command, whose hits can deal extra Holy damage; its Judgement hits twice as hard on stunned enemies. Hold Shift for Seal of the Crusader instead.",

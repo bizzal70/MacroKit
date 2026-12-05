@@ -35,8 +35,10 @@ end
 check(not Has(Find("PALADIN", "Heal").body, "/startattack"), "heals do not start attacking")
 -- The rotation buttons: one press each time, the seal kept up.
 local ret = Find("PALADIN", "Ret Rotation")
-check(Has(ret.body, "reset=combat Seal of the Crusader, Seal of Righteousness,") and ret.body:find("Judgement$"),
-    "Ret Rotation puts up the Crusader, then Righteousness, and judges after the seal goes up")
+check(Has(ret.body, "reset=target Seal of the Crusader, Seal of Righteousness,")
+    and ret.body:find("Judgement", 1, true) < ret.body:find("/targetenemy", 1, true)
+    and ret.body:find("/castsequence", 1, true) < ret.body:find("Judgement", 1, true),
+    "Ret Rotation starts over for each enemy, judges after the seal goes up, and targets last")
 check(not Has(ns.BodyFor(ret), "Seal of Command"), "before level 56 it uses Seal of Righteousness")
 Learn("Seal of Command")
 ns.ForgetSpellbook()
@@ -47,7 +49,7 @@ for class, set in pairs(ns.SETS) do
     local function Each(list)
         for _, macro in ipairs(list or {}) do
             check(#macro.body <= ns.MAX_BODY, class .. " " .. macro.name .. " still fits the game's macro size")
-            if not macro.extra and (Has(macro.body, "/startattack [") or Has(macro.body, "!Auto Shot")) then count = count + 1 end
+            if not macro.extra and (Has(macro.body, "/startattack [") or macro.body:find("/startattack$") or Has(macro.body, "!Auto Shot")) then count = count + 1 end
         end
     end
     Each(set.shared)
