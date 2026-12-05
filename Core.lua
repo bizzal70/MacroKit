@@ -945,8 +945,14 @@ end
 -- it (ns.char.written, kept since 0.11.8), or is the same macro as before
 -- the auto-attack lines of 0.8.0; one the player has changed is left alone.
 -- Not in combat: the game does not allow it. Returns the names it updated.
-function ns.UpgradeMacros()
+--
+-- refresh: a spell or a new rank of one was just learned. The game keeps
+-- using what a macro meant when it last read it (a /castsequence keeps the
+-- old rank and stops moving on) until the macro is saved again or the game
+-- reloads, so every MacroKit macro is saved again as it is, once.
+function ns.UpgradeMacros(refresh)
     if InCombatLockdown() or not ns.char or type(EditMacro) ~= "function" then return {} end
+    ns.refreshed = 0
     local class = ns.ClassAndSpec()
     local set = ns.SETS[class]
     if not set then return {} end
@@ -963,6 +969,7 @@ function ns.UpgradeMacros()
             -- Already current: remembered as what MacroKit wrote (macros
             -- added before 0.11.8 have no record until now).
             ns.char.written[macro.name] = body
+            if refresh and pcall(EditMacro, index, nil, nil, current) then ns.refreshed = ns.refreshed + 1 end
             return
         end
         -- Only a spell's name differs from the spellbook's: corrected
@@ -979,6 +986,9 @@ function ns.UpgradeMacros()
         if untouched and pcall(EditMacro, index, nil, nil, body) then
             ns.char.written[macro.name] = body
             updated[#updated + 1] = macro.name
+        elseif refresh and pcall(EditMacro, index, nil, nil, current) then
+            -- One you changed yourself: saved again exactly as you wrote it.
+            ns.refreshed = ns.refreshed + 1
         end
     end
     for _, macro in ipairs(set.shared or {}) do Check(macro) end
@@ -1104,7 +1114,11 @@ end
 -- (quietStart) nothing is announced, only remembered.
 function ns.CheckSpells(quietStart)
     if not ns.char then return end
-    if not InCombatLockdown() then ns.UpgradeMacros() end
+    if not InCombatLockdown() then
+        local learned = ns.learnedSpell
+        ns.learnedSpell = nil
+        ns.UpgradeMacros(learned)
+    end
     local class, spec = ns.ClassAndSpec()
     local old = ns.char.lastSpec
     if spec ~= old then
@@ -1323,6 +1337,12 @@ frame:SetScript("OnEvent", function(self, event, arg)
     elseif event == "PLAYER_SPECIALIZATION_CHANGED" and arg and arg ~= "player" then
         return
     else
+        -- A spell or a new rank learned: the macros are saved again so the
+        -- game uses it straight away, no /reload (in a fight: once it ends).
+        if event == "LEARNED_SPELL_IN_TAB" or event == "LEARNED_SPELL_IN_SKILL_LINE"
+            or event == "TRAINER_CLOSED" or event == "PLAYER_LEVEL_UP" then
+            ns.learnedSpell = true
+        end
         -- A spell, level, trainer or talent change: look at what is new.
         ns.ScheduleCheck()
     end

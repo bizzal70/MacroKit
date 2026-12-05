@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.20.3
+
+- **New ranks work straight away.** After you learn a spell or a new rank of one (Seal of the Crusader rank 2, say), MacroKit saves its macros again so the game uses the new rank at once. Before, a /castsequence macro like Ret Rotation kept the old rank and stalled until a /reload. Learned in a fight: done as soon as the fight ends.
+
 ## 0.20.2
 
 Every class checked against Forever's spellbooks and class guides:
