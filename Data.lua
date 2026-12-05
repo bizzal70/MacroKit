@@ -207,14 +207,17 @@ ns.SETS.PALADIN = {
             -- Consecration between. The sequence goes round in about 20 to 25
             -- seconds, so the seal (30 seconds in Forever) is put up again
             -- before it runs out. A spell on cooldown holds the sequence there
-            -- until it is ready; the other lines still go.
+            -- until it is ready; the other lines still go. Not reset=target:
+            -- the press that picks a target would start the sequence again
+            -- after its first step, so the seal went up twice (the author's
+            -- Ret test, 2026-12-05).
             { name = "Prot Rotation", desc = "Your whole tanking rotation: keep pressing it",
-          how = "Press it again and again through the fight. It targets the nearest enemy if you have none, starts attacking, uses Holy Shield and Judgement whenever they are ready (Judgement with Seal of Fury also taunts), and goes round Seal of Fury, Holy Strike and Consecration, putting the seal up again before its 30 seconds run out. It starts over on a new target or after the fight. Holy Shield joins in once you have it (level 42 talent).",
+          how = "Press it again and again through the fight. It targets the nearest enemy if you have none, starts attacking, uses Holy Shield and Judgement whenever they are ready (Judgement with Seal of Fury also taunts), and goes round Seal of Fury, Holy Strike and Consecration, putting the seal up again before its 30 seconds run out. It starts over after each fight. Holy Shield joins in once you have it (level 42 talent).",
           spells = { "Seal of Fury", "Holy Strike", "Consecration", "Judgement" }, body = [[
 #showtooltip
 /targetenemy [noharm][dead]
 /startattack [harm,nodead]
-/castsequence [harm,nodead] reset=target/combat Seal of Fury, Holy Strike, Consecration, Holy Strike, Consecration
+/castsequence [harm,nodead] reset=combat Seal of Fury, Holy Strike, Consecration, Holy Strike, Consecration
 /cast [harm,nodead] Holy Shield
 /cast [harm,nodead] Judgement]] },
 
@@ -242,14 +245,14 @@ ns.SETS.PALADIN = {
             -- before their 30 seconds run out. Seal of Command takes
             -- Righteousness's place once learned (level 56).
             { name = "Ret Rotation", desc = "Your whole Retribution rotation: keep pressing it",
-          how = "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. First press: Seal of the Crusader, judged straight away so the enemy takes more Holy damage. Then it puts up Seal of Righteousness (Seal of Command once you learn it) and uses Holy Strike and Judgement whenever they are ready, putting both seals up again before their 30 seconds run out. It starts over on a new target or after the fight.",
+          how = "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. First press: Seal of the Crusader, judged straight away so the enemy takes more Holy damage. Then it puts up Seal of Righteousness (Seal of Command once you learn it) and uses Holy Strike and Judgement whenever they are ready, putting both seals up again before their 30 seconds run out. It starts over after each fight, so on several enemies at once it just carries on.",
           spells = { "Seal of the Crusader", "Seal of Righteousness", "Holy Strike", "Judgement" },
           upgrade = { { learned = "Seal of Command", from = "Seal of Righteousness", to = "Seal of Command" } },
           body = [[
 #showtooltip
 /targetenemy [noharm][dead]
 /startattack [harm,nodead]
-/castsequence [harm,nodead] reset=target/combat Seal of the Crusader, Seal of Righteousness, Holy Strike, Holy Strike, Holy Strike
+/castsequence [harm,nodead] reset=combat Seal of the Crusader, Seal of Righteousness, Holy Strike, Holy Strike, Holy Strike
 /cast [harm,nodead] Judgement]] },
 
             { name = "Command", desc = "Seal of Command; Shift for the Crusader",

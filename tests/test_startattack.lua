@@ -35,7 +35,7 @@ end
 check(not Has(Find("PALADIN", "Heal").body, "/startattack"), "heals do not start attacking")
 -- The rotation buttons: one press each time, the seal kept up.
 local ret = Find("PALADIN", "Ret Rotation")
-check(Has(ret.body, "reset=target/combat Seal of the Crusader, Seal of Righteousness,") and ret.body:find("Judgement$"),
+check(Has(ret.body, "reset=combat Seal of the Crusader, Seal of Righteousness,") and ret.body:find("Judgement$"),
     "Ret Rotation puts up the Crusader, then Righteousness, and judges after the seal goes up")
 check(not Has(ns.BodyFor(ret), "Seal of Command"), "before level 56 it uses Seal of Righteousness")
 Learn("Seal of Command")
