@@ -1,5 +1,14 @@
 # MacroKit
 
+## 0.20.0
+
+- **A new window.** Every macro in one scrolling list under three headings (Ready to add, In your macros, Not learned yet), with the macro you choose shown in full beside it: what it does, its text, what it still needs, and its buttons. No hovering needed, so it reads the same with a mouse, a finger or a controller. Counts along the top show what is ready and how full your 18 macro slots are.
+- **Remove one macro** from its details (press twice). Adding by itself won't bring it back.
+- **Options page** for adding by itself, the missing-buffs row and its place, button tooltips and the minimap button.
+- **Controller Shift button:** pick which controller button counts as Shift, for macros with a Shift choice (Seal, Strike, Sap and more). A handheld's back button set to the keyboard's Shift doesn't work for this; set it to a stick press (L3 or R3) and pick that here. Each Shift macro's details say which button to hold.
+- **A first attack button from level 1 for every class.** The paladin's Holy Strike macro now starts attacking from level 1 and adds Holy Strike at level 6. The warrior's Strike, the rogue's Opener and the hunter's Melee pick the nearest enemy when nothing is targeted, like the caster ones already did.
+- **Sap:** hold Shift for Pick Pocket (in Forever, Sap no longer breaks stealth).
+
 ## 0.19.1
 
 - **The controller's Y:** a greyed-out button no longer takes the Y (pressing it did nothing, and the game took the press for its own), and the game's yellow pointer is put away if it stays on screen after a window closes (it held the stick and D-pad until the screen was tapped).

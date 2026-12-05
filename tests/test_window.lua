@@ -62,66 +62,75 @@ check(MacroKitMinimapBadge.__shown, "on a red badge")
 Click(MacroKitMinimapButton)
 check(MacroKitWindow:IsShown(), "the minimap button opens the window")
 check(AllTexts():find("Paladin", 1, true), "the window names the class")
-local specButton = Button("^Spec")
-check(specButton.__shown and specButton.label.__text == "Spec: Every spec  v", "with no talents yet, the Spec menu starts on Every spec")
-check(AllTexts():find("Your spec shows once you learn a talent spell. Until then, pick yours in the Spec menu.", 1, true),
-    "and a line explains how the spec is found")
 
--- The tabs. Known: Holy Strike, Seal, Heal (the player's own), Might.
-local readyTab, laterTab = Button("^Ready to use"), Button("^Not learned yet")
-check(readyTab.label.__text == "Ready to use (6)" and laterTab.label.__text == "Not learned yet (9)",
-    "the tabs count the macros whose spells are known and those still waiting: "
-    .. readyTab.label.__text .. ", " .. laterTab.label.__text)
-check(readyTab.underline.__shown and not laterTab.underline.__shown, "Ready to use is the tab shown first")
-check(#Rows() == 6 and RowFor("Judgement") and RowFor("Missing Buff") and RowFor("Holy Strike") and RowFor("Seal") and not RowFor("Quick Heal"), "it lists the ready macros only")
+-- The list: three headings. Known: Holy Strike, Seal, Heal (the player's own), Might.
+local parts = ns.WindowParts()
+local function Heads()
+    local found = {}
+    for _, head in ipairs(parts.list.heads) do if head.__shown then found[#found + 1] = head.text.__text end end
+    return table.concat(found, ", ")
+end
+check(Heads() == "Ready to add (5), In your macros (1), Not learned yet (9)", "the list has three headings with counts: " .. Heads())
+check(#Rows() == 15 and RowFor("Judgement") and RowFor("Missing Buff") and RowFor("Quick Heal"), "every macro is listed, ready or not")
 local strike, heal = RowFor("Holy Strike"), RowFor("Heal")
-check(strike.status.__text:find("Ready to add", 1, true) and strike.add.__shown, "a macro that can be added has an Add button")
+check(strike.add.__shown and strike.add.label.__text == "Add", "a macro that can be added has an Add button")
 check(heal.status.__text:find("In your macros", 1, true) and heal.add.__shown and heal.add.label.__text == "To bar", "one already in the macro list says so, with a To bar button")
-check(strike.icon.__texture == "icon-Holy Strike" and strike.desc.__text == "Starts attacking and uses Holy Strike",
-    "each row shows the spell's icon and what the macro does")
-
-Click(laterTab)
-check(laterTab.underline.__shown and #Rows() == 9 and RowFor("Quick Heal") and RowFor("Exorcism"), "Not learned yet lists the macros still waiting")
+check(strike.icon.__texture == "Interface\\Icons\\INV_Sword_04" and strike.desc.__text:find("Starts attacking from level 1", 1, true),
+    "each row shows an icon and what the macro does")
 local quick = RowFor("Quick Heal")
 check(quick.status.__text:find("Needs Flash of Light", 1, true) and not quick.add.__shown and quick.icon.__desaturated,
-    "and says which spell each needs, greyed, with no button")
-Click(readyTab)
+    "one not learned yet says which spell it needs, greyed, with no button")
+check(AllTexts():find("ready to add", 1, true) and AllTexts():find("Character macros  1 / 18", 1, true), "the counts and the macro slots show: " .. AllTexts():sub(1, 0))
 
--- Adding one, picking it up, the tooltip.
+-- The details: the first row is chosen; hovering or choosing another shows it.
+local details = parts.details
+check(details.name.__text == ns.rows[1].macro.name and ns.rows[1].chosen.__shown, "the first macro is chosen and its details show: " .. tostring(details.name.__text))
+strike.__scripts.OnEnter(strike)
+check(details.name.__text == "Holy Strike" and details.how.__text:find("one press starts a fight", 1, true)
+    and details.codeText.__text:find("/startattack [harm,nodead]\n/cast Holy Strike", 1, true), "hovering a row shows what it does and its text")
+check(details.first.label.__text == "Add" and details.first.__shown and details.note.__text:find("highest rank", 1, true),
+    "with an Add button, and a word on ranks")
+strike.__scripts.OnLeave(strike)
+local seal = RowFor("Seal")
+seal.__scripts.OnClick(seal)
+check(details.name.__text == "Seal" and seal.chosen.__shown and details.note.__text:find("Hold Shift", 1, true),
+    "clicking a row chooses it, lights it, and says how to hold Shift for its second choice")
+
+-- Adding one, picking it up.
 Click(RowFor("Holy Strike").add)
 check(Has("Holy Strike") and ns.char.made["Holy Strike"], "Add puts that macro in the character's list")
 strike = RowFor("Holy Strike")
 check(strike.status.__text:find("In your macros", 1, true) and strike.add.label.__text == "To bar", "and the row updates at once")
+check(details.name.__text == "Holy Strike" and details.first.label.__text == "To bar" and details.second.label.__text == "Remove",
+    "the details follow, with To bar and Remove")
 check(Badge() == "", "while the window is open the badge stays hidden: " .. tostring(Badge()))
 PICKED = nil
 strike.__scripts.OnDragStart(strike)
 check(PICKED == "Holy Strike", "dragging a row picks the macro up, ready for the action bars")
-check(AllTexts():find("Putting a macro on your bar", 1, true) and AllTexts():find("Click Add. Then click To bar", 1, true)
-    and AllTexts():find("Hover over a macro to see how it works.", 1, true),
-    "under the list, the panel explains how to put a macro on your bar, and invites you to hover one")
-strike.__scripts.OnEnter(strike)
-local tip = table.concat(TOOLTIP, " | ")
-check(tip:find("/startattack | /cast Holy Strike", 1, true) and tip:find("Click To bar, or drag it onto an action button", 1, true),
-    "hovering a row shows the macro's text and what to do: " .. tip)
-check(tip:find("Turns on your auto-attack and uses Holy Strike in the same press", 1, true), "the tooltip explains how it works")
-check(AllTexts():find("How Holy Strike works", 1, true) and AllTexts():find("one button starts a fight and keeps you swinging", 1, true),
-    "and so does the How it works panel")
-local seal = RowFor("Seal")
-seal.__scripts.OnEnter(seal)
-check(AllTexts():find("How Seal works", 1, true) and AllTexts():find("Hold Shift to put up Seal of the Crusader", 1, true),
-    "hovering another macro explains that one")
 
--- Learning a spell (at a trainer): the window updates by itself, the new
--- macro is announced, and the count rises.
+-- Removing one from the details: two presses, and not added back by itself.
+Click(details.second)
+check(Has("Holy Strike") and details.second.label.__text == "Press again", "Remove in the details asks for a second press")
+Click(details.second)
+check(not Has("Holy Strike") and ns.char.skipped["Holy Strike"], "and then removes just that one")
+Click(RowFor("Holy Strike").add)
+check(Has("Holy Strike") and not ns.char.skipped["Holy Strike"], "adding it again is fine")
+
+-- Learning a spell (at a trainer): the window updates by itself.
 Learn("Flash of Light")
 local before = #PRINTED
 Fire("TRAINER_CLOSED")
 RunAfters()
-check(readyTab.label.__text == "Ready to use (7)" and RowFor("Quick Heal"), "a newly learned spell moves its macro to Ready to use while the window is open")
+quick = RowFor("Quick Heal")
+check(quick.add.__shown and quick.add.label.__text == "Add", "a newly learned spell makes its macro ready while the window is open")
 check(table.concat(PRINTED, " | ", before + 1):find("New macro ready: Quick Heal", 1, true), "and it is announced in chat")
-check(Badge() == "" and RowFor("Quick Heal").status.__text:find("New", 1, true), "it is marked New in the open window, and the badge stays hidden")
+check(Badge() == "" and quick.tag.__text:find("New", 1, true), "it is marked New in the open window")
 
 -- Picking a spec in the menu before the talents show one.
+local specButton = parts.spec
+check(specButton.__shown and specButton.label.__text == "Spec: Every spec  v", "with no talents yet, the Spec menu starts on Every spec")
+check(MacroKitWindowNotice.__shown and MacroKitWindowNotice.text.__text:find("Your spec shows once you learn a talent spell", 1, true),
+    "and a notice explains how the spec is found")
 Click(specButton)
 check(MacroKitSpecMenu.__shown, "the Spec button opens its menu")
 local labels = {}
@@ -134,14 +143,16 @@ RunAfters()
 check(not MacroKitSpecMenu.__shown and specButton.label.__text == "Spec: Protection  v" and ns.char.view == 66,
     "choosing Protection closes the menu, shows it, and remembers the choice for this character")
 check(RowFor("Tank Up") and RowFor("Taunt") and not RowFor("Command"), "Protection's macros join the list")
-check(not AllTexts():find("Your spec shows once", 1, true), "and the line about picking a spec goes")
+check(not MacroKitWindowNotice.__shown, "and the notice goes")
+check(AllTexts():find("Protection", 1, true), "the title bar names the spec")
 
--- Add all missing, combat, and Remove.
-local addAll, remove = Button("^Add all missing"), Button("^Remove MacroKit")
-check(addAll.label.__text == "Add all missing (7)", "Add all counts the macros it can add: " .. addAll.label.__text)
+-- Add all ready, combat, and Remove.
+local addAll, remove = parts.addAll, parts.remove
+check(addAll.label.__text == "Add all ready (6)", "Add all counts the macros it can add: " .. addAll.label.__text)
 IN_COMBAT = true
 Fire("PLAYER_REGEN_DISABLED")
 check(addAll.active == false and RowFor("Quick Heal").add.active == false, "in combat the buttons are greyed out")
+check(MacroKitWindowNotice.__shown and MacroKitWindowNotice.text.__text:find("In a fight", 1, true), "and a notice says why")
 Click(RowFor("Quick Heal").add)
 check(not Has("Quick Heal"), "and clicking them does nothing")
 IN_COMBAT = false
@@ -149,7 +160,7 @@ Fire("PLAYER_REGEN_ENABLED")
 RunAfters()
 Click(addAll)
 check(Has("Seal") and Has("Quick Heal") and Has("Tank Up") and Has("Taunt") and not Has("Exorcism"), "Add all adds every ready macro and only those")
-check(addAll.label.__text == "Add all missing" and addAll.active == false and Badge() == "", "and then has nothing left to add, and the count clears")
+check(addAll.label.__text == "Add all ready" and addAll.active == false and Badge() == "", "and then has nothing left to add")
 Click(remove)
 check(Has("Seal") and remove.label.__text == "Press again to remove them", "Remove asks for a second press first")
 RunAfters()
@@ -158,9 +169,10 @@ Click(remove)
 Click(remove)
 check(Has("Heal") and not Has("Seal") and not Has("Tank Up") and not Has("Missing Buff"), "pressed twice, Remove deletes only what MacroKit added")
 
--- The automatic-adding switch.
-local auto
-for _, f in ipairs(Frames()) do if rawget(f, "tick") and not auto then auto = f end end
+-- Options: the automatic-adding switch and the controller's Shift.
+Click(parts.optionsButton)
+check(parts.options.__shown, "Options opens over the list")
+local auto = parts.ticks.auto
 check(not auto.tick.__shown, "the tick box shows automatic adding is off")
 Click(auto)
 RunAfters()
@@ -168,6 +180,19 @@ check(ns.char.auto == true and auto.tick.__shown == true and Has("Seal") and Has
     "turning it on adds the ready macros at once")
 Click(auto)
 check(ns.char.auto == false and auto.tick.__shown == false, "and it turns off again")
+check(parts.ticks.shift.label.__text == "Not in this game" and parts.ticks.shift.active == false, "without the setting, no Shift button to pick")
+local cvars = { GamePadEmulateShift = "NONE" }
+C_CVar = { GetCVar = function(name) return cvars[name] end, SetCVar = function(name, value) cvars[name] = value end }
+ns.RefreshWindow()
+check(parts.ticks.shift.label.__text == "Shift: None", "the controller's Shift shows: " .. parts.ticks.shift.label.__text)
+Click(parts.ticks.shift)
+check(cvars.GamePadEmulateShift == "PADLSTICK" and parts.ticks.shift.label.__text == "Shift: Left stick press (L3)", "pressing it picks the next button")
+seal = RowFor("Seal")
+seal.__scripts.OnClick(seal)
+check(details.note.__text:find("On a controller, Shift is Left stick press (L3).", 1, true), "and a Shift macro's details name it")
+C_CVar = nil
+Click(parts.options.done)
+check(not parts.options.__shown, "Done closes Options")
 
 -- Talents into Retribution: the window follows them.
 Learn("Seal of Command")
@@ -179,10 +204,7 @@ labels = {}
 for _, o in ipairs(MenuOptions()) do labels[#labels + 1] = o.label.__text end
 check(table.concat(labels, ", ") == "Every spec, Holy, Protection, Retribution (yours)", "and the menu marks it as yours: " .. table.concat(labels, ", "))
 Click(MenuOptions()[2])
-check(specButton.label.__text == "Spec: Holy  v" and RowFor("Holy Strike"), "another spec can still be looked at")
-Click(laterTab)
-check(RowFor("Holy Shock"), "with its macros under Not learned yet")
-Click(readyTab)
+check(specButton.label.__text == "Spec: Holy  v" and RowFor("Holy Strike") and RowFor("Holy Shock"), "another spec can still be looked at")
 
 -- A character who knows none of the spells and has no macros.
 KNOWN = {}
@@ -190,17 +212,13 @@ for i = #MACROS, 1, -1 do DeleteMacro(i) end
 ns.char.view = "shared"
 Fire("SPELLS_CHANGED")
 RunAfters()
-check(#Rows() == 1 and RowFor("Missing Buff") and laterTab.label.__text == "Not learned yet (14)",
-    "with no spells known, only Missing Buff (which needs none) is ready")
-Click(laterTab)
-check(#Rows() == 14, "where all 14 shared macros are listed")
-Click(readyTab)
+check(Heads() == "Ready to add (1), Not learned yet (14)", "with no spells known, only Missing Buff (which needs none) is ready: " .. Heads())
 
 -- A class with no macros yet.
 CLASS = "MONK"
 Fire("PLAYER_ENTERING_WORLD")
 check(#Rows() == 0 and AllTexts():find("There are no macros for MONK yet", 1, true), "a class without macros is told there are none yet")
-check(not specButton.__shown and not readyTab.__shown, "with no Spec menu or tabs")
+check(not specButton.__shown, "with no Spec menu")
 
 -- Closing, the slash command and the minimap addon list entry.
 SlashCmdList.MACROKIT("")

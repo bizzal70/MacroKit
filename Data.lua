@@ -47,11 +47,14 @@ end
 -- In Forever, Judgement does not use up the seal, so no macro re-seals.
 ns.SETS.PALADIN = {
     shared = {
-        { name = "Holy Strike", desc = "Starts attacking and uses Holy Strike",
-          how = "Turns on your auto-attack and uses Holy Strike in the same press, so one button starts a fight and keeps you swinging. Holy Strike needs a melee weapon and has a 10 second cooldown.",
-          spells = { "Holy Strike" }, body = [[
-#showtooltip Holy Strike
-/startattack
+        -- Offered from level 1 (Seal of Righteousness only says when): until
+        -- Holy Strike comes at level 6 it just picks a target and swings.
+        { name = "Holy Strike", desc = "Starts attacking from level 1; Holy Strike too from level 6",
+          how = "Your first attack button, from level 1. With no enemy targeted it targets the nearest one, then turns on your auto-attack, so one press starts a fight (handy on a controller). From level 6 it also uses Holy Strike in the same press (it needs a melee weapon and has a 10 second cooldown).",
+          spells = { "Seal of Righteousness" }, gate = true, icon = "INV_Sword_04", body = [[
+#showtooltip
+/targetenemy [noharm][dead]
+/startattack [harm,nodead]
 /cast Holy Strike]] },
 
         { name = "Judgement", desc = "Starts attacking and judges your mouseover or target",
@@ -691,9 +694,10 @@ ns.SETS.WARRIOR = {
 /startattack [harm,nodead]
 /cast Victory Rush]]),
         M("Strike", "Heroic Strike; Shift for Cleave",
-          "Queues Heroic Strike on your next swing. Hold Shift for Cleave instead (level 20), which hits two enemies.",
+          "Your first attack button, from level 1: with no enemy targeted it targets the nearest one, starts your auto-attack and queues Heroic Strike on your next swing. Hold Shift for Cleave instead (level 20), which hits two enemies.",
           { "Heroic Strike" }, [[
 #showtooltip
+/targetenemy [noharm][dead]
 /startattack [harm,nodead]
 /cast [mod:shift] Cleave; Heroic Strike]]),
         M("Rend", "Rend on mouseover or target",
@@ -815,9 +819,10 @@ ns.SETS.WARRIOR = {
 ns.SETS.ROGUE = {
     shared = {
         M("Opener", "Ambush from stealth, else Sinister Strike",
-          "Uses Ambush while you are in stealth (level 18, from behind, with a dagger), otherwise Sinister Strike, so one button opens and then keeps building combo points.",
+          "Your first attack button, from level 1: with no enemy targeted it targets the nearest one. Uses Ambush while you are in stealth (level 18, from behind, with a dagger), otherwise Sinister Strike, so one button opens and then keeps building combo points.",
           { "Sinister Strike" }, [[
 #showtooltip
+/targetenemy [noharm][dead]
 /startattack [nostealth,harm,nodead]
 /cast [stealth] Ambush; Sinister Strike]]),
         M("Stun", "Cheap Shot from stealth, else Kidney Shot",
@@ -837,11 +842,11 @@ ns.SETS.ROGUE = {
           { "Stealth" }, [[
 #showtooltip Stealth
 /cast !Stealth]]),
-        M("Sap", "Sap on mouseover or target",
-          "Saps the humanoid under your mouse, else your target. In Forever Sap no longer takes you out of stealth.",
+        M("Sap", "Sap on mouseover or target; Shift to Pick Pocket",
+          "Saps the humanoid under your mouse, else your target. In Forever Sap no longer takes you out of stealth, so hold Shift and press again to Pick Pocket them while they are out.",
           { "Sap" }, [[
-#showtooltip Sap
-/cast [@mouseover,harm,nodead][] Sap]]),
+#showtooltip
+/cast [mod:shift,@mouseover,harm,nodead][mod:shift] Pick Pocket; [@mouseover,harm,nodead][] Sap]]),
         M("Finisher", "Eviscerate; Shift for Slice and Dice",
           "Spends your combo points on Eviscerate. Hold Shift for Slice and Dice instead (level 10).",
           { "Eviscerate" }, [[
@@ -999,10 +1004,11 @@ ns.SETS.HUNTER = {
 #showtooltip
 /cast [mod:ctrl] Explosive Trap; [mod:shift] Frost Trap; Freezing Trap]]),
         M("Melee", "Raptor Strike; Shift for Wing Clip",
-          "Starts attacking and uses Raptor Strike for when an enemy reaches you. Hold Shift for Wing Clip instead (level 12) to slow them so you can step away.",
+          "Starts attacking and uses Raptor Strike for when an enemy reaches you (from level 1); with no enemy targeted it targets the nearest one. Hold Shift for Wing Clip instead (level 12) to slow them so you can step away.",
           { "Raptor Strike" }, [[
 #showtooltip
-/startattack
+/targetenemy [noharm][dead]
+/startattack [harm,nodead]
 /cast [mod:shift] Wing Clip; Raptor Strike]]),
         M("Aspect", "Hawk; Shift for Cheetah, Ctrl for Monkey",
           "Uses Aspect of the Hawk. Hold Shift for Aspect of the Cheetah (level 20) or Ctrl for Aspect of the Monkey.",

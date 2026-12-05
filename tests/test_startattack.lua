@@ -44,7 +44,20 @@ for class, set in pairs(ns.SETS) do
     Each(set.shared)
     for _, list in pairs(set.specs or {}) do Each(list) end
 end
-check(count == 82, "82 attack macros start auto-attack (" .. count .. ")")
+check(count == 84, "84 attack macros start auto-attack (" .. count .. ")")
+
+-- Every class has a first attack button from level 1: it needs only a
+-- spell the class starts with, picks the nearest enemy when none is
+-- targeted, and starts auto-attack (Auto Shot for a hunter).
+for _, start in ipairs({ { "PALADIN", "Holy Strike", "Seal of Righteousness" }, { "WARRIOR", "Strike", "Heroic Strike" },
+        { "ROGUE", "Opener", "Sinister Strike" }, { "HUNTER", "Shoot", "Auto Shot" }, { "HUNTER", "Melee", "Raptor Strike" },
+        { "MAGE", "Fireball", "Fireball" }, { "PRIEST", "Smite", "Smite" }, { "SHAMAN", "Lightning Bolt", "Lightning Bolt" },
+        { "DRUID", "Wrath", "Wrath" }, { "WARLOCK", "Shadow Bolt", "Shadow Bolt" } }) do
+    local macro = Find(start[1], start[2])
+    check(macro and #macro.spells == 1 and macro.spells[1] == start[3]
+        and Has(macro.body, "/targetenemy [noharm][dead]") and Has(macro.body, "/startattack"),
+        start[1] .. " " .. start[2] .. " works from level 1 with only " .. start[3])
+end
 check(Find("PRIEST", "Mind Blast") and Has(Find("PRIEST", "Mind Blast").body, "/startattack [harm,nodead]"), "every priest has Mind Blast, starting auto-attack")
 for _, id in ipairs({ 256, 257 }) do
     local found

@@ -1,100 +1,32 @@
 local addonName, ns = ...
 
--- The MacroKit window. At the top, the character's class and a Spec menu
--- (Every spec, or one specialization, to look at its macros). Under that,
--- two tabs: "Ready to use" (macros whose spells are known: in the macro
--- list, or ready to add) and "Not learned yet" (macros waiting on a spell).
--- Ready macros can be added one at a time or all at once; macros already in
--- the list can be dragged, or clicked up, straight onto the action bars.
--- Drawn from plain colours and the game's own icons, so it ships no images.
+-- The MacroKit window (built from Look.lua, shared with GamepadMacros).
+--
+--   Title bar   the class in its colour and the spec being shown, the Spec
+--               menu, Options.
+--   Counts      ready to add, in your macros, on your bars, not learned yet,
+--               and how full the character's 18 macro slots are.
+--   Notice      only when there is something to say: a fight, macros left
+--               from an old spec, no spec found yet.
+--   List        every macro of the class and spec, under three headings:
+--               Ready to add, In your macros, Not learned yet. Each row has
+--               its own Add or To bar button.
+--   Details     the chosen macro (or the one under the mouse or the
+--               controller's cursor): what it does, its text, what it needs,
+--               and its buttons.
+--   Bottom      Add all ready (the controller's Y), Remove MacroKit's macros.
 
-local ACCENT_R, ACCENT_G, ACCENT_B = 0.85, 0.63, 0.40
-local WIDTH = 440
-local HEADER_HEIGHT = 38
-local PADDING = 14
-local ROW_HEIGHT = 36
-local TAB_TOP = HEADER_HEIGHT + 40      -- the tabs sit under the class line
-local TAB_HEIGHT = 26
-local LIST_TOP = TAB_TOP + TAB_HEIGHT + 8
-local FOOTER_HEIGHT = 120
-local HOW_HEIGHT = 84                    -- the How it works panel under the list
--- Shown in the How it works panel while no macro is hovered: how to get
--- a macro onto an action bar, then how to read about one.
-local HOW_HINT = "Ready to add? Click Add. Then click To bar to put it on the first empty button of your "
-    .. "action bars (or drag the macro's line onto a button). Hover over a macro to see how it works."
-local MENU_ROW = 22
-local QUESTION_MARK = 134400
+local L = ns.Look
+local ACCENT = { 0.85, 0.63, 0.40 }
+local MENU_ROW = 26
 
-local window, classLine, specButton, menu, emptyText, specNote, addAllButton, removeButton, autoBox, buffBox, buffSpotButton
-local howPanel, howTitle, howText
-local staleBar, staleText, staleButton
-local STALE_HEIGHT = 30
-local tabs = {}
-local rows = {}
+local window, list, details, menu, specButton, optionsButton, options
+local addAllButton, removeButton
 local menuRows = {}
-
--- What the window is showing. The spec comes from ns.ActiveSpec(), or from
--- ns.char.view when a spec has been picked in the menu (kept per
--- character). tab: "ready" or "later".
-local tab = "ready"
--- Remove asks for a second press within a few seconds.
-local removeArmed = false
-local function SavePoint()
-    local point, _, relativePoint, x, y = window:GetPoint()
-    if point then ns.db.windowPoint = { point, relativePoint, x, y } end
-end
-
-local function Fill(frame, r, g, b, a)
-    local texture = frame:CreateTexture(nil, "BACKGROUND")
-    texture:SetAllPoints()
-    texture:SetColorTexture(r, g, b, a)
-    return texture
-end
-
-local function Outline(frame, alpha)
-    local function Edge(point1, point2, isVertical)
-        local edge = frame:CreateTexture(nil, "BORDER")
-        edge:SetColorTexture(ACCENT_R, ACCENT_G, ACCENT_B, alpha)
-        edge:SetPoint(point1)
-        edge:SetPoint(point2)
-        if isVertical then edge:SetWidth(1) else edge:SetHeight(1) end
-    end
-    Edge("TOPLEFT", "TOPRIGHT", false)
-    Edge("BOTTOMLEFT", "BOTTOMRIGHT", false)
-    Edge("TOPLEFT", "BOTTOMLEFT", true)
-    Edge("TOPRIGHT", "BOTTOMRIGHT", true)
-end
-
-local function Label(parent, font, justify)
-    local label = parent:CreateFontString(nil, "OVERLAY", font)
-    label:SetJustifyH(justify or "LEFT")
-    label:SetWordWrap(false)
-    return label
-end
-
--- A small framed button. SetActive greys it out when it cannot be used.
-local function TextButton(parent, width, text, onClick)
-    local button = CreateFrame("Button", nil, parent)
-    button:SetSize(width, 22)
-    Fill(button, 1, 1, 1, 0.07)
-    Outline(button, 0.35)
-    local hover = button:CreateTexture(nil, "HIGHLIGHT")
-    hover:SetAllPoints()
-    hover:SetColorTexture(1, 1, 1, 0.12)
-    local label = Label(button, "GameFontHighlightSmall", "CENTER")
-    label:SetPoint("CENTER")
-    label:SetText(text)
-    button.label = label
-    button:SetScript("OnClick", function(self)
-        if self.active ~= false then onClick(self) end
-    end)
-    function button.SetActive(self, active)
-        self.active = active
-        if active then label:SetTextColor(1, 1, 1) else label:SetTextColor(0.45, 0.45, 0.45) end
-    end
-    button.label = label
-    return button
-end
+local ticks = {}
+local chosen, hovered          -- the chosen macro's name; the macro under the mouse
+local removeArmed, removeOneArmed = false, nil
+local shownMacros = {}         -- name -> macro, as last listed
 
 local function ClassColour(class)
     local colour = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
@@ -109,7 +41,7 @@ local function Icon(macro)
         local ok, icon = pcall(C_Spell.GetSpellTexture, spell)
         if ok and icon then return icon end
     end
-    return QUESTION_MARK
+    return L.QUESTION_MARK
 end
 
 -- Puts a macro on the cursor, ready to drop onto an action bar.
@@ -118,90 +50,157 @@ local function PickUp(macro)
     pcall(PickupMacro, macro.name)
 end
 
--- The How it works panel shows the macro the mouse is over.
-local function ShowHow(macro)
-    if macro and macro.how then
-        howTitle:SetText("How " .. macro.name .. " works")
-        howText:SetText(macro.how)
-    else
-        howTitle:SetText("Putting a macro on your bar")
-        howText:SetText(HOW_HINT)
+-- The macro's text: as it is in the macro list, else as it would be added.
+local function BodyOf(macro)
+    local okIndex, index = pcall(GetMacroIndexByName, macro.name)
+    if okIndex and type(index) == "number" and index > 0 then
+        local okInfo, _, _, current = pcall(GetMacroInfo, index)
+        if okInfo and type(current) == "string" then return (current:gsub("%s+$", "")) end
     end
+    if macro == ns.BUFF_MACRO then return macro.body end
+    return ns.BodyFor(macro)
 end
 
-local function ShowTooltip(row)
-    local macro = row.macro
-    if not macro then return end
-    ShowHow(macro)
-    GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
-    GameTooltip:AddLine(macro.name)
-    if macro.how then
-        GameTooltip:AddLine(macro.how, 1, 1, 1, true)
-    elseif macro.desc then
-        GameTooltip:AddLine(macro.desc, 1, 1, 1, true)
-    end
-    GameTooltip:AddLine(" ")
-    for line in ((macro == ns.BUFF_MACRO and macro.body or ns.BodyFor(macro)) .. "\n"):gmatch("(.-)\n") do
-        GameTooltip:AddLine(line, 0.6, 0.8, 1)
-    end
-    GameTooltip:AddLine(" ")
+-- Where a macro stands, in the window's words: "ready", "bars", "have" or
+-- "needs" (with the spell it waits on).
+local function Where(macro, onBars)
     local status, missing = ns.Status(macro)
-    if status == "have" then
-        GameTooltip:AddLine("Click To bar, or drag it onto an action button.", 0.25, 1, 0.25, true)
-    elseif status == "ready" then
-        GameTooltip:AddLine("Click Add to put it in your macros.", 1, 0.82, 0, true)
-    else
-        GameTooltip:AddLine("Learn " .. missing .. " to use this macro.", 0.6, 0.6, 0.6, true)
+    if status == "have" then return onBars[macro.name] and "bars" or "have" end
+    return status, missing
+end
+
+---------------------------------------------------------------------------
+-- The controller's Shift: macros with [mod:shift] need one
+---------------------------------------------------------------------------
+
+-- On a controller the game only counts Shift as held while the button named
+-- in its setting GamePadEmulateShift is held. A handheld's back button set
+-- to send the keyboard's Shift is not seen with the controller's buttons,
+-- so the flip in these macros never happens (the author's Legion Go,
+-- 2026-12-05). Set a controller button here instead.
+local SHIFT_CVAR = "GamePadEmulateShift"
+local SHIFT_CHOICES = {
+    { key = "PADLSTICK", label = "Left stick press (L3)" },
+    { key = "PADRSTICK", label = "Right stick press (R3)" },
+    { key = "PADPADDLE1", label = "Back paddle 1" },
+    { key = "PADPADDLE2", label = "Back paddle 2" },
+    { key = "PADLTRIGGER", label = "Left trigger (LT)" },
+    { key = "PADRTRIGGER", label = "Right trigger (RT)" },
+    { key = "PADLSHOULDER", label = "Left bumper (LB)" },
+    { key = "NONE", label = "None" },
+}
+
+function ns.PadShift()
+    if not (C_CVar and C_CVar.GetCVar) then return nil end
+    local ok, value = pcall(C_CVar.GetCVar, SHIFT_CVAR)
+    if not ok or type(value) ~= "string" then return nil end
+    return value
+end
+
+function ns.PadShiftLabel(value)
+    value = value or ns.PadShift()
+    if value == nil then return nil end
+    if value == "" or value == "NONE" then return "None" end
+    for _, choice in ipairs(SHIFT_CHOICES) do
+        if choice.key == value then return choice.label end
     end
-    GameTooltip:Show()
+    return value
 end
 
-local function CreateRow(index)
-    local row = CreateFrame("Button", nil, window)
-    row:SetHeight(ROW_HEIGHT)
-    row:SetPoint("TOPLEFT", PADDING, -(LIST_TOP + (index - 1) * ROW_HEIGHT))
-    row:SetPoint("TOPRIGHT", -PADDING, -(LIST_TOP + (index - 1) * ROW_HEIGHT))
-    local hover = row:CreateTexture(nil, "HIGHLIGHT")
-    hover:SetAllPoints()
-    hover:SetColorTexture(1, 1, 1, 0.06)
-    if index % 2 == 0 then Fill(row, 1, 1, 1, 0.025) end
+-- Steps the controller's Shift to the next button on the list.
+function ns.NextPadShift()
+    if InCombatLockdown() or not (C_CVar and C_CVar.SetCVar) then return end
+    local now, next = ns.PadShift(), 1
+    for index, choice in ipairs(SHIFT_CHOICES) do
+        if choice.key == now then next = index % #SHIFT_CHOICES + 1 end
+    end
+    local key = SHIFT_CHOICES[next].key
+    if pcall(C_CVar.SetCVar, SHIFT_CVAR, key) then
+        ns.Print("Controller Shift: " .. SHIFT_CHOICES[next].label .. ". Hold it and press a macro's button for its Shift choice.")
+    end
+    ns.RefreshWindow()
+end
 
-    row.icon = row:CreateTexture(nil, "ARTWORK")
-    row.icon:SetSize(28, 28)
-    row.icon:SetPoint("LEFT", 2, 0)
-    row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    row.name = Label(row, "GameFontHighlight")
-    row.name:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 8, -1)
-    row.desc = Label(row, "GameFontDisableSmall")
-    row.desc:SetPoint("BOTTOMLEFT", row.icon, "BOTTOMRIGHT", 8, 1)
-    row.desc:SetWidth(WIDTH - PADDING * 2 - 40 - 70)
-    -- The status sits on the name's line, at the right, so it never runs
-    -- into the description below.
-    row.status = Label(row, "GameFontHighlightSmall", "RIGHT")
-    row.status:SetPoint("TOPRIGHT", -70, -4)
-    row.name:SetPoint("RIGHT", row.status, "LEFT", -8, 0)
-    -- Add (not in the macro list yet) or To bar (in it, not on a bar yet).
-    row.add = TextButton(row, 56, "Add", function()
-        if row.toBar then ns.ToBar(row.macro.name) else ns.AddOne(row.macro) end
-    end)
-    row.add:SetPoint("RIGHT", -4, 0)
+-- A line for the details of a macro that has a Shift choice.
+local function ShiftHint(body)
+    if not (type(body) == "string" and body:find("mod:shift", 1, true)) then return nil end
+    local label = ns.PadShiftLabel()
+    if label == nil then return "Hold Shift as you press it for its second choice." end
+    if label == "None" then
+        return "Hold Shift as you press it for its second choice. On a controller, pick a Shift button in Options first."
+    end
+    return "Hold Shift as you press it for its second choice. On a controller, Shift is " .. label .. "."
+end
+ns.ShiftHint = ShiftHint
 
-    row:RegisterForDrag("LeftButton")
-    row:SetScript("OnDragStart", function() PickUp(row.macro) end)
-    row:SetScript("OnClick", function() PickUp(row.macro) end)
-    row:SetScript("OnEnter", ShowTooltip)
-    row:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    rows[index] = row
-    return row
+---------------------------------------------------------------------------
+-- Details
+---------------------------------------------------------------------------
+
+local Refresh
+
+local function ShowDetails(macro)
+    if not details then return end
+    if not macro then
+        L.ShowDetails(details, { name = "Nothing to show", how = "There are no macros here yet." })
+        return
+    end
+    local inCombat = InCombatLockdown()
+    local onBars = ns.MacrosOnBars and ns.MacrosOnBars() or {}
+    local where, missing = Where(macro, onBars)
+    local info = { icon = Icon(macro), name = macro.name, how = macro.how or macro.desc, body = BodyOf(macro) }
+    if where == "ready" then
+        info.status = L.Paint(L.GOLD, "Ready to add")
+        info.first = { text = "Add", active = not inCombat, onClick = function() ns.AddOne(macro) end }
+        info.note = "Casts your highest rank: in Forever a spell on a bar stays at the rank you put there, a macro moves up as you train."
+    elseif where == "have" or where == "bars" then
+        info.status = where == "bars" and L.Paint(L.BLUE, "In your macros, on your bars") or L.Paint(L.GREEN, "In your macros")
+        if where == "bars" then
+            info.first = { text = "Pick up", active = not inCombat, onClick = function() PickUp(macro) end }
+            info.note = "Pick up puts it on your cursor, to move it to another button."
+        else
+            info.first = { text = "To bar", active = not inCombat, onClick = function() ns.ToBar(macro.name) end }
+            info.note = "To bar puts it on the first empty button of your action bars. Or drag its row there."
+        end
+        if ns.char.made[macro.name] then
+            local armed = removeOneArmed == macro.name
+            info.second = { text = armed and "Press again" or "Remove", active = not inCombat, onClick = function()
+                if removeOneArmed == macro.name then
+                    removeOneArmed = nil
+                    ns.RemoveOne(macro.name)
+                    return
+                end
+                removeOneArmed = macro.name
+                ShowDetails(macro)
+                C_Timer.After(4, function()
+                    if removeOneArmed == macro.name then removeOneArmed = nil; ns.RefreshWindow() end
+                end)
+            end }
+        else
+            info.note = (info.note or "") .. " You made this one yourself, so MacroKit leaves it alone."
+        end
+    else
+        info.status = L.Paint(L.GREY, "Needs " .. tostring(missing))
+        info.grey = true
+        info.note = "It's ready as soon as you learn " .. tostring(missing) .. " (from your class trainer, or your talents)."
+    end
+    local shift = ShiftHint(info.body)
+    if shift then info.note = shift .. " " .. (info.note or "") end
+    L.ShowDetails(details, info)
+end
+
+local function Choose(name)
+    chosen = name
+    removeOneArmed = nil
+    list:Mark(shownMacros[name])
+    ShowDetails(shownMacros[name])
 end
 
 ---------------------------------------------------------------------------
--- The Spec menu: a button that opens a short list of choices.
+-- The Spec menu
 ---------------------------------------------------------------------------
 
-local function CloseMenu()
-    if menu then menu:Hide() end
-end
+local function CloseMenu() if menu then menu:Hide() end end
 
 local function OpenMenu()
     local choices, own = ns.SpecChoices()
@@ -216,13 +215,13 @@ local function OpenMenu()
             option:SetPoint("TOPRIGHT", -1, -1 - (index - 1) * MENU_ROW)
             local hover = option:CreateTexture(nil, "HIGHLIGHT")
             hover:SetAllPoints()
-            hover:SetColorTexture(1, 1, 1, 0.12)
+            hover:SetColorTexture(1, 0.85, 0.45, 0.2)
             option.mark = option:CreateTexture(nil, "ARTWORK")
-            option.mark:SetSize(4, MENU_ROW - 8)
-            option.mark:SetPoint("LEFT", 4, 0)
-            option.mark:SetColorTexture(ACCENT_R, ACCENT_G, ACCENT_B, 1)
-            option.label = Label(option, "GameFontHighlightSmall")
-            option.label:SetPoint("LEFT", 14, 0)
+            option.mark:SetSize(4, MENU_ROW - 10)
+            option.mark:SetPoint("LEFT", 5, 0)
+            option.mark:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 1)
+            option.label = L.Text(option, "GameFontHighlight")
+            option.label:SetPoint("LEFT", 16, 0)
             option:SetScript("OnClick", function(self)
                 ns.char.view = self.key
                 CloseMenu()
@@ -246,310 +245,274 @@ end
 -- Drawing
 ---------------------------------------------------------------------------
 
-local function SetTab(button, selected)
-    button.selected = selected
-    button.underline:SetShown(selected)
-    if selected then
-        button.label:SetTextColor(1, 0.9, 0.75)
-    else
-        button.label:SetTextColor(0.6, 0.6, 0.6)
-    end
+local function RowHeight()
+    return math.max(44, math.floor(L.FontSize("GameFontHighlight") * 3 + 8))
 end
 
-local function Refresh()
-    local _, spec = ns.ClassAndSpec()
-    local list, class, shown = ns.WindowList(ns.char.view or ns.ActiveSpec())
-    local className = ns.ClassAndSpecNames()
-    local r, g, b = ClassColour(class)
-    classLine:SetText(className or "Your class")
-    classLine:SetTextColor(r, g, b)
+local function Fill(row, macro, onBars, inCombat)
+    local where, missing = Where(macro, onBars)
+    row.icon:SetTexture(Icon(macro))
+    row.icon:SetDesaturated(where == "needs")
+    row.name:SetText(macro.name)
+    row.name:SetTextColor(where == "needs" and 0.65 or 1, where == "needs" and 0.65 or 1, where == "needs" and 0.65 or 1)
+    row.desc:SetText(macro.desc or "")
+    row.tag:SetText(ns.char.fresh[macro.name] and "|cffff5050New|r" or "")
+    row.mode = nil
+    if where == "ready" then
+        row.status:SetText("")
+        row.mode = "add"
+        row.add:SetLabel("Add")
+        row.add:Show()
+        row.add:SetActive(not inCombat)
+    elseif where == "have" then
+        row.status:SetText(L.Paint(L.GREEN, "In your macros"))
+        row.mode = "bar"
+        row.add:SetLabel("To bar")
+        row.add:Show()
+        row.add:SetActive(not inCombat)
+    elseif where == "bars" then
+        row.status:SetText(L.Paint(L.BLUE, "On your bars"))
+        row.add:Hide()
+    else
+        row.status:SetText(L.Paint(L.GREY, "Needs " .. tostring(missing)))
+        row.add:Hide()
+    end
+    row.macro = macro
+end
 
-    -- The Spec menu's button shows what is being looked at.
+function Refresh()
+    if not window then return end
+    local inCombat = InCombatLockdown()
+    local _, spec = ns.ClassAndSpec()
+    local macros, class, shown = ns.WindowList(ns.char.view or ns.ActiveSpec())
+    local className = ns.ClassAndSpecNames()
     local hasSpecs = ns.SpecChoices() ~= nil
-    if list and hasSpecs then
-        local label = shown == "shared" and "Every spec" or ns.SpecName(class, shown)
-        specButton.label:SetText("Spec: " .. label .. "  v")
+
+    -- Title bar: the class in its colour, and the spec being shown.
+    local r, g, b = ClassColour(class)
+    local specLabel = macros and hasSpecs and (shown == "shared" and "Every spec" or ns.SpecName(class, shown)) or nil
+    window.subtitle:SetText(("|cff%02x%02x%02x%s|r"):format(r * 255, g * 255, b * 255, className or "Your class")
+        .. (specLabel and ("  |cff999999-|r  " .. specLabel) or ""))
+    if macros and hasSpecs then
+        specButton:SetLabel("Spec: " .. specLabel .. "  v")
         specButton:Show()
     else
         specButton:Hide()
         CloseMenu()
     end
 
-    -- Sort the macros into the two tabs.
-    local ready, later = {}, {}
-    for _, macro in ipairs(list or {}) do
-        if ns.Status(macro) == "needs" then later[#later + 1] = macro else ready[#ready + 1] = macro end
-    end
-    tabs.ready.label:SetText("Ready to use (" .. #ready .. ")")
-    tabs.later.label:SetText("Not learned yet (" .. #later .. ")")
-    SetTab(tabs.ready, tab == "ready")
-    SetTab(tabs.later, tab == "later")
-    for _, button in pairs(tabs) do button:SetShown(list ~= nil) end
-
-    local inCombat = InCombatLockdown()
+    -- Sort into the three headings.
     local onBars = ns.MacrosOnBars and ns.MacrosOnBars() or {}
-    local shownList = tab == "ready" and ready or later
-    local count, addable = 0, 0
-    for index, macro in ipairs(shownList) do
-        count = index
-        local row = rows[index] or CreateRow(index)
-        row.macro = macro
-        row.icon:SetTexture(Icon(macro))
-        row.name:SetText(macro.name)
-        row.desc:SetText(macro.desc or "")
-        local status, missing = ns.Status(macro)
-        local isNew = ns.char.fresh[macro.name] and "|cffff4040New|r  " or ""
-        row.toBar = false
-        if status == "have" then
-            row.icon:SetDesaturated(false)
-            if onBars[macro.name] then
-                row.status:SetText(isNew .. "|cff40ff40On your bars|r")
-                row.add:Hide()
-            else
-                row.status:SetText(isNew .. "|cff40ff40In your macros|r")
-                row.toBar = true
-                row.add.label:SetText("To bar")
-                row.add:Show()
-                row.add:SetActive(not inCombat)
-            end
-        elseif status == "ready" then
-            row.status:SetText(isNew .. "|cffffd100Ready to add|r")
-            row.icon:SetDesaturated(false)
-            row.add.label:SetText("Add")
-            row.add:Show()
-            row.add:SetActive(not inCombat)
+    local ready, have, later, bars = {}, {}, {}, 0
+    for _, macro in ipairs(macros or {}) do
+        local where = Where(macro, onBars)
+        if where == "ready" then ready[#ready + 1] = macro
+        elseif where == "needs" then later[#later + 1] = macro
         else
-            row.status:SetText("|cff808080Needs " .. missing .. "|r")
-            row.icon:SetDesaturated(true)
-            row.add:Hide()
+            have[#have + 1] = macro
+            if where == "bars" then bars = bars + 1 end
         end
-        row:Show()
     end
-    for index = count + 1, #rows do rows[index]:Hide() end
-    for _, macro in ipairs(ready) do
-        if ns.Status(macro) == "ready" then addable = addable + 1 end
+    local entries = {}
+    shownMacros = {}
+    local function Section(title, group)
+        if #group == 0 then return end
+        entries[#entries + 1] = { head = title .. " (" .. #group .. ")" }
+        for _, macro in ipairs(group) do
+            entries[#entries + 1] = { item = macro }
+            shownMacros[macro.name] = macro
+        end
     end
+    Section("Ready to add", ready)
+    Section("In your macros", have)
+    Section("Not learned yet", later)
+    local rows = list:Set(entries, function(row, macro) Fill(row, macro, onBars, inCombat) end)
+    ns.rows = rows
 
-    -- What to say when there is nothing to list.
+    -- The counts and how full the macro slots are.
+    local okCount, _, used = pcall(GetNumMacros)
+    L.SetStats(window, {
+        { "ready to add", #ready, L.GOLD },
+        { "in your macros", #have, L.GREEN },
+        { "on your bars", bars, L.BLUE },
+        { "not learned yet", #later, L.GREY },
+    }, "Character macros", okCount and tonumber(used) or 0, MAX_CHARACTER_MACROS or 18)
+
+    -- Nothing to list.
     local message
-    if not list then
+    if not macros then
         message = ("There are no macros for %s yet."):format(className or "your class")
-    elseif count == 0 and tab == "ready" then
-        message = "Nothing ready yet: the spells these macros need are not learned. See Not learned yet (" .. #later .. ")."
-    elseif count == 0 then
-        message = "You know every spell these macros need."
+    elseif #entries == 0 then
+        message = "Nothing to show for this spec."
     end
-    emptyText:SetText(message or "")
-    emptyText:SetShown(message ~= nil)
+    list.empty:SetText(message or "")
+    list.empty:SetShown(message ~= nil)
 
-    -- Before a spec is chosen, a word on where its macros will come from.
-    local noteHeight = 0
-    if list and hasSpecs and spec == nil and shown == "shared" then
-        specNote:SetText("Your spec shows once you learn a talent spell. Until then, pick yours in the Spec menu.")
-        specNote:ClearAllPoints()
-        specNote:SetPoint("TOPLEFT", PADDING, -(LIST_TOP + math.max(count, message and 1 or 0) * ROW_HEIGHT + 6))
-        specNote:Show()
-        noteHeight = 26
-    else
-        specNote:Hide()
-    end
-
-    local listHeight = math.max(count, 1) * ROW_HEIGHT + noteHeight
-    if not list then listHeight = 40 end
-    -- How it works sits between the list and the buttons, while there are
-    -- macros to explain.
-    local howHeight = 0
-    if list and count > 0 then
-        howPanel:ClearAllPoints()
-        howPanel:SetPoint("TOPLEFT", PADDING, -(LIST_TOP + listHeight + 6))
-        howPanel:SetPoint("TOPRIGHT", -PADDING, -(LIST_TOP + listHeight + 6))
-        howPanel:Show()
-        howHeight = HOW_HEIGHT + 6
-    else
-        howPanel:Hide()
-    end
-    -- After a respec: the old spec's macros, with a button to clear them.
-    local stale = list and ns.StaleMacros() or {}
-    local staleHeight = 0
+    -- The notice line: a fight first, then macros from an old spec, then
+    -- where the spec will come from.
+    local stale = macros and ns.StaleMacros() or {}
     if #stale > 0 then
-        staleText:SetText(#stale .. " macro" .. (#stale > 1 and "s" or "") .. " from your old spec no longer fit.")
-        staleButton.label:SetText("Clear them")
-        staleButton:SetActive(not inCombat)
-        staleBar:Show()
-        staleHeight = STALE_HEIGHT
+        L.SetNotice(window, #stale .. " macro" .. (#stale > 1 and "s" or "") .. " from your old spec no longer fit: "
+            .. table.concat(stale, ", ") .. ".", "Clear them", function() ns.ClearStale() end, true, not inCombat)
+    elseif inCombat then
+        L.SetNotice(window, "In a fight: macros can't be added or changed until it's over.")
+    elseif macros and hasSpecs and spec == nil and shown == "shared" then
+        L.SetNotice(window, "Your spec shows once you learn a talent spell. Until then, pick yours in the Spec menu.",
+            "Pick spec", OpenMenu, false)
     else
-        staleBar:Hide()
+        L.SetNotice(window, nil)
     end
-    local height = LIST_TOP + listHeight + howHeight + staleHeight + FOOTER_HEIGHT
-    window:SetHeight(height)
-    -- Taller or wider than the screen (a handheld, a big interface scale):
-    -- the whole window is scaled down to fit.
-    local okSize, screenWidth, screenHeight = pcall(function() return UIParent:GetWidth(), UIParent:GetHeight() end)
-    local scale = 1
-    if okSize and type(screenWidth) == "number" and screenWidth > 0 and type(screenHeight) == "number" and screenHeight > 0 then
-        scale = math.min(1, screenWidth * 0.95 / WIDTH, screenHeight * 0.92 / height)
-    end
-    window:SetScale(scale)
-    ns.windowScale = scale
+    L.Layout(window, 400)
+    -- The list and the details share the body.
+    list.frame:ClearAllPoints()
+    list.frame:SetPoint("TOPLEFT", window.body, "TOPLEFT")
+    list.frame:SetPoint("BOTTOMRIGHT", window.body, "BOTTOMRIGHT", -(L.DETAIL + L.GAP), 0)
+    details:ClearAllPoints()
+    details:SetPoint("TOPRIGHT", window.body, "TOPRIGHT")
+    details:SetPoint("BOTTOMRIGHT", window.body, "BOTTOMRIGHT")
+    details:SetWidth(L.DETAIL)
+    ns.windowScale = window:GetScale()
 
-    addAllButton.label:SetText(addable > 0 and ("Add all missing (" .. addable .. ")") or "Add all missing")
+    -- The chosen macro stays chosen while it is listed; else the first.
+    if not (chosen and shownMacros[chosen]) then
+        local first = rows[1]
+        chosen = first and first.macro and first.macro.name or nil
+    end
+    list:Mark(shownMacros[chosen])
+    ShowDetails(hovered and shownMacros[hovered.name] and hovered or shownMacros[chosen])
+
+    -- The buttons along the bottom.
+    local addable = 0
+    for _, macro in ipairs(ready) do if not macro.manual then addable = addable + 1 end end
+    addAllButton:SetLabel(addable > 0 and ("Add all ready (" .. addable .. ")") or "Add all ready")
     addAllButton:SetActive(addable > 0 and not inCombat)
+    removeButton:SetLabel(removeArmed and "Press again to remove them" or "Remove MacroKit's macros")
     removeButton:SetActive(next(ns.char.made) ~= nil and not inCombat)
-    removeButton.label:SetText(removeArmed and "Press again to remove them" or "Remove MacroKit's macros")
-    autoBox.tick:SetShown(ns.char.auto and true or false)
-    buffBox.tick:SetShown(ns.db.buffReminder ~= false)
-    buffSpotButton.label:SetText("Position: " .. (ns.BuffSpotLabel and ns.BuffSpotLabel() or "?"))
-    buffSpotButton:SetActive(ns.db.buffReminder ~= false and not inCombat)
+    removeButton:ClearAllPoints()
+    removeButton:SetPoint("LEFT", addAllButton, "RIGHT", L.GAP, 0)
+
+    -- Options, when open.
+    if options and options:IsShown() then
+        ticks.auto:SetTicked(ns.char.auto)
+        ticks.buffs:SetTicked(ns.db.buffReminder ~= false)
+        ticks.tips:SetTicked(ns.db.actionTooltips ~= false)
+        ticks.button:SetTicked(ns.db.minimapButton ~= false)
+        ticks.spot:SetLabel("Buff row place: " .. (ns.BuffSpotLabel and ns.BuffSpotLabel() or "?"))
+        ticks.spot:SetActive(ns.db.buffReminder ~= false and not inCombat)
+        local shift = ns.PadShiftLabel()
+        ticks.shift:SetLabel(shift and ("Shift: " .. shift) or "Not in this game")
+        ticks.shift:SetActive(shift ~= nil and not inCombat)
+    end
 end
 
-local function CreateTab(key, x, width)
-    local button = CreateFrame("Button", nil, window)
-    button:SetSize(width, TAB_HEIGHT)
-    button:SetPoint("TOPLEFT", x, -TAB_TOP)
-    Fill(button, 1, 1, 1, 0.04)
-    local hover = button:CreateTexture(nil, "HIGHLIGHT")
-    hover:SetAllPoints()
-    hover:SetColorTexture(1, 1, 1, 0.08)
-    button.label = Label(button, "GameFontNormal", "CENTER")
-    button.label:SetPoint("CENTER")
-    button.underline = button:CreateTexture(nil, "ARTWORK")
-    button.underline:SetPoint("BOTTOMLEFT")
-    button.underline:SetPoint("BOTTOMRIGHT")
-    button.underline:SetHeight(2)
-    button.underline:SetColorTexture(ACCENT_R, ACCENT_G, ACCENT_B, 1)
-    button:SetScript("OnClick", function()
-        tab = key
-        CloseMenu()
-        Refresh()
-    end)
-    tabs[key] = button
-    return button
+---------------------------------------------------------------------------
+-- Building it
+---------------------------------------------------------------------------
+
+local function BuildOptions()
+    options = L.Cover(window, "Options")
+    local y = -50
+    local function Place(widget, height)
+        widget:ClearAllPoints()
+        widget:SetPoint("TOPLEFT", 18, y)
+        widget:SetPoint("RIGHT", options, "RIGHT", -18, 0)
+        y = y - (height or 46)
+    end
+    ticks.auto = L.Tick(options, "Add new macros by themselves as I learn their spells",
+        "Keeps " .. (ns.RESERVE or 3) .. " character macro slots free for your own. A macro you remove here is not added back.",
+        function() SlashCmdList.MACROKIT(ns.char.auto and "auto off" or "auto on"); ns.RefreshWindow() end)
+    Place(ticks.auto)
+    ticks.buffs = L.Tick(options, "Show my missing buffs and gathering tracking",
+        "A row of buttons on screen: press one to cast that buff. The Missing Buff macro casts the first.",
+        function() SlashCmdList.MACROKIT("buffs") end)
+    Place(ticks.buffs)
+    ticks.spot = L.Button(options, "Buff row place", function() ns.NextBuffSpot(); ns.RefreshWindow() end, nil, 220, 28)
+    ticks.spot:ClearAllPoints()
+    ticks.spot:SetPoint("TOPLEFT", 48, y + 4)
+    y = y - 40
+    -- The controller's Shift, for the macros with a Shift choice.
+    ticks.shiftText = L.Text(options, "GameFontHighlight")
+    ticks.shiftText:SetPoint("TOPLEFT", 20, y - 4)
+    ticks.shiftText:SetText("Controller Shift button")
+    ticks.shift = L.Button(options, "Shift", function() ns.NextPadShift() end, nil, 230, 28)
+    ticks.shift:SetPoint("TOPLEFT", 260, y + 2)
+    ticks.shiftNote = L.Text(options, "GameFontDisableSmall", "LEFT", true)
+    ticks.shiftNote:SetPoint("TOPLEFT", 20, y - 30)
+    ticks.shiftNote:SetPoint("RIGHT", options, "RIGHT", -18, 0)
+    ticks.shiftNote:SetText("Held, it works as Shift for macros like Seal or Strike. A handheld's back button set to the keyboard's "
+        .. "Shift doesn't count: set the back button to a stick press (L3 or R3) in the handheld's own controller settings, then pick it here.")
+    y = y - 76
+    ticks.tips = L.Tick(options, "Explain MacroKit's macros in action button tooltips", nil,
+        function() SlashCmdList.MACROKIT("tooltips"); ns.RefreshWindow() end)
+    Place(ticks.tips, 34)
+    ticks.button = L.Tick(options, "Show the minimap button", nil,
+        function() SlashCmdList.MACROKIT("button"); ns.RefreshWindow() end)
+    Place(ticks.button, 34)
+    options:SetScript("OnShow", function() ns.RefreshWindow() end)
 end
 
 local function CreateWindow()
-    window = CreateFrame("Frame", addonName .. "Window", UIParent)
-    window:SetWidth(WIDTH)
-    -- Where it was last dragged to, or the middle.
-    local saved = ns.db.windowPoint
-    if type(saved) == "table" and saved[1] then
-        window:SetPoint(saved[1], UIParent, saved[2], saved[3], saved[4])
-    else
-        window:SetPoint("CENTER")
-    end
-    window:SetFrameStrata("HIGH")
-    window:SetToplevel(true)
-    window:EnableMouse(true)
-    window:SetMovable(true)
-    window:SetClampedToScreen(true)
-    window:Hide()
-    -- Closing the window counts as having seen what was new.
+    window = L.Window({ name = addonName .. "Window", title = "MacroKit", icon = "Interface\\Icons\\INV_Misc_Note_01",
+        accent = ACCENT, db = ns.db })
+    -- Closing the window counts as having seen what was new. Set before
+    -- CloseWithPadB, whose hooks must come after it.
     window:SetScript("OnHide", function()
         CloseMenu()
+        if options then options:Hide() end
+        hovered = nil
         ns.char.fresh = {}
         if ns.UpdateBadge then ns.UpdateBadge() end
     end)
-    Fill(window, 0.05, 0.05, 0.06, 0.97)
-    Outline(window, 0.55)
-    -- Lets Escape close the window.
-    tinsert(UISpecialFrames, addonName .. "Window")
+    ns.CloseWithPadB(window, addonName .. "Window")
 
-    ns.CloseWithPadB(_G[addonName .. "Window"], addonName .. "Window")
-    local header = CreateFrame("Frame", nil, window)
-    header:SetPoint("TOPLEFT", 1, -1)
-    header:SetPoint("TOPRIGHT", -1, -1)
-    header:SetHeight(HEADER_HEIGHT)
-    header:EnableMouse(true)
-    header:RegisterForDrag("LeftButton")
-    header:SetScript("OnDragStart", function() window:StartMoving() end)
-    header:SetScript("OnDragStop", function()
-        window:StopMovingOrSizing()
-        SavePoint()
-    end)
-    Fill(header, 0.16, 0.12, 0.08, 1)
-    local title = Label(header, "GameFontNormalLarge")
-    title:SetPoint("LEFT", PADDING, 0)
-    title:SetText("MacroKit")
-    title:SetTextColor(1, 0.9, 0.75)
-
-    local close = CreateFrame("Button", nil, header)
-    close:SetSize(HEADER_HEIGHT, HEADER_HEIGHT)
-    close:SetPoint("RIGHT")
-    local closeHover = close:CreateTexture(nil, "HIGHLIGHT")
-    closeHover:SetAllPoints()
-    closeHover:SetColorTexture(0.9, 0.2, 0.2, 0.45)
-    -- The cross is two drawn strokes, so it needs no font glyph or texture.
-    for _, direction in ipairs({ 1, -1 }) do
-        local stroke = close:CreateLine(nil, "ARTWORK")
-        stroke:SetThickness(2)
-        stroke:SetColorTexture(0.9, 0.9, 0.9, 1)
-        stroke:SetStartPoint("CENTER", close, -6, 6 * direction)
-        stroke:SetEndPoint("CENTER", close, 6, -6 * direction)
-    end
-    close:SetScript("OnClick", function() window:Hide() end)
-
-    -- The class, in its colour, and the Spec menu beside it.
-    classLine = Label(window, "GameFontNormalLarge")
-    classLine:SetPoint("TOPLEFT", PADDING, -(HEADER_HEIGHT + 12))
-    specButton = TextButton(window, 200, "Spec", function()
+    -- Title bar: Options, then the Spec menu, left of the close button.
+    optionsButton = L.Button(window.head, "Options", function()
+        CloseMenu()
+        if options:IsShown() then options:Hide() else options:Show() end
+    end, nil, 84, 30)
+    optionsButton:SetPoint("RIGHT", window.close, "LEFT", -8, 0)
+    specButton = L.Button(window.head, "Spec", function()
         if menu:IsShown() then CloseMenu() else OpenMenu() end
-    end)
-    specButton:SetPoint("TOPRIGHT", -PADDING, -(HEADER_HEIGHT + 8))
+    end, nil, 150, 30)
+    specButton:SetPoint("RIGHT", optionsButton, "LEFT", -8, 0)
     menu = CreateFrame("Frame", addonName .. "SpecMenu", window)
-    menu:SetWidth(200)
-    menu:SetPoint("TOPRIGHT", specButton, "BOTTOMRIGHT", 0, -2)
+    menu:SetWidth(220)
+    menu:SetPoint("TOPRIGHT", specButton, "BOTTOMRIGHT", 0, -4)
     menu:SetFrameStrata("DIALOG")
     menu:EnableMouse(true)
-    Fill(menu, 0.08, 0.08, 0.1, 0.98)
-    Outline(menu, 0.6)
+    menu.padCover = true
+    L.Fill(menu, 0.08, 0.08, 0.1, 0.98)
+    L.Outline(menu, 0.7)
     menu:Hide()
 
-    -- The two tabs, side by side across the window.
-    local tabWidth = (WIDTH - PADDING * 2 - 6) / 2
-    CreateTab("ready", PADDING, tabWidth)
-    CreateTab("later", PADDING + tabWidth + 6, tabWidth)
+    list = L.List(window.body, {
+        rowHeight = RowHeight,
+        onSelect = function(row) CloseMenu(); Choose(row.macro.name) end,
+        onHover = function(row)
+            hovered = row and row.macro or nil
+            ShowDetails(hovered or shownMacros[chosen])
+        end,
+        onDrag = function(row) PickUp(row.macro) end,
+        onAction = function(row)
+            Choose(row.macro.name)
+            if row.mode == "bar" then ns.ToBar(row.macro.name) else ns.AddOne(row.macro) end
+        end,
+    })
+    details = L.Details(window.body)
 
-    emptyText = Label(window, "GameFontHighlight")
-    emptyText:SetPoint("TOPLEFT", PADDING, -(LIST_TOP + 10))
-    emptyText:SetWidth(WIDTH - PADDING * 2)
-    emptyText:SetWordWrap(true)
+    -- The controller's cursor arriving on a row (or its button) chooses it.
+    local follow = window.SmartNavigationOnSelect
+    window.SmartNavigationOnSelect = function(self, button)
+        if follow then follow(self, button) end
+        local row = button and button.lookRow
+        if row and row.macro then ns.Try("pad choose", Choose, row.macro.name) end
+    end
 
-    specNote = Label(window, "GameFontDisableSmall")
-    specNote:SetWidth(WIDTH - PADDING * 2)
-    specNote:SetWordWrap(true)
-
-    -- How it works: a framed panel whose text follows the hovered macro.
-    howPanel = CreateFrame("Frame", addonName .. "HowPanel", window)
-    howPanel:SetHeight(HOW_HEIGHT)
-    Fill(howPanel, 1, 1, 1, 0.04)
-    Outline(howPanel, 0.3)
-    howTitle = Label(howPanel, "GameFontNormal")
-    howTitle:SetPoint("TOPLEFT", 10, -8)
-    howText = Label(howPanel, "GameFontHighlightSmall")
-    howText:SetPoint("TOPLEFT", howTitle, "BOTTOMLEFT", 0, -5)
-    howText:SetWidth(WIDTH - PADDING * 2 - 20)
-    howText:SetWordWrap(true)
-    howText:SetJustifyV("TOP")
-    ShowHow(nil)
-
-    -- Footer: add everything, take back what MacroKit added, and the
-    -- automatic adding switch.
-    staleBar = CreateFrame("Frame", addonName .. "StaleBar", window)
-    staleBar:SetHeight(STALE_HEIGHT - 6)
-    staleBar:SetPoint("BOTTOMLEFT", PADDING, FOOTER_HEIGHT)
-    staleBar:SetPoint("BOTTOMRIGHT", -PADDING, FOOTER_HEIGHT)
-    Fill(staleBar, 0.9, 0.5, 0.1, 0.15)
-    Outline(staleBar, 0.5)
-    staleText = Label(staleBar, "GameFontHighlightSmall")
-    staleText:SetPoint("LEFT", 8, 0)
-    staleButton = TextButton(staleBar, 90, "Clear them", function() ns.ClearStale() end)
-    staleButton:SetPoint("RIGHT", -4, 0)
-    staleBar:Hide()
-
-    addAllButton = TextButton(window, 170, "Add all missing", function() ns.Install(false) end)
-    addAllButton:SetPoint("BOTTOMLEFT", PADDING, 86)
+    addAllButton = L.Button(window.foot, "Add all ready", function() ns.Install(false) end, "go", 150, 34)
+    addAllButton:SetPoint("LEFT", L.PAD, 0)
     if ns.DPad then ns.DPad.Go(addAllButton) end
     -- Deleting asks for a second press, within 4 seconds.
-    removeButton = TextButton(window, 200, "Remove MacroKit's macros", function()
+    removeButton = L.Button(window.foot, "Remove MacroKit's macros", function()
         if removeArmed then
             removeArmed = false
             ns.Remove()
@@ -558,47 +521,12 @@ local function CreateWindow()
         removeArmed = true
         Refresh()
         C_Timer.After(4, function()
-            if removeArmed then
-                removeArmed = false
-                ns.RefreshWindow()
-            end
+            if removeArmed then removeArmed = false; ns.RefreshWindow() end
         end)
-    end)
-    removeButton:SetPoint("BOTTOMRIGHT", -PADDING, 86)
-
-    -- A tick box row: label, where, and what a click does.
-    local function TickBox(text, y, onClick)
-        local row = CreateFrame("Button", nil, window)
-        row:SetSize(WIDTH - PADDING * 2, 20)
-        row:SetPoint("BOTTOMLEFT", PADDING, y)
-        local box = CreateFrame("Frame", nil, row)
-        box:SetSize(14, 14)
-        box:SetPoint("LEFT", 2, 0)
-        Fill(box, 0, 0, 0, 0.5)
-        Outline(box, 0.7)
-        row.tick = box:CreateTexture(nil, "ARTWORK")
-        row.tick:SetPoint("TOPLEFT", 3, -3)
-        row.tick:SetPoint("BOTTOMRIGHT", -3, 3)
-        row.tick:SetColorTexture(ACCENT_R, ACCENT_G, ACCENT_B, 1)
-        local label = Label(row, "GameFontHighlightSmall")
-        label:SetPoint("LEFT", box, "RIGHT", 8, 0)
-        label:SetText(text)
-        row:SetScript("OnClick", onClick)
-        return row
-    end
-    autoBox = TickBox("Add new macros by themselves as I learn their spells", 58, function()
-        SlashCmdList.MACROKIT(ns.char.auto and "auto off" or "auto on")
-    end)
-    buffBox = TickBox("Show my missing buffs and tracking", 36, function()
-        SlashCmdList.MACROKIT("buffs")
-    end)
-    -- Steps the buff row through set spots on screen: works with a gamepad.
-    -- On its own line under its tick box, so a long label never runs into it.
-    buffSpotButton = TextButton(window, 220, "Position", function()
-        ns.NextBuffSpot()
-        ns.RefreshWindow()
-    end)
-    buffSpotButton:SetPoint("BOTTOMLEFT", PADDING + 24, 10)
+    end, nil, 150, 34)
+    window.foot.hint:SetText("Drag a row onto your bars, or press To bar.\nEvery macro casts your highest rank.")
+    window.foot.hint:SetWidth(280)
+    BuildOptions()
 end
 
 function ns.ToggleWindow()
@@ -610,6 +538,8 @@ function ns.ToggleWindow()
         Refresh()
         window:Show()
         if ns.UpdateBadge then ns.UpdateBadge() end
+        -- Measured again once on screen, in case a font was not ready.
+        C_Timer.After(0, function() if window:IsShown() then Refresh() end end)
     end
 end
 
@@ -646,12 +576,17 @@ ns.Try("RegisterSettings", RegisterSettings)
 -- The action bars changing: the To bar buttons follow.
 local barWatcher = CreateFrame("Frame")
 pcall(barWatcher.RegisterEvent, barWatcher, "ACTIONBAR_SLOT_CHANGED")
+for _, event in ipairs({ "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED" }) do pcall(barWatcher.RegisterEvent, barWatcher, event) end
 barWatcher:SetScript("OnEvent", function() ns.RefreshWindow() end)
 
 -- Called whenever macros, spells, spec or combat change.
 function ns.RefreshWindow()
     if ns.UpdateBadge then ns.UpdateBadge() end
-    if window and window:IsShown() then
-        Refresh()
-    end
+    if window and window:IsShown() then Refresh() end
+end
+
+-- For the tests: the window's parts.
+function ns.WindowParts()
+    return { window = window, list = list, details = details, options = options, ticks = ticks,
+        addAll = addAllButton, remove = removeButton, spec = specButton, optionsButton = optionsButton }
 end

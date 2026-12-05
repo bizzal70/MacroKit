@@ -52,7 +52,7 @@ check(#stale == 2 and stale[1] == "Command" and stale[2] == "Repent", "MacroKit 
 
 -- The window shows them with a Clear button.
 SlashCmdList.MACROKIT("")
-check(MacroKitStaleBar.__shown, "the window shows a notice about the old spec's macros")
+check(MacroKitWindowNotice.__shown, "the window shows a notice about the old spec's macros")
 local clear
 for _, f in ipairs(Frames()) do
     if rawget(f, "label") and f.label.__text == "Clear them" then clear = f end
@@ -66,7 +66,7 @@ Fire("PLAYER_REGEN_ENABLED")
 RunAfters()
 clear.__scripts.OnClick(clear)
 check(not Has("Command") and not Has("Repent") and Has("Tank Up") and Has("Holy Strike"), "Clear deletes only the old spec's macros")
-check(not MacroKitStaleBar.__shown, "and the notice goes")
+check(not MacroKitWindowNotice.__shown, "and the notice goes")
 SlashCmdList.MACROKIT("")
 
 -- Switching to the second talent set (dual spec) that is Holy.

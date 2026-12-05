@@ -40,6 +40,7 @@ local defaults = {
     done = {},     -- spec ID (or "any") -> true once it has been offered
     made = {},     -- macro name -> true for each macro MacroKit added
     written = {},  -- macro name -> the text MacroKit last gave it
+    skipped = {},  -- macro name -> true once removed in the window: not added back by itself
     renamed = {},  -- spell name in Data.lua -> the name this character's spellbook gives it
 }
 
@@ -653,6 +654,7 @@ function ns.AddOne(macro)
     if ok and index then
         ns.char.made[macro.name] = true
         ns.char.written[macro.name] = body
+        ns.char.skipped[macro.name] = nil
         ns.Print("Added " .. macro.name .. ". Click To bar to put it on your action bar, or drag it there.")
         ns.RefreshWindow()
         return true
@@ -680,7 +682,7 @@ function ns.Install(quiet, auto)
     if auto then free = free - RESERVE end
     for _, macro in ipairs(list) do
         local missing = MissingSpell(macro)
-        if auto and macro.manual then
+        if auto and (macro.manual or ns.char.skipped[macro.name]) then
             -- Only added when asked.
         elseif Exists(macro.name) then
             kept[#kept + 1] = macro.name
@@ -854,6 +856,22 @@ function ns.Remove()
     end
 end
 
+-- Deletes one macro MacroKit added (from the window), and keeps adding by
+-- itself from bringing it back. Returns whether it went.
+function ns.RemoveOne(name)
+    if InCombatLockdown() then
+        ns.Print("Macros cannot be removed in combat.")
+        return false
+    end
+    if not ns.char.made[name] then return false end
+    local gone = Exists(name) and pcall(DeleteMacro, GetMacroIndexByName(name))
+    ns.char.made[name] = nil
+    ns.char.skipped[name] = true
+    if gone then ns.Print("Removed " .. name .. ". Add it again from the window whenever you like.") end
+    ns.RefreshWindow()
+    return gone and true or false
+end
+
 -- Lists each macro for this character and whether it is there.
 function ns.List()
     local list, class, spec = ns.Wanted()
@@ -897,7 +915,9 @@ function ns.ReadyNames()
     local names = {}
     for _, macro in ipairs(ns.Wanted() or {}) do
         -- Missing Buff is always ready; it isn't counted or added by itself.
-        if not macro.manual and ns.Status(macro) == "ready" then names[#names + 1] = macro.name end
+        if not macro.manual and not (ns.char.skipped and ns.char.skipped[macro.name]) and ns.Status(macro) == "ready" then
+            names[#names + 1] = macro.name
+        end
     end
     return names
 end
