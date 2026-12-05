@@ -99,7 +99,7 @@ local function HookPresses()
         pcall(function()
             local kind, id = GetActionInfo(slot)
             if kind == "macro" then
-                local name = GetMacroInfo(id)
+                local name = GetActionText(slot) or GetMacroInfo(id)
                 Write("PRESS " .. tostring(name) .. " (button " .. tostring(slot) .. ")")
             end
         end)

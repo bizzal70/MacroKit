@@ -361,6 +361,7 @@ function Refresh()
         ticks.auto:SetTicked(ns.char.auto)
         ticks.buffs:SetTicked(ns.db.buffReminder ~= false)
         ticks.tips:SetTicked(ns.db.actionTooltips ~= false)
+        ticks.quiet:SetTicked(ns.QuietAll())
         ticks.button:SetTicked(ns.db.minimapButton ~= false)
         ticks.spot:SetLabel("Buff row place: " .. (ns.BuffSpotLabel and ns.BuffSpotLabel() or "?"))
         ticks.spot:SetActive(ns.db.buffReminder ~= false and not inCombat)
@@ -404,6 +405,9 @@ local function BuildOptions()
     ticks.tips = L.Tick(options, "Explain MacroKit's macros in action button tooltips", nil,
         function() SlashCmdList.MACROKIT("tooltips"); ns.RefreshWindow() end)
     Place(ticks.tips, 34)
+    ticks.quiet = L.Tick(options, "Hide \"Spell is not ready yet\" messages", nil,
+        function() SlashCmdList.MACROKIT("quiet") end)
+    Place(ticks.quiet, 34)
     ticks.button = L.Tick(options, "Show the minimap button", nil,
         function() SlashCmdList.MACROKIT("button"); ns.RefreshWindow() end)
     Place(ticks.button, 34)

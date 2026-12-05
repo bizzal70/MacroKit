@@ -1,5 +1,10 @@
 # MacroKit
 
+## 0.20.5
+
+- **"Spell is not ready yet" is really gone now.** 0.20.4 missed it: in Forever a macro button doesn't say which macro it holds the way MacroKit asked, so the rotation buttons were never recognised. It now goes by the button's name, and the message is hidden from every button, not only the rotation ones.
+- **New option: Hide "Spell is not ready yet" messages** (in MacroKit's Options, or `/macrokit quiet`). On by default. Untick it to see them again; they then stay hidden only for Ret Rotation and Prot Rotation. Other errors, like out of range, always show.
+
 ## 0.20.4
 
 - **Ret Rotation's button shows Judgement**, with its cooldown swirl, so you can see when Judgement is ready again. Before, it showed whichever seal came next, and the icon kept flipping between seals. Yours updates by itself, unless you changed its text.

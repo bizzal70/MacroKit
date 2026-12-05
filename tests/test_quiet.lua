@@ -1,5 +1,7 @@
--- 0.20.4: "Spell is not ready yet" from a rotation macro's press is cleared;
--- other errors, and that error from anything else, are left alone.
+-- 0.20.4/0.20.5: "Spell is not ready yet" is cleared: from every button
+-- while the option is on (it starts on), else only from a rotation macro's
+-- press. Other errors are left alone. The macro's name comes from the
+-- button's text: in Forever a macro button's action id is not its index.
 local CLEARS = 0
 UIErrorsFrame = { Clear = function() CLEARS = CLEARS + 1 end }
 local clock = 100
@@ -9,14 +11,29 @@ ERR_SPELL_COOLDOWN = "Spell is not ready yet."
 local ns = LoadAddon(ADDON_DIR, "MacroKit")
 local function check(cond, what) if not cond then error("CHECK FAILED: " .. what, 2) end; io.write("pass  ", what, "\n") end
 
-MACROS[1] = { name = "Ret Rotation", body = "" }
-MACROS[2] = { name = "Heal", body = "" }
-ACTIONS[200] = { kind = "macro", id = 1 }
-ACTIONS[5] = { kind = "macro", id = 2 }
+MACROS[1] = { name = "Heal", body = "" }
+MACROS[2] = { name = "Ret Rotation", body = "" }
+-- Like Forever: the id is not the macro's index.
+ACTIONS[200] = { kind = "macro", id = 1, text = "Ret Rotation" }
+ACTIONS[5] = { kind = "macro", id = 2, text = "Heal" }
 ACTIONS[6] = { kind = "spell", id = 20271 }
 MacroKitDB = MacroKitDB or {}
 Fire("ADDON_LOADED", "MacroKit")
 Fire("PLAYER_LOGIN")
+
+-- On from the start: from any button, at once.
+check(ns.QuietAll(), "hiding not-ready messages starts on")
+UseAction(6); Fire("UI_ERROR_MESSAGE", 1, "Spell is not ready yet.")
+check(CLEARS == 1, "a plain spell's 'not ready' text is cleared straight away")
+RunAfters()
+Fire("UI_ERROR_MESSAGE", 1, "Out of range.")
+RunAfters()
+check(CLEARS == 2, "other errors are left (only the follow-up clear ran): " .. CLEARS)
+SlashCmdList.MACROKIT("quiet")
+check(not ns.QuietAll(), "/macrokit quiet turns it off")
+CLEARS = 0
+
+-- Off: only the rotation buttons.
 
 -- Error after the press.
 UseAction(200)

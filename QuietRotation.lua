@@ -2,9 +2,13 @@ local addonName, ns = ...
 
 -- The rotation macros (Ret Rotation, Prot Rotation) try Judgement and the
 -- like on every press, so the game says "Spell is not ready yet" on almost
--- every one. That red text is cleared when it comes from a press of one of
--- them: pressing while everything is cooling down just quietly waits.
--- Other errors, and the same error from anything else, are left alone.
+-- every one. That red text is cleared: from every button while the option
+-- "Hide not-ready messages" is on (it starts on), else only from a press of
+-- a rotation macro. Other errors are always left alone.
+--
+-- The macro's name comes from GetActionText: the rotation log showed that
+-- GetActionInfo's id for a macro button is not its macro index in Forever,
+-- so 0.20.4's GetMacroInfo(id) found no name and nothing was cleared.
 
 local MACROS = { ["Ret Rotation"] = true, ["Prot Rotation"] = true }
 local WINDOW = 0.3   -- seconds between the press and the error
@@ -34,10 +38,12 @@ local function Check()
     end
 end
 
+function ns.QuietAll() return ns.db and ns.db.quietNotReady ~= false end
+
 function ns.RotationPressed(slot)
-    local ok, kind, id = pcall(GetActionInfo, slot)
+    local ok, kind = pcall(GetActionInfo, slot)
     if not ok or kind ~= "macro" then return end
-    local okName, name = pcall(GetMacroInfo, id)
+    local okName, name = pcall(GetActionText, slot)
     if okName and MACROS[name] then
         lastPress = GetTime()
         Check()
@@ -53,6 +59,13 @@ frame:SetScript("OnEvent", function(self, event, _, message)
         return
     end
     if NotReady(message) then
+        if ns.QuietAll() then
+            -- Now (the game's error frame has usually shown it already) and
+            -- again a moment later, in case it hadn't.
+            Clear()
+            if C_Timer and C_Timer.After then C_Timer.After(0, Clear) end
+            return
+        end
         lastError = GetTime()
         Check()
     end

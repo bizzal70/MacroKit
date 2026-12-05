@@ -186,6 +186,7 @@ local accountDefaults = {
     minimapButton = true,
     minimapAngle = 5.4,
     actionTooltips = true,   -- explain MacroKit's macros in action button tooltips
+    quietNotReady = true,    -- clear "Spell is not ready yet" from every button (QuietRotation.lua)
     buffReminder = true,     -- the row of missing self-buffs (Buffs.lua)
     -- Whether a character MacroKit hasn't seen yet starts with adding by
     -- itself on. Set when MacroKit first loads: off for a new install (the
@@ -1186,6 +1187,11 @@ SlashCmdList.MACROKIT = function(msg)
     local command, rest = (msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
     if command == "" or command == "window" then
         ns.ToggleWindow()
+    elseif command == "quiet" then
+        ns.db.quietNotReady = not ns.QuietAll()
+        ns.Print(ns.QuietAll() and "\"Not ready yet\" messages are hidden, from every button."
+            or "\"Not ready yet\" messages show again (except from the rotation buttons).")
+        ns.RefreshWindow()
     elseif command == "log" then
         if ns.RotationLogCommand then ns.RotationLogCommand(rest) end
     elseif command == "install" or command == "add" then
@@ -1253,6 +1259,7 @@ SlashCmdList.MACROKIT = function(msg)
         ns.Print("/macrokit auto on|off - add new macros by itself as you learn their spells")
         ns.Print("/macrokit button - show or hide the minimap button")
         ns.Print("/macrokit tooltips - explain MacroKit's macros in action button tooltips, on or off")
+        ns.Print("/macrokit quiet - hide \"Spell is not ready yet\" messages, on or off")
         ns.Print("/macrokit buffs - show your missing self-buffs (click one to cast it), on or off")
         ns.Print("/macrokit buffs move - move that row to the next spot on screen; /macrokit buffs reset - back to the first")
         ns.Print("/macrokit spells - list your spec and spellbook, to report spell names")
