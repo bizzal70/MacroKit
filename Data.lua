@@ -200,12 +200,23 @@ ns.SETS.PALADIN = {
 /startattack [harm,nodead]
 /cast [@mouseover,harm,nodead][] Judgement]] },
 
-            { name = "Swift Judge", desc = "Swift Judgement on mouseover or target",
-          how = "Uses Swift Judgement on the enemy under your mouse, else your target: an extra Judgement of your seal that does not share Judgement's cooldown and does not remove the seal.",
-          spells = { "Swift Judgement" }, body = [[
-#showtooltip Swift Judgement
+            -- The whole tanking rotation on one button (Method, ConquestCapped
+            -- and Warcraft Tavern's Forever guides, 2026-12): keep Seal of
+            -- Fury up, Holy Shield and Judgement on cooldown (Judgement is off
+            -- the global cooldown and taunts with Fury), Holy Strike and
+            -- Consecration between. The sequence goes round in about 20 to 25
+            -- seconds, so the seal (30 seconds in Forever) is put up again
+            -- before it runs out. A spell on cooldown holds the sequence there
+            -- until it is ready; the other lines still go.
+            { name = "Prot Rotation", desc = "Your whole tanking rotation: keep pressing it",
+          how = "Press it again and again through the fight. It targets the nearest enemy if you have none, starts attacking, uses Holy Shield and Judgement whenever they are ready (Judgement with Seal of Fury also taunts), and goes round Seal of Fury, Holy Strike and Consecration, putting the seal up again before its 30 seconds run out. It starts over on a new target or after the fight. Holy Shield joins in once you have it (level 42 talent).",
+          spells = { "Seal of Fury", "Holy Strike", "Consecration", "Judgement" }, body = [[
+#showtooltip
+/targetenemy [noharm][dead]
 /startattack [harm,nodead]
-/cast [@mouseover,harm,nodead][] Swift Judgement]] },
+/castsequence [harm,nodead] reset=target/combat Seal of Fury, Holy Strike, Consecration, Holy Strike, Consecration
+/cast [harm,nodead] Holy Shield
+/cast [harm,nodead] Judgement]] },
 
             { name = "Bulwark", desc = "Templar's Bulwark: a big absorb shield on you",
           how = "Uses Templar's Bulwark: a shield on you that absorbs damage equal to your maximum health for 8 seconds. It gives Forbearance, like Divine Shield.",
@@ -222,6 +233,25 @@ ns.SETS.PALADIN = {
 
         -- Retribution
         [70] = {
+            -- The whole rotation on one button (wowforever.be and ConquestCapped's
+            -- Forever guides, 2026-12): Seal of the Crusader, judged at once for
+            -- Judgement of the Crusader, then the damage seal kept up, with
+            -- Judgement and Holy Strike on cooldown. Judgement no longer uses up
+            -- the seal in Forever. Three Holy Strikes (10 second cooldown) take
+            -- the sequence round in about 25 seconds, so the seals go up again
+            -- before their 30 seconds run out. Seal of Command takes
+            -- Righteousness's place once learned (level 56).
+            { name = "Ret Rotation", desc = "Your whole Retribution rotation: keep pressing it",
+          how = "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. First press: Seal of the Crusader, judged straight away so the enemy takes more Holy damage. Then it puts up Seal of Righteousness (Seal of Command once you learn it) and uses Holy Strike and Judgement whenever they are ready, putting both seals up again before their 30 seconds run out. It starts over on a new target or after the fight.",
+          spells = { "Seal of the Crusader", "Seal of Righteousness", "Holy Strike", "Judgement" },
+          upgrade = { { learned = "Seal of Command", from = "Seal of Righteousness", to = "Seal of Command" } },
+          body = [[
+#showtooltip
+/targetenemy [noharm][dead]
+/startattack [harm,nodead]
+/castsequence [harm,nodead] reset=target/combat Seal of the Crusader, Seal of Righteousness, Holy Strike, Holy Strike, Holy Strike
+/cast [harm,nodead] Judgement]] },
+
             { name = "Command", desc = "Seal of Command; Shift for the Crusader",
           how = "Puts up Seal of Command, whose hits can deal extra Holy damage; its Judgement hits twice as hard on stunned enemies. Hold Shift for Seal of the Crusader instead.",
           spells = { "Seal of Command" }, body = [[

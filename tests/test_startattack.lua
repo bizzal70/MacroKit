@@ -33,6 +33,15 @@ for _, cc in ipairs({ { "ROGUE", "Sap" }, { "ROGUE", "Blind" }, { "MAGE", "Sheep
     check(not Has(body, "/startattack") and not Has(body, "Auto Shot"), cc[2] .. " (breaks on damage) does not start attacking")
 end
 check(not Has(Find("PALADIN", "Heal").body, "/startattack"), "heals do not start attacking")
+-- The rotation buttons: one press each time, the seal kept up.
+local ret = Find("PALADIN", "Ret Rotation")
+check(Has(ret.body, "reset=target/combat Seal of the Crusader, Seal of Righteousness,") and ret.body:find("Judgement$"),
+    "Ret Rotation puts up the Crusader, then Righteousness, and judges after the seal goes up")
+check(not Has(ns.BodyFor(ret), "Seal of Command"), "before level 56 it uses Seal of Righteousness")
+Learn("Seal of Command")
+ns.ForgetSpellbook()
+check(Has(ns.BodyFor(ret), "Seal of the Crusader, Seal of Command, Holy Strike") and not Has(ns.BodyFor(ret), "Righteousness"),
+    "once Seal of Command is learned it takes Righteousness's place")
 local count = 0
 for class, set in pairs(ns.SETS) do
     local function Each(list)
@@ -44,7 +53,7 @@ for class, set in pairs(ns.SETS) do
     Each(set.shared)
     for _, list in pairs(set.specs or {}) do Each(list) end
 end
-check(count == 91, "91 attack macros start auto-attack (" .. count .. ")")
+check(count == 92, "92 attack macros start auto-attack (" .. count .. ")")
 
 -- Every class has a first attack button from level 1: it needs only a
 -- spell the class starts with, picks the nearest enemy when none is

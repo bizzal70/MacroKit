@@ -46,9 +46,9 @@ check(select(2, ns.ClassAndSpec()) == 66, "after a respec into Protection, the s
 check(Said(before):find("Talents changed: you are now Protection (was Retribution)", 1, true), "and it says so: " .. Said(before))
 check(Has("Tank Up") and Has("Taunt"), "Protection's macros are added")
 check(Has("Command") and Has("Repent"), "Retribution's are not deleted by themselves")
-check(Said(before):find("2 macros from your old spec no longer fit: Command, Repent", 1, true), "but are pointed out: " .. Said(before))
+check(Said(before):find("3 macros from your old spec no longer fit: Command, Repent, Ret Rotation", 1, true), "but are pointed out: " .. Said(before))
 local stale = ns.StaleMacros()
-check(#stale == 2 and stale[1] == "Command" and stale[2] == "Repent", "MacroKit knows which of its macros belong to the old spec")
+check(#stale == 3 and stale[1] == "Command" and stale[2] == "Repent" and stale[3] == "Ret Rotation", "MacroKit knows which of its macros belong to the old spec")
 
 -- The window shows them with a Clear button.
 SlashCmdList.MACROKIT("")

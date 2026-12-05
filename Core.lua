@@ -390,6 +390,13 @@ end
 -- spellbook names it.
 function ns.BodyFor(macro)
     local body = macro.body or ""
+    -- A spell that takes another's place once learned (Ret Rotation's
+    -- Seal of Command); UpgradeMacros then rewrites a macro MacroKit added.
+    for _, swap in ipairs(macro.upgrade or {}) do
+        if ns.Learned(swap.learned) then
+            body = body:gsub(swap.from:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"), (swap.to:gsub("%%", "%%%%")))
+        end
+    end
     for _, spell in ipairs(macro.spells or {}) do
         local actual = ns.GameName(spell)
         if actual and actual ~= spell then
