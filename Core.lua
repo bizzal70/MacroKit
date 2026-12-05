@@ -15,6 +15,172 @@ local MAX_NAME, MAX_BODY = 16, 255
 -- use them anyway.
 local RESERVE = 3
 
+---------------------------------------------------------------------------
+-- Controller versions: a macro's Shift (or Ctrl) choice as its own macro
+---------------------------------------------------------------------------
+-- In Forever a controller can't hold Shift or Ctrl for a macro: the game's
+-- controller layout takes the stick presses (L3 is auto-run) before its
+-- GamePadEmulateShift setting does, so [mod:shift] never flips (the
+-- author's 8BitDo and Legion Go, 2026-12-05). So each macro with such a
+-- choice also comes as "<name> 2" (its Shift choice) and "<name> 3" (its
+-- Ctrl choice), for a button of its own. They are only added when asked.
+
+-- One condition group's inside ("mod:shift,@focus,harm") with the modifier
+-- held: the group without its mod conditions, or nil when it can't match.
+local function HeldGroup(inside, mod)
+    local out = {}
+    for token in (inside .. ","):gmatch("([^,]*),") do
+        local t = token:match("^%s*(.-)%s*$")
+        local lower = t:lower()
+        local negated = lower:sub(1, 2) == "no"
+        local base = negated and lower:sub(3) or lower
+        if base:match("^mod") then
+            local which = base:match("^mod%a*:(.+)$")
+            local hits = which == nil or which:find(mod, 1, true) ~= nil
+            if hits == negated then return nil end   -- this group can't match with only `mod` held
+        elseif t ~= "" then
+            out[#out + 1] = t
+        end
+    end
+    return table.concat(out, ",")
+end
+
+-- One macro line with the modifier held: the same line with the choices
+-- that need other modifiers gone and the held one's choice first. Nil when
+-- nothing in the line would run.
+local function HeldLine(line, mod)
+    if not line:lower():find("%[[^%]]*mod") then return line end
+    local command, rest = line:match("^(/%S+)%s+(.*)$")
+    if not command then return line end
+    local clauses = {}
+    for clause in (rest .. ";"):gmatch("([^;]*);") do
+        local s = clause:match("^%s*(.-)%s*$")
+        local groups, had, always = {}, false, false
+        while s:sub(1, 1) == "[" do
+            local group = s:match("^%b[]")
+            if not group then break end
+            had = true
+            local kept = HeldGroup(group:sub(2, -2), mod)
+            if kept then
+                groups[#groups + 1] = "[" .. kept .. "]"
+                -- No condition, or only a unit ([@player]): it always matches.
+                if kept == "" or kept:match("^@%w+$") then always = true end
+            end
+            s = s:sub(#group + 1):match("^%s*(.-)$")
+        end
+        if not had or #groups > 0 then
+            local allEmpty = #groups > 0
+            for _, group in ipairs(groups) do if group ~= "[]" then allEmpty = false end end
+            local conditions = allEmpty and "" or table.concat(groups)
+            clauses[#clauses + 1] = (conditions ~= "" and s ~= "") and (conditions .. " " .. s) or (conditions .. s)
+            -- Nothing after a choice that always matches can run.
+            if always or not had then break end
+        end
+    end
+    if #clauses == 0 then return nil end
+    local joined = table.concat(clauses, "; ")
+    return joined == "" and command or (command .. " " .. joined)
+end
+
+local function HeldBody(body, mod)
+    local lines = {}
+    for line in ((body or "") .. "\n"):gmatch("([^\n]*)\n") do
+        local held = HeldLine(line, mod)
+        if held then lines[#lines + 1] = held end
+    end
+    return table.concat(lines, "\n")
+end
+ns.HeldBody = HeldBody
+
+local MOD_WORDS = { shift = "Shift", ctrl = "Ctrl" }
+
+-- The controller version of a macro for one modifier, or nil when the
+-- macro has no choice for it.
+local function PadVersion(macro, mod, number)
+    local body = macro.body
+    if type(body) ~= "string" or not body:lower():find("mod:" .. mod, 1, true) then return nil end
+    local held = HeldBody(body, mod)
+    if held == body then return nil end
+    local name = macro.name
+    if #name + 2 > MAX_NAME then name = name:sub(1, MAX_NAME - 2):gsub("%s+$", "") end
+    name = name .. " " .. number
+    -- Its spells: what its /cast lines cast, so it is only offered once
+    -- they are learned (Trap 2 waits for Frost Trap).
+    local spells, seen = {}, {}
+    for line in (held .. "\n"):gmatch("([^\n]*)\n") do
+        local rest = line:match("^/cast%s+(.*)$")
+        if rest then
+            for clause in (rest .. ";"):gmatch("([^;]*);") do
+                local spell = clause:gsub("%b[]", ""):match("^%s*!?(.-)%s*$")
+                if spell ~= "" and not seen[spell] then
+                    seen[spell] = true
+                    spells[#spells + 1] = spell
+                end
+            end
+        end
+    end
+    -- Nothing cast (Pet Attack): offered alongside the macro itself.
+    local gate = false
+    if #spells == 0 then
+        gate = macro.gate or false
+        for _, spell in ipairs(macro.spells or {}) do spells[#spells + 1] = spell end
+    end
+    local word = MOD_WORDS[mod]
+    return {
+        name = name,
+        desc = macro.name .. "'s " .. word .. " choice, on a button of its own",
+        how = "For a controller, which can't hold " .. word .. " in Forever: this does what " .. macro.name
+            .. " does with " .. word .. " held. Put it on a button next to " .. macro.name .. ".",
+        spells = spells,
+        gate = gate,
+        icon = macro.icon,
+        body = held,
+        extra = true,     -- only added when asked, and only listed with controller versions on
+        parent = macro.name,
+        mod = mod,
+    }
+end
+
+-- Puts each macro's controller versions right after it, in every list.
+local function AddPadVersions()
+    local function Expand(list)
+        if type(list) ~= "table" then return list end
+        local out = {}
+        for _, macro in ipairs(list) do
+            out[#out + 1] = macro
+            if not macro.extra then
+                local number = 2
+                for _, mod in ipairs({ "shift", "ctrl" }) do
+                    local version = PadVersion(macro, mod, number)
+                    if version then
+                        out[#out + 1] = version
+                        macro.versions = macro.versions or {}
+                        macro.versions[#macro.versions + 1] = version.name
+                        number = number + 1
+                    end
+                end
+            end
+        end
+        return out
+    end
+    for _, set in pairs(ns.SETS or {}) do
+        set.shared = Expand(set.shared)
+        for id, list in pairs(set.specs or {}) do set.specs[id] = Expand(list) end
+    end
+end
+AddPadVersions()
+
+-- Whether the window lists the controller versions: ticked in Options, or
+-- before that, whenever the game's controller support is on.
+function ns.PadVersionsShown()
+    if ns.db and ns.db.padVersions ~= nil then return ns.db.padVersions end
+    if C_CVar and C_CVar.GetCVar then
+        local ok, value = pcall(C_CVar.GetCVar, "GamePadEnable")
+        if ok then return value == "1" end
+    end
+    return false
+end
+
 -- Shared by all characters: where the minimap button sits.
 local accountDefaults = {
     minimapButton = true,
@@ -682,8 +848,8 @@ function ns.Install(quiet, auto)
     if auto then free = free - RESERVE end
     for _, macro in ipairs(list) do
         local missing = MissingSpell(macro)
-        if auto and (macro.manual or ns.char.skipped[macro.name]) then
-            -- Only added when asked.
+        if macro.extra or (auto and (macro.manual or ns.char.skipped[macro.name])) then
+            -- Only added when asked (a controller version, one at a time).
         elseif Exists(macro.name) then
             kept[#kept + 1] = macro.name
         elseif missing then
@@ -881,13 +1047,15 @@ function ns.List()
     end
     ns.Print("Macros for your " .. (spec and "spec" or "class") .. ":")
     for _, macro in ipairs(list) do
-        local missing = MissingSpell(macro)
-        local status
-        if Exists(macro.name) then status = "|cff40ff40in your macros|r"
-        elseif macro.manual then status = "|cffffd100add it from /macrokit if you want it|r"
-        elseif missing then status = "|cff999999needs " .. missing .. "|r"
-        else status = "|cffffd100will be added|r" end
-        ns.Print("  " .. macro.name .. " - " .. status)
+        if not macro.extra or Exists(macro.name) then
+            local missing = MissingSpell(macro)
+            local status
+            if Exists(macro.name) then status = "|cff40ff40in your macros|r"
+            elseif macro.manual then status = "|cffffd100add it from /macrokit if you want it|r"
+            elseif missing then status = "|cff999999needs " .. missing .. "|r"
+            else status = "|cffffd100will be added|r" end
+            ns.Print("  " .. macro.name .. " - " .. status)
+        end
     end
 end
 
@@ -915,7 +1083,7 @@ function ns.ReadyNames()
     local names = {}
     for _, macro in ipairs(ns.Wanted() or {}) do
         -- Missing Buff is always ready; it isn't counted or added by itself.
-        if not macro.manual and not (ns.char.skipped and ns.char.skipped[macro.name]) and ns.Status(macro) == "ready" then
+        if not macro.manual and not macro.extra and not (ns.char.skipped and ns.char.skipped[macro.name]) and ns.Status(macro) == "ready" then
             names[#names + 1] = macro.name
         end
     end

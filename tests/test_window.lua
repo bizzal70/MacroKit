@@ -180,17 +180,24 @@ check(ns.char.auto == true and auto.tick.__shown == true and Has("Seal") and Has
     "turning it on adds the ready macros at once")
 Click(auto)
 check(ns.char.auto == false and auto.tick.__shown == false, "and it turns off again")
-check(parts.ticks.shift.label.__text == "Not in this game" and parts.ticks.shift.active == false, "without the setting, no Shift button to pick")
-local cvars = { GamePadEmulateShift = "NONE" }
-C_CVar = { GetCVar = function(name) return cvars[name] end, SetCVar = function(name, value) cvars[name] = value end }
-ns.RefreshWindow()
-check(parts.ticks.shift.label.__text == "Shift: None", "the controller's Shift shows: " .. parts.ticks.shift.label.__text)
-Click(parts.ticks.shift)
-check(cvars.GamePadEmulateShift == "PADLSTICK" and parts.ticks.shift.label.__text == "Shift: Left stick press (L3)", "pressing it picks the next button")
+-- Controller versions: Shift choices as macros of their own.
+check(not Has("Seal 2") and not RowFor("Seal 2"), "controller versions are never added by themselves, and are hidden with no controller")
+check(parts.ticks.pad.tick.__shown == false, "the controller versions tick starts off without a controller")
+Click(parts.ticks.pad)
+check(ns.db.padVersions == true and parts.ticks.pad.tick.__shown == true and RowFor("Seal 2") ~= nil, "ticking it lists Seal 2")
+local seal2 = RowFor("Seal 2")
+seal2.__scripts.OnClick(seal2)
+check(details.name.__text == "Seal 2" and details.how.__text:find("Shift held", 1, true), "Seal 2's details say it is Seal's Shift choice")
+Click(seal2.add)
+local index = GetMacroIndexByName("Seal 2")
+local _, _, body = GetMacroInfo(index)
+check(index and index > 0 and body:find("Seal of the Crusader", 1, true) and not body:find("Seal of Righteousness", 1, true)
+    and not body:find("mod:", 1, true), "its Add makes a macro that always casts the Shift choice: " .. tostring(body))
 seal = RowFor("Seal")
 seal.__scripts.OnClick(seal)
-check(details.note.__text:find("On a controller, Shift is Left stick press (L3).", 1, true), "and a Shift macro's details name it")
-C_CVar = nil
+check(details.note.__text:find("On a controller, add Seal 2 instead.", 1, true), "Seal's details point a controller player at Seal 2")
+Click(parts.ticks.pad)
+check(ns.db.padVersions == false and RowFor("Seal 2") ~= nil, "unticked, one already added still shows with your macros")
 Click(parts.options.done)
 check(not parts.options.__shown, "Done closes Options")
 

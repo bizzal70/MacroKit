@@ -38,7 +38,7 @@ for class, set in pairs(ns.SETS) do
     local function Each(list)
         for _, macro in ipairs(list or {}) do
             check(#macro.body <= ns.MAX_BODY, class .. " " .. macro.name .. " still fits the game's macro size")
-            if Has(macro.body, "/startattack [") or Has(macro.body, "!Auto Shot") then count = count + 1 end
+            if not macro.extra and (Has(macro.body, "/startattack [") or Has(macro.body, "!Auto Shot")) then count = count + 1 end
         end
     end
     Each(set.shared)
@@ -67,7 +67,11 @@ end
 for _, macro in ipairs(ns.SETS.PRIEST.specs[258]) do check(macro.name ~= "Holy Fire", "Shadow does not get Holy Fire (" .. macro.name .. ")") end
 check(Find("PRIEST", "Smite") and Has(Find("PRIEST", "Smite").body, "/startattack [harm,nodead]") and Has(Find("PRIEST", "Smite").body, "[@mouseover,harm,nodead][] Smite"), "priests have a Smite macro, on mouseover or target, that starts auto-attack")
 for _, id in ipairs(ns.SETS.PRIEST.order) do
-    check(#ns.SETS.PRIEST.shared + #(ns.SETS.PRIEST.specs[id] or {}) <= 18, "a priest's shared and spec macros still fit in 18 slots (spec " .. id .. ")")
+    local n = 0
+    for _, list in ipairs({ ns.SETS.PRIEST.shared, ns.SETS.PRIEST.specs[id] or {} }) do
+        for _, macro in ipairs(list) do if not macro.extra then n = n + 1 end end
+    end
+    check(n <= 18, "a priest's shared and spec macros still fit in 18 slots (spec " .. id .. ")")
 end
 
 -- Macros already in the list.

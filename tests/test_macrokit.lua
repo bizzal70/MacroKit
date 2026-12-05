@@ -26,10 +26,29 @@ for class, set in pairs(ns.SETS) do
         end
     end
     for _, id in ipairs(set.order or {}) do
-        assert(#set.shared + #set.specs[id] <= 18, class .. " spec " .. id .. " needs more than 18 macros")
+        local function Own(list) local n = 0; for _, m in ipairs(list) do if not m.extra then n = n + 1 end end; return n end
+        assert(Own(set.shared) + Own(set.specs[id]) <= 18, class .. " spec " .. id .. " needs more than 18 macros")
         assert(set.treeSpells and #set.treeSpells[id] > 0, class .. " spec " .. id .. " has no talent spells to spot it by")
     end
 end
+-- Controller versions: each a macro's Shift or Ctrl choice, with no
+-- modifier left in it, and something left to do.
+local versions = 0
+for class, set in pairs(ns.SETS) do
+    local groups = { set.shared }
+    for _, id in ipairs(set.order or {}) do groups[#groups + 1] = set.specs[id] end
+    for _, group in ipairs(groups) do
+        for _, macro in ipairs(group) do
+            if macro.extra then
+                versions = versions + 1
+                assert(not macro.body:lower():find("mod:", 1, true), macro.name .. " still has a modifier")
+                assert(not macro.body:find("%]$"), macro.name .. " ends in ]")
+                if os.getenv("SHOW_VERSIONS") then print("== " .. class .. " " .. macro.name); print(macro.body) end
+            end
+        end
+    end
+end
+check(versions >= 20, versions .. " controller versions for the Shift and Ctrl choices")
 check(count >= 24, "all " .. count .. " macros fit the game's limits, and each spec fits in 18 macros")
 
 -- A level 8 paladin: no talents yet, an own macro called "Stun".

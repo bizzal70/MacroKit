@@ -70,66 +70,25 @@ local function Where(macro, onBars)
 end
 
 ---------------------------------------------------------------------------
--- The controller's Shift: macros with [mod:shift] need one
+-- Shift and Ctrl on a controller
 ---------------------------------------------------------------------------
 
--- On a controller the game only counts Shift as held while the button named
--- in its setting GamePadEmulateShift is held. A handheld's back button set
--- to send the keyboard's Shift is not seen with the controller's buttons,
--- so the flip in these macros never happens (the author's Legion Go,
--- 2026-12-05). Set a controller button here instead.
-local SHIFT_CVAR = "GamePadEmulateShift"
-local SHIFT_CHOICES = {
-    { key = "PADLSTICK", label = "Left stick press (L3)" },
-    { key = "PADRSTICK", label = "Right stick press (R3)" },
-    { key = "PADPADDLE1", label = "Back paddle 1" },
-    { key = "PADPADDLE2", label = "Back paddle 2" },
-    { key = "PADLTRIGGER", label = "Left trigger (LT)" },
-    { key = "PADRTRIGGER", label = "Right trigger (RT)" },
-    { key = "PADLSHOULDER", label = "Left bumper (LB)" },
-    { key = "NONE", label = "None" },
-}
-
-function ns.PadShift()
-    if not (C_CVar and C_CVar.GetCVar) then return nil end
-    local ok, value = pcall(C_CVar.GetCVar, SHIFT_CVAR)
-    if not ok or type(value) ~= "string" then return nil end
-    return value
-end
-
-function ns.PadShiftLabel(value)
-    value = value or ns.PadShift()
-    if value == nil then return nil end
-    if value == "" or value == "NONE" then return "None" end
-    for _, choice in ipairs(SHIFT_CHOICES) do
-        if choice.key == value then return choice.label end
+-- A line for the details of a macro with a Shift or Ctrl choice: on a
+-- controller, which can't hold them in Forever, its controller versions.
+local function ShiftHint(macro)
+    local body = macro and macro.body
+    if type(body) ~= "string" then return nil end
+    local lower = body:lower()
+    local words = {}
+    if lower:find("mod:shift", 1, true) then words[#words + 1] = "Shift" end
+    if lower:find("mod:ctrl", 1, true) then words[#words + 1] = "Ctrl" end
+    if #words == 0 or macro.extra then return nil end
+    local held = "Hold " .. table.concat(words, " or ") .. " as you press it for its other choice."
+    if macro.versions and #macro.versions > 0 then
+        return held .. " On a controller, add " .. table.concat(macro.versions, " and ") .. " instead"
+            .. (ns.PadVersionsShown() and "." or " (tick Controller versions in Options).")
     end
-    return value
-end
-
--- Steps the controller's Shift to the next button on the list.
-function ns.NextPadShift()
-    if InCombatLockdown() or not (C_CVar and C_CVar.SetCVar) then return end
-    local now, next = ns.PadShift(), 1
-    for index, choice in ipairs(SHIFT_CHOICES) do
-        if choice.key == now then next = index % #SHIFT_CHOICES + 1 end
-    end
-    local key = SHIFT_CHOICES[next].key
-    if pcall(C_CVar.SetCVar, SHIFT_CVAR, key) then
-        ns.Print("Controller Shift: " .. SHIFT_CHOICES[next].label .. ". Hold it and press a macro's button for its Shift choice.")
-    end
-    ns.RefreshWindow()
-end
-
--- A line for the details of a macro that has a Shift choice.
-local function ShiftHint(body)
-    if not (type(body) == "string" and body:find("mod:shift", 1, true)) then return nil end
-    local label = ns.PadShiftLabel()
-    if label == nil then return "Hold Shift as you press it for its second choice." end
-    if label == "None" then
-        return "Hold Shift as you press it for its second choice. On a controller, pick a Shift button in Options first."
-    end
-    return "Hold Shift as you press it for its second choice. On a controller, Shift is " .. label .. "."
+    return held
 end
 ns.ShiftHint = ShiftHint
 
@@ -184,7 +143,7 @@ local function ShowDetails(macro)
         info.grey = true
         info.note = "It's ready as soon as you learn " .. tostring(missing) .. " (from your class trainer, or your talents)."
     end
-    local shift = ShiftHint(info.body)
+    local shift = ShiftHint(macro)
     if shift then info.note = shift .. " " .. (info.note or "") end
     L.ShowDetails(details, info)
 end
@@ -303,10 +262,15 @@ function Refresh()
 
     -- Sort into the three headings.
     local onBars = ns.MacrosOnBars and ns.MacrosOnBars() or {}
-    local ready, have, later, bars = {}, {}, {}, 0
+    local ready, have, later, pad, bars = {}, {}, {}, {}, 0
+    local showPad = ns.PadVersionsShown()
     for _, macro in ipairs(macros or {}) do
         local where = Where(macro, onBars)
-        if where == "ready" then ready[#ready + 1] = macro
+        if macro.extra and (where == "ready" or where == "needs") then
+            -- A controller version not added: listed on its own, only when
+            -- it can be added.
+            if showPad and where == "ready" then pad[#pad + 1] = macro end
+        elseif where == "ready" then ready[#ready + 1] = macro
         elseif where == "needs" then later[#later + 1] = macro
         else
             have[#have + 1] = macro
@@ -325,6 +289,7 @@ function Refresh()
     end
     Section("Ready to add", ready)
     Section("In your macros", have)
+    Section("Controller versions", pad)
     Section("Not learned yet", later)
     local rows = list:Set(entries, function(row, macro) Fill(row, macro, onBars, inCombat) end)
     ns.rows = rows
@@ -399,9 +364,7 @@ function Refresh()
         ticks.button:SetTicked(ns.db.minimapButton ~= false)
         ticks.spot:SetLabel("Buff row place: " .. (ns.BuffSpotLabel and ns.BuffSpotLabel() or "?"))
         ticks.spot:SetActive(ns.db.buffReminder ~= false and not inCombat)
-        local shift = ns.PadShiftLabel()
-        ticks.shift:SetLabel(shift and ("Shift: " .. shift) or "Not in this game")
-        ticks.shift:SetActive(shift ~= nil and not inCombat)
+        ticks.pad:SetTicked(ns.PadVersionsShown())
     end
 end
 
@@ -430,18 +393,14 @@ local function BuildOptions()
     ticks.spot:ClearAllPoints()
     ticks.spot:SetPoint("TOPLEFT", 48, y + 4)
     y = y - 40
-    -- The controller's Shift, for the macros with a Shift choice.
-    ticks.shiftText = L.Text(options, "GameFontHighlight")
-    ticks.shiftText:SetPoint("TOPLEFT", 20, y - 4)
-    ticks.shiftText:SetText("Controller Shift button")
-    ticks.shift = L.Button(options, "Shift", function() ns.NextPadShift() end, nil, 230, 28)
-    ticks.shift:SetPoint("TOPLEFT", 260, y + 2)
-    ticks.shiftNote = L.Text(options, "GameFontDisableSmall", "LEFT", true)
-    ticks.shiftNote:SetPoint("TOPLEFT", 20, y - 30)
-    ticks.shiftNote:SetPoint("RIGHT", options, "RIGHT", -18, 0)
-    ticks.shiftNote:SetText("Held, it works as Shift for macros like Seal or Strike. A handheld's back button set to the keyboard's "
-        .. "Shift doesn't count: set the back button to a stick press (L3 or R3) in the handheld's own controller settings, then pick it here.")
-    y = y - 76
+    -- Shift and Ctrl choices as macros of their own, for a controller.
+    ticks.pad = L.Tick(options, "Controller versions of Shift and Ctrl choices",
+        "In Forever a controller can't hold Shift or Ctrl for a macro, so macros like Seal 2 or Sap 2 do the other choice on a button of their own.",
+        function()
+            ns.db.padVersions = not ns.PadVersionsShown()
+            ns.RefreshWindow()
+        end)
+    Place(ticks.pad)
     ticks.tips = L.Tick(options, "Explain MacroKit's macros in action button tooltips", nil,
         function() SlashCmdList.MACROKIT("tooltips"); ns.RefreshWindow() end)
     Place(ticks.tips, 34)

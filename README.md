@@ -28,7 +28,7 @@ Click the MacroKit button on the minimap, or type `/macrokit`.
 - **Counts** along the top: how many macros are ready to add, in your macros, on your bars and not learned yet, and how full your 18 character macro slots are.
 - **The list,** under three headings: **Ready to add** (an **Add** button on each), **In your macros** (a **To bar** button that puts it on the first empty button of your action bars; *On your bars* once it's there) and **Not learned yet** (each says which spell it waits on, and moves up by itself once you learn it, even with the window open).
 - **The details,** beside the list: the macro you chose, or the one under your mouse or controller cursor. What it does, its text, what it still needs, and its buttons (Add, To bar, Pick up, and **Remove** for one MacroKit added: press it twice). Nothing has to be hovered, so it reads the same with a mouse, a finger or a controller.
-- **At the bottom:** **Add all ready** (the controller's **Y**) and **Remove MacroKit's macros** (press it twice). **Options** (top right) has adding new macros by themselves, the missing-buffs row and where it sits, button tooltips, the minimap button, and the **controller Shift button**. The buttons are greyed out in combat, when the game does not allow changing macros.
+- **At the bottom:** **Add all ready** (the controller's **Y**) and **Remove MacroKit's macros** (press it twice). **Options** (top right) has adding new macros by themselves, the missing-buffs row and where it sits, button tooltips, the minimap button, and **Controller versions**. The buttons are greyed out in combat, when the game does not allow changing macros.
 
 Classes without macros yet are told so. The window remembers where you drag it and shrinks to fit a small screen. Drag the minimap button round the edge of the minimap to move it. MacroKit is also in Esc > Options > AddOns, and has a key binding to open the window (Options > Keybindings > AddOns).
 
@@ -41,9 +41,9 @@ Classes without macros yet are told so. The window remembers where you drag it a
 
 With "Add new macros by themselves" ticked, step 2 is done for you. It starts off for a new install, so nothing goes in your macro list until you choose; tick it in the window to have MacroKit add macros as you learn their spells.
 
-### Shift on a controller
+### Shift and Ctrl on a controller
 
-Some macros do a second thing while Shift is held (Seal, Strike, Sap and more). On a controller the game only counts a **controller** button as Shift, the one set in MacroKit's **Options** under *Controller Shift button* (press it to step through: left or right stick press, a back paddle, a trigger or bumper). A handheld's back button set to send the keyboard's Shift doesn't work for this: in the handheld's own controller settings, set the back button to a stick press (L3 or R3) instead, then pick that in MacroKit. Each Shift macro's details say which button to hold.
+Some macros do a second thing while Shift or Ctrl is held (Seal, Strike, Sap, Trap and more). In Forever a controller can't hold Shift or Ctrl for a macro: the game's controller layout uses the stick presses itself (L3 is auto-run). So each of these macros also comes as a **controller version**: **Seal 2** always does what Seal does with Shift held, **Trap 3** what Trap does with Ctrl held. With a controller on they're listed under *Controller versions* (or tick it in **Options**); add the ones you want and put each on a button next to the first.
 
 Once a macro is on your bar, hovering its button shows the spell's tooltip as usual, with MacroKit's explanation of what the macro does underneath. Turn that off with `/macrokit tooltips`.
 
