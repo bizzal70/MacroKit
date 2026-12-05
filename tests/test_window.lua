@@ -70,8 +70,8 @@ local function Heads()
     for _, head in ipairs(parts.list.heads) do if head.__shown then found[#found + 1] = head.text.__text end end
     return table.concat(found, ", ")
 end
-check(Heads() == "Ready to add (5), In your macros (1), Not learned yet (9)", "the list has three headings with counts: " .. Heads())
-check(#Rows() == 15 and RowFor("Judgement") and RowFor("Missing Buff") and RowFor("Quick Heal"), "every macro is listed, ready or not")
+check(Heads() == "Ready to add (5), In your macros (1), Not learned yet (8)", "the list has three headings with counts: " .. Heads())
+check(#Rows() == 14 and RowFor("Judgement") and RowFor("Missing Buff") and RowFor("Quick Heal"), "every macro is listed, ready or not")
 local strike, heal = RowFor("Holy Strike"), RowFor("Heal")
 check(strike.add.__shown and strike.add.label.__text == "Add", "a macro that can be added has an Add button")
 check(heal.status.__text:find("In your macros", 1, true) and heal.add.__shown and heal.add.label.__text == "To bar", "one already in the macro list says so, with a To bar button")
@@ -212,7 +212,7 @@ for i = #MACROS, 1, -1 do DeleteMacro(i) end
 ns.char.view = "shared"
 Fire("SPELLS_CHANGED")
 RunAfters()
-check(Heads() == "Ready to add (1), Not learned yet (14)", "with no spells known, only Missing Buff (which needs none) is ready: " .. Heads())
+check(Heads() == "Ready to add (1), Not learned yet (13)", "with no spells known, only Missing Buff (which needs none) is ready: " .. Heads())
 
 -- A class with no macros yet.
 CLASS = "MONK"

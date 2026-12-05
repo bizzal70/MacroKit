@@ -8,6 +8,8 @@
 - **Controller Shift button:** pick which controller button counts as Shift, for macros with a Shift choice (Seal, Strike, Sap and more). A handheld's back button set to the keyboard's Shift doesn't work for this; set it to a stick press (L3 or R3) and pick that here. Each Shift macro's details say which button to hold.
 - **A first attack button from level 1 for every class.** The paladin's Holy Strike macro now starts attacking from level 1 and adds Holy Strike at level 6. The warrior's Strike, the rogue's Opener and the hunter's Melee pick the nearest enemy when nothing is targeted, like the caster ones already did.
 - **Sap:** hold Shift for Pick Pocket (in Forever, Sap no longer breaks stealth).
+- **More of Forever's spells, from community class guides:** Rogue: Evasion, Vanish, Sprint, Gouge. Warrior: Berserker Rage; Slam (Arms), Recklessness (Fury), Thunder Clap (Protection). Mage: Frost Nova, Blink, Evocation; Arcane Wrath (Arcane), Flamestrike (Fire), Cold Snap (Frost). Warlock: Life Tap, Howl of Terror; Rain of Fire (Destruction). Hunter: Feign Death, Disengage. Shaman: Fire Nova; Earthbind (Elemental), Mana Tide (Restoration). Druid: Hurricane (Balance). Paladin: Consecration (Protection). Each is offered once you know the spell, and every spec still fits in 18 macros.
+- **Priest:** Devouring Plague (every priest has it in Forever) takes Shackle Undead's place. **Paladin:** Exorcism moves to Holy and Retribution, to make room for Consecration in Protection.
 
 ## 0.19.1
 

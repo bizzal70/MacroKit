@@ -352,7 +352,7 @@ function Refresh()
     -- where the spec will come from.
     local stale = macros and ns.StaleMacros() or {}
     if #stale > 0 then
-        L.SetNotice(window, #stale .. " macro" .. (#stale > 1 and "s" or "") .. " from your old spec no longer fit: "
+        L.SetNotice(window, #stale .. " macro" .. (#stale > 1 and "s" or "") .. " MacroKit added no longer fit your spec: "
             .. table.concat(stale, ", ") .. ".", "Clear them", function() ns.ClearStale() end, true, not inCombat)
     elseif inCombat then
         L.SetNotice(window, "In a fight: macros can't be added or changed until it's over.")

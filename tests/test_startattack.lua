@@ -28,7 +28,7 @@ check(Has(Find("HUNTER", "Arcane Shot").body, "/startattack [harm,nodead]") and 
 check(Has(Find("ROGUE", "Opener").body, "/startattack [nostealth,harm,nodead]"), "a stealth opener only starts attacking out of stealth")
 for _, cc in ipairs({ { "ROGUE", "Sap" }, { "ROGUE", "Blind" }, { "MAGE", "Sheep" }, { "PALADIN", "Repent" },
         { "DRUID", "Hibernate" }, { "DRUID", "Roots" }, { "WARLOCK", "Fear" }, { "WARLOCK", "Banish" },
-        { "PRIEST", "Shackle" }, { "HUNTER", "Scatter Shot" } }) do
+        { "ROGUE", "Gouge" }, { "HUNTER", "Scatter Shot" } }) do
     local body = Find(cc[1], cc[2]).body
     check(not Has(body, "/startattack") and not Has(body, "Auto Shot"), cc[2] .. " (breaks on damage) does not start attacking")
 end
@@ -44,7 +44,7 @@ for class, set in pairs(ns.SETS) do
     Each(set.shared)
     for _, list in pairs(set.specs or {}) do Each(list) end
 end
-check(count == 84, "84 attack macros start auto-attack (" .. count .. ")")
+check(count == 91, "91 attack macros start auto-attack (" .. count .. ")")
 
 -- Every class has a first attack button from level 1: it needs only a
 -- spell the class starts with, picks the nearest enemy when none is

@@ -25,22 +25,25 @@ MacroKit adds macros to your character's own macro list (`/macro`, the character
 Click the MacroKit button on the minimap, or type `/macrokit`.
 
 - **Top:** your class, in its colour, and a **Spec** menu: Every spec (the macros all specs share), Holy, Protection or Retribution. It follows your talents; before you have any, pick your spec there. You can also pick another spec to look at its macros.
-- **Ready to use** tab: macros whose spells you know. Those **in your macros** have a **To bar** button that puts them on the first empty button of your action bars (or drag them there); those **ready to add** have an **Add** button. Rows say *On your bars* once they're there.
-- **Not learned yet** tab: macros waiting on a spell, each saying which. Learn the spell and the macro moves to Ready to use by itself, even with the window open.
-- Hover over a macro to see how it works, in the **How it works** panel under the list and in its tooltip, along with the macro's text. At the bottom: **Add all missing**, **Remove MacroKit's macros** (press it twice), and the switch for adding new macros by themselves. The buttons are greyed out in combat, when the game does not allow changing macros.
+- **Counts** along the top: how many macros are ready to add, in your macros, on your bars and not learned yet, and how full your 18 character macro slots are.
+- **The list,** under three headings: **Ready to add** (an **Add** button on each), **In your macros** (a **To bar** button that puts it on the first empty button of your action bars; *On your bars* once it's there) and **Not learned yet** (each says which spell it waits on, and moves up by itself once you learn it, even with the window open).
+- **The details,** beside the list: the macro you chose, or the one under your mouse or controller cursor. What it does, its text, what it still needs, and its buttons (Add, To bar, Pick up, and **Remove** for one MacroKit added: press it twice). Nothing has to be hovered, so it reads the same with a mouse, a finger or a controller.
+- **At the bottom:** **Add all ready** (the controller's **Y**) and **Remove MacroKit's macros** (press it twice). **Options** (top right) has adding new macros by themselves, the missing-buffs row and where it sits, button tooltips, the minimap button, and the **controller Shift button**. The buttons are greyed out in combat, when the game does not allow changing macros.
 
 Classes without macros yet are told so. The window remembers where you drag it and shrinks to fit a small screen. Drag the minimap button round the edge of the minimap to move it. MacroKit is also in Esc > Options > AddOns, and has a key binding to open the window (Options > Keybindings > AddOns).
 
 ## Getting a macro onto your action bar
 
 1. Click the MacroKit button on the minimap (or type `/macrokit`).
-2. On the **Ready to use** tab, find the macro. If it says *Ready to add*, click **Add**: it goes into your macro list and then says *In your macros*.
+2. Find the macro in the list. If it says *Ready to add*, click **Add**: it goes into your macro list and then says *In your macros*.
 3. Click **To bar**: it goes on the first empty button of your action bars. Or drag the line from the MacroKit window onto any action bar slot (or click it once to pick it up, then click the slot).
 4. You can also open the game's own macro window with `/macro`: MacroKit's macros are on the **character** tab, and you drag them from there the same way.
 
 With "Add new macros by themselves" ticked, step 2 is done for you. It starts off for a new install, so nothing goes in your macro list until you choose; tick it in the window to have MacroKit add macros as you learn their spells.
 
-The window shows these steps too, in its panel under the list, until you hover over a macro.
+### Shift on a controller
+
+Some macros do a second thing while Shift is held (Seal, Strike, Sap and more). On a controller the game only counts a **controller** button as Shift, the one set in MacroKit's **Options** under *Controller Shift button* (press it to step through: left or right stick press, a back paddle, a trigger or bumper). A handheld's back button set to send the keyboard's Shift doesn't work for this: in the handheld's own controller settings, set the back button to a stick press (L3 or R3) instead, then pick that in MacroKit. Each Shift macro's details say which button to hold.
 
 Once a macro is on your bar, hovering its button shows the spell's tooltip as usual, with MacroKit's explanation of what the macro does underneath. Turn that off with `/macrokit tooltips`.
 
@@ -48,7 +51,7 @@ Playing with a controller or on a Steam Deck? The gamepad macros (heal yourself,
 
 ## Macros for every class
 
-Each class has macros for every spec, plus a few for each talent tree. Hover a macro in the window to read exactly how it works. Most use the same pattern: a heal or buff goes on the friend under your mouse, else your friendly target, else you; an attack goes on the enemy under your mouse, else your target.
+Each class has macros for every spec, plus a few for each talent tree. Choose a macro in the window to read exactly how it works. Most use the same pattern: a heal or buff goes on the friend under your mouse, else your friendly target, else you; an attack goes on the enemy under your mouse, else your target.
 
 **Warrior**
 

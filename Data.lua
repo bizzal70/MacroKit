@@ -136,12 +136,6 @@ ns.SETS.PALADIN = {
 #showtooltip Redemption
 /cast [@mouseover,help,dead][] Redemption]] },
 
-        { name = "Exorcism", desc = "Exorcism on mouseover or target (undead, demons)",
-          how = "Casts Exorcism on the enemy under your mouse, else your target. It only works on undead and demons.",
-          spells = { "Exorcism" }, body = [[
-#showtooltip Exorcism
-/startattack [harm,nodead]
-/cast [@mouseover,harm,nodead][] Exorcism]] },
     },
 
     order = { 65, 66, 70 },
@@ -182,6 +176,12 @@ ns.SETS.PALADIN = {
           spells = { "Light's Vigil" }, body = [[
 #showtooltip Light's Vigil
 /cast [@mouseover,help,nodead][help,nodead][@player] Light's Vigil]] },
+        { name = "Exorcism", desc = "Exorcism on mouseover or target (undead, demons)",
+              how = "Casts Exorcism on the enemy under your mouse, else your target. It only works on undead and demons.",
+              spells = { "Exorcism" }, body = [[
+#showtooltip Exorcism
+/startattack [harm,nodead]
+/cast [@mouseover,harm,nodead][] Exorcism]] },
         },
 
         -- Protection
@@ -212,6 +212,12 @@ ns.SETS.PALADIN = {
           spells = { "Templar's Bulwark" }, body = [[
 #showtooltip Templar's Bulwark
 /cast Templar's Bulwark]] },
+        { name = "Consecration", desc = "Consecration around you",
+          how = "Uses Consecration (level 20): holy fire on the ground around you that burns every enemy in it, so you hold several at once. In Forever it does its full damage to about 4 enemies.",
+          spells = { "Consecration" }, body = [[
+#showtooltip Consecration
+/startattack [harm,nodead]
+/cast Consecration]] },
         },
 
         -- Retribution
@@ -234,6 +240,12 @@ ns.SETS.PALADIN = {
 #showtooltip Hammer of Wrath
 /startattack [harm,nodead]
 /cast [@mouseover,harm,nodead][] Hammer of Wrath]] },
+        { name = "Exorcism", desc = "Exorcism on mouseover or target (undead, demons)",
+              how = "Casts Exorcism on the enemy under your mouse, else your target. It only works on undead and demons.",
+              spells = { "Exorcism" }, body = [[
+#showtooltip Exorcism
+/startattack [harm,nodead]
+/cast [@mouseover,harm,nodead][] Exorcism]] },
         },
     },
 }
@@ -309,11 +321,12 @@ ns.SETS.PRIEST = {
           { "Fear Ward" }, [[
 #showtooltip Fear Ward
 /cast [@mouseover,help,nodead][help,nodead][@player] Fear Ward]]),
-        M("Shackle", "Shackle Undead on mouseover or target",
-          "Casts Shackle Undead on the undead enemy under your mouse, else your target.",
-          { "Shackle Undead" }, [[
-#showtooltip Shackle Undead
-/cast [@mouseover,harm,nodead][] Shackle Undead]]),
+        M("Plague", "Devouring Plague on mouseover or target",
+          "Casts Devouring Plague (level 20; every priest has it in Forever) on the enemy under your mouse, else your target: shadow damage over time that heals you.",
+          { "Devouring Plague" }, [[
+#showtooltip Devouring Plague
+/startattack [harm,nodead]
+/cast [@mouseover,harm,nodead][] Devouring Plague]]),
         M("Rez", "Resurrection on a dead mouseover friend or target",
           "Casts Resurrection on a dead friend under your mouse, else on your target. It only works out of combat.",
           { "Resurrection" }, [[
@@ -478,6 +491,11 @@ ns.SETS.SHAMAN = {
           { "Ancestral Spirit" }, [[
 #showtooltip Ancestral Spirit
 /cast [@mouseover,help,dead][] Ancestral Spirit]]),
+        M("Fire Nova", "Fire Nova",
+          "Uses Fire Nova (level 12): your Fire totem bursts, hitting every enemy near it. Drop a Fire totem first.",
+          { "Fire Nova" }, [[
+#showtooltip Fire Nova
+/cast Fire Nova]]),
     },
     order = { 262, 263, 264 },
     names = { [262] = "Elemental", [263] = "Enhancement", [264] = "Restoration" },
@@ -501,6 +519,11 @@ ns.SETS.SHAMAN = {
 #showtooltip Chain Lightning
 /startattack [harm,nodead]
 /cast [@mouseover,harm,nodead][] Chain Lightning]]),
+            M("Earthbind", "Earthbind Totem",
+          "Drops Earthbind Totem: enemies near it are slowed, and with the Earthbound talent they are held in place for a moment.",
+          { "Earthbind Totem" }, [[
+#showtooltip Earthbind Totem
+/cast Earthbind Totem]]),
         },
         [263] = {
             M("Stormstrike", "Starts attacking and uses Stormstrike",
@@ -528,6 +551,11 @@ ns.SETS.SHAMAN = {
 #showtooltip Nature's Swiftness
 /cast Nature's Swiftness
 /cast [@mouseover,help,nodead][help,nodead][@player] Healing Wave]]),
+            M("Mana Tide", "Mana Tide Totem",
+          "Drops Mana Tide Totem: you and your party get mana back while it stands. Use it in a long fight when mana runs low.",
+          { "Mana Tide Totem" }, [[
+#showtooltip Mana Tide Totem
+/cast Mana Tide Totem]]),
         },
     },
 }
@@ -636,6 +664,11 @@ ns.SETS.DRUID = {
 #showtooltip Insect Swarm
 /startattack [harm,nodead]
 /cast [@mouseover,harm,nodead][] Insect Swarm]]),
+            M("Hurricane", "Hurricane where you aim",
+          "Casts Hurricane (level 40) on the spot you aim at, hitting and slowing every enemy there while you channel. In Forever it has no cooldown.",
+          { "Hurricane" }, [[
+#showtooltip Hurricane
+/cast [@cursor] Hurricane]]),
         },
         [103] = {
             M("Feral Charge", "Feral Charge on mouseover or target",
@@ -741,6 +774,11 @@ ns.SETS.WARRIOR = {
           { "Battle Shout" }, [[
 #showtooltip
 /cast [mod:shift] Demoralizing Shout; Battle Shout]]),
+        M("Berserker Rage", "Berserker Rage",
+          "Uses Berserker Rage (level 30, Berserker Stance): you can't be feared for a while and gain rage. Press it when a fear is coming or to get rage fast.",
+          { "Berserker Rage" }, [[
+#showtooltip Berserker Rage
+/cast Berserker Rage]]),
     },
     order = { 71, 72, 73 },
     names = { [71] = "Arms", [72] = "Fury", [73] = "Protection" },
@@ -768,6 +806,12 @@ ns.SETS.WARRIOR = {
 #showtooltip Spearing Strike
 /startattack [harm,nodead]
 /cast [@mouseover,harm,nodead][] Spearing Strike]]),
+            M("Slam", "Slam, starting the attack",
+          "Starts your auto-attack and uses Slam, a heavy strike. In Forever, Improved Slam no longer resets your swing, so it fits between swings.",
+          { "Slam" }, [[
+#showtooltip Slam
+/startattack [harm,nodead]
+/cast Slam]]),
         },
         [72] = {
             M("Bloodthirst", "Starts attacking and uses Bloodthirst",
@@ -787,6 +831,12 @@ ns.SETS.WARRIOR = {
 #showtooltip Whirlwind
 /startattack [harm,nodead]
 /cast [nostance:3] Berserker Stance; Whirlwind]]),
+            M("Recklessness", "Recklessness and attack",
+          "Uses Recklessness (level 50) for big hits for a short time, and starts your auto-attack. In Forever it no longer shares a cooldown with your other big ones.",
+          { "Recklessness" }, [[
+#showtooltip Recklessness
+/startattack [harm,nodead]
+/cast Recklessness]]),
         },
         [73] = {
             M("Shield Slam", "Starts attacking and uses Shield Slam",
@@ -811,6 +861,12 @@ ns.SETS.WARRIOR = {
               { "Last Stand" }, [[
 #showtooltip Last Stand
 /cast Last Stand]]),
+            M("Thunder Clap", "Thunder Clap",
+          "Uses Thunder Clap: hits and slows every enemy near you, so they all stay on you. In Forever it works in Defensive Stance too.",
+          { "Thunder Clap" }, [[
+#showtooltip Thunder Clap
+/startattack [harm,nodead]
+/cast Thunder Clap]]),
         },
     },
 }
@@ -864,6 +920,26 @@ ns.SETS.ROGUE = {
           { "Blind" }, [[
 #showtooltip Blind
 /cast [@mouseover,harm,nodead][] Blind]]),
+        M("Evasion", "Evasion",
+          "Uses Evasion: you dodge most attacks for a few seconds. Your answer when a fight turns on you (level 8).",
+          { "Evasion" }, [[
+#showtooltip Evasion
+/cast Evasion]]),
+        M("Vanish", "Vanish, back into stealth",
+          "Uses Vanish (level 22): you drop out of the fight into stealth, so you can escape or open again with Ambush or Cheap Shot.",
+          { "Vanish" }, [[
+#showtooltip Vanish
+/cast Vanish]]),
+        M("Sprint", "Sprint",
+          "Uses Sprint (level 10) to run much faster for a few seconds: to catch a runner or get away.",
+          { "Sprint" }, [[
+#showtooltip Sprint
+/cast Sprint]]),
+        M("Gouge", "Gouge on mouseover or target",
+          "Uses Gouge on the enemy under your mouse, else your target: it is stunned until hit, so you can bandage, step behind it or get away.",
+          { "Gouge" }, [[
+#showtooltip Gouge
+/cast [@mouseover,harm,nodead][] Gouge]]),
     },
     order = { 259, 260, 261 },
     names = { [259] = "Assassination", [260] = "Combat", [261] = "Subtlety" },
@@ -1021,6 +1097,16 @@ ns.SETS.HUNTER = {
 #showtooltip Lacerate
 /startattack [harm,nodead]
 /cast [@mouseover,harm,nodead][] Lacerate]]),
+        M("Feign Death", "Feign Death",
+          "Uses Feign Death (level 30): you drop as if dead and enemies stop attacking you. Stand up to carry on.",
+          { "Feign Death" }, [[
+#showtooltip Feign Death
+/cast Feign Death]]),
+        M("Disengage", "Disengage",
+          "Uses Disengage (level 20) to get some distance from an enemy in melee, so you can shoot again.",
+          { "Disengage" }, [[
+#showtooltip Disengage
+/cast Disengage]]),
     },
     order = { 253, 254, 255 },
     names = { [253] = "Beast Mastery", [254] = "Marksmanship", [255] = "Survival" },
@@ -1150,6 +1236,21 @@ ns.SETS.MAGE = {
 #showtooltip Frostfire Bolt
 /startattack [harm,nodead]
 /cast [@mouseover,harm,nodead][] Frostfire Bolt]]),
+        M("Frost Nova", "Frost Nova",
+          "Uses Frost Nova (level 10): every enemy near you is frozen in place, so you can step away and keep casting.",
+          { "Frost Nova" }, [[
+#showtooltip Frost Nova
+/cast Frost Nova]]),
+        M("Blink", "Blink",
+          "Uses Blink (level 20): you jump forward and break free of roots and stuns.",
+          { "Blink" }, [[
+#showtooltip Blink
+/cast Blink]]),
+        M("Evocation", "Evocation",
+          "Uses Evocation (level 20): you channel to get your mana back quickly. Best out of a fight, or when nothing is hitting you.",
+          { "Evocation" }, [[
+#showtooltip Evocation
+/cast Evocation]]),
     },
     order = { 62, 63, 64 },
     names = { [62] = "Arcane", [63] = "Fire", [64] = "Frost" },
@@ -1179,6 +1280,12 @@ ns.SETS.MAGE = {
 /startattack [harm,nodead]
 /cast Presence of Mind
 /cast [@mouseover,harm,nodead][] Arcane Blast]]),
+            M("Arcane Wrath", "Arcane Wrath on mouseover or target",
+          "Casts Arcane Wrath, new in Forever, on the enemy under your mouse, else your target: a long, heavy arcane spell that grows with your mana. Cast it with 3 or 4 Arcane Blast stacks up.",
+          { "Arcane Wrath" }, [[
+#showtooltip Arcane Wrath
+/startattack [harm,nodead]
+/cast [@mouseover,harm,nodead][] Arcane Wrath]]),
         },
         [63] = {
             M("Pyroblast", "Pyroblast on mouseover or target",
@@ -1197,6 +1304,11 @@ ns.SETS.MAGE = {
               { "Blast Wave" }, [[
 #showtooltip Blast Wave
 /cast Blast Wave]]),
+            M("Flamestrike", "Flamestrike where you aim",
+          "Casts Flamestrike (level 16) on the spot you aim at: a patch of fire that burns every enemy standing in it.",
+          { "Flamestrike" }, [[
+#showtooltip Flamestrike
+/cast [@cursor] Flamestrike]]),
         },
         [64] = {
             M("Ice Lance", "Ice Lance on mouseover or target",
@@ -1216,6 +1328,11 @@ ns.SETS.MAGE = {
               { "Ice Barrier" }, [[
 #showtooltip Ice Barrier
 /cast Ice Barrier]]),
+            M("Cold Snap", "Cold Snap, then Ice Block ready again",
+          "Uses Cold Snap: every Frost spell's cooldown is finished at once, so Ice Block, Frost Nova and Ice Barrier are ready again. 10 minute cooldown.",
+          { "Cold Snap" }, [[
+#showtooltip Cold Snap
+/cast Cold Snap]]),
         },
     },
 }
@@ -1290,6 +1407,16 @@ ns.SETS.WARLOCK = {
 #showtooltip Death Coil
 /startattack [harm,nodead]
 /cast [@mouseover,harm,nodead][] Death Coil]]),
+        M("Life Tap", "Life Tap",
+          "Uses Life Tap (level 6): turns some of your health into mana. Heal it back with Drain Life or a bandage.",
+          { "Life Tap" }, [[
+#showtooltip Life Tap
+/cast Life Tap]]),
+        M("Howl", "Howl of Terror",
+          "Uses Howl of Terror (level 40): every enemy near you runs in fear, for when several are on you at once.",
+          { "Howl of Terror" }, [[
+#showtooltip Howl of Terror
+/cast Howl of Terror]]),
     },
     order = { 265, 266, 267 },
     names = { [265] = "Affliction", [266] = "Demonology", [267] = "Destruction" },
@@ -1369,6 +1496,11 @@ ns.SETS.WARLOCK = {
 #showtooltip Incinerate
 /startattack [harm,nodead]
 /cast [@mouseover,harm,nodead][] Incinerate]]),
+            M("Rain of Fire", "Rain of Fire where you aim",
+          "Casts Rain of Fire (level 20) on the spot you aim at, burning every enemy there while you channel.",
+          { "Rain of Fire" }, [[
+#showtooltip Rain of Fire
+/cast [@cursor] Rain of Fire]]),
         },
     },
 }
