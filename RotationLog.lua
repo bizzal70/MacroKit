@@ -5,7 +5,7 @@ local addonName, ns = ...
 -- the judgement on the target, and which step each rotation macro will cast
 -- next. Kept in MacroKitDB.rotLog (the last MAX lines), so it can be read
 -- from the saved data after a /reload or logout. /macrokit log turns it on
--- or off. Every look at the game is wrapped in pcall: in a fight Forever may
+-- or off (off unless turned on). Every look at the game is wrapped in pcall: in a fight Forever may
 -- refuse some of them, and the log must never get in the way.
 
 local MAX = 1500
@@ -13,7 +13,7 @@ local MACROS = { "Ret Rotation", "Prot Rotation" }
 
 local start = GetTime and GetTime() or 0
 
-local function On() return ns.db and ns.db.rotLogOn ~= false end
+local function On() return ns.db and ns.db.rotLogging == true end
 
 local function SpellName(id)
     if type(id) ~= "number" then return tostring(id) end
@@ -110,7 +110,9 @@ local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function(self, event, ...)
     if event == "PLAYER_LOGIN" then
-        if ns.db and ns.db.rotLogOn == nil then ns.db.rotLogOn = true end
+        -- The 0.20.0 test builds kept it on by default under another name:
+        -- that and its lines go.
+        if ns.db and ns.db.rotLogOn ~= nil then ns.db.rotLogOn, ns.db.rotLog = nil, nil end
         for _, name in ipairs({ "UNIT_SPELLCAST_SENT", "UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST_FAILED",
                 "UNIT_SPELLCAST_FAILED_QUIET", "UNIT_SPELLCAST_INTERRUPTED", "UI_ERROR_MESSAGE",
                 "PLAYER_TARGET_CHANGED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "UNIT_AURA" }) do
@@ -160,6 +162,6 @@ function ns.RotationLogCommand(rest)
         ns.Print("Rotation test log cleared.")
         return
     end
-    ns.db.rotLogOn = not On()
+    ns.db.rotLogging = not On()
     ns.Print(On() and "Recording the rotation test log. /reload to save it." or "Rotation test log off.")
 end

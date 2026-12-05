@@ -1244,6 +1244,7 @@ SlashCmdList.MACROKIT = function(msg)
         ns.Print("/macrokit spells - list your spec and spellbook, to report spell names")
         ns.Print("/macrokit talents - what the game reports about your talents")
         ns.Print("/macrokit clear - delete the macros MacroKit added for a spec you are no longer")
+        ns.Print("/macrokit log - record a rotation test log (saved at /reload), on or off; /macrokit log clear empties it")
         ns.Print("/macrokit debug - version and the key facts, for a bug report (github.com/bizzal70/MacroKit/issues)")
     end
 end
