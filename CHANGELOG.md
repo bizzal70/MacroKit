@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.20.8
+
+- **The controller cursor does less in the background:** it only looks the window over while a controller is in use, and once a second (not four times) while it stays on one button.
+
 ## 0.20.7
 
 - **Hiding "not ready" messages no longer hides the others.** Other messages on screen at that moment, such as "Out of range" or "Kobolds slain: 5/8", are put back.
