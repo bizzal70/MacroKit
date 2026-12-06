@@ -562,11 +562,32 @@ ns.Try("RegisterSettings", RegisterSettings)
 local barWatcher = CreateFrame("Frame")
 pcall(barWatcher.RegisterEvent, barWatcher, "ACTIONBAR_SLOT_CHANGED")
 for _, event in ipairs({ "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED" }) do pcall(barWatcher.RegisterEvent, barWatcher, event) end
-barWatcher:SetScript("OnEvent", function() ns.RefreshWindow() end)
+-- At login every bar slot fires this at once: one refresh a moment later.
+local barPending = false
+barWatcher:SetScript("OnEvent", function()
+    if barPending then return end
+    barPending = true
+    C_Timer.After(0.2, function()
+        barPending = false
+        ns.RefreshWindow()
+    end)
+end)
+
+-- The minimap badge looks at every macro, so a burst of changes (a
+-- level-up saving each macro again) counts them once, a moment later.
+local badgePending = false
+local function ScheduleBadge()
+    if not ns.UpdateBadge or badgePending then return end
+    badgePending = true
+    C_Timer.After(0.2, function()
+        badgePending = false
+        ns.UpdateBadge()
+    end)
+end
 
 -- Called whenever macros, spells, spec or combat change.
 function ns.RefreshWindow()
-    if ns.UpdateBadge then ns.UpdateBadge() end
+    ScheduleBadge()
     if window and window:IsShown() then Refresh() end
 end
 

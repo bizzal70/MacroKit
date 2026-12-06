@@ -13,6 +13,14 @@ local function Stub()
             self.__events[ev] = true
         end end
         if k == "UnregisterEvent" then return function(self, ev) self.__events[ev] = nil end end
+        -- Like the game's: the event only for the units named.
+        if k == "RegisterUnitEvent" then return function(self, ev, ...)
+            assert(not UNKNOWN_EVENTS or not UNKNOWN_EVENTS[ev], "no such event " .. ev)
+            self.__events[ev] = true
+            rawset(self, "__units", rawget(self, "__units") or {})
+            self.__units[ev] = {}
+            for _, unit in ipairs({ ... }) do self.__units[ev][unit] = true end
+        end end
         -- Enough widget behaviour for the window tests to read back.
         if k == "Show" then return function(self) self.__shown = true end end
         if k == "Hide" then return function(self) self.__shown = false end end
@@ -148,7 +156,9 @@ end
 
 function Fire(event, ...)
     for _, f in ipairs(frames) do
-        if f.__events[event] and f.__scripts.OnEvent then f.__scripts.OnEvent(f, event, ...) end
+        local units = rawget(f, "__units") and f.__units[event]
+        local unit = ...
+        if f.__events[event] and f.__scripts.OnEvent and not (units and not units[unit]) then f.__scripts.OnEvent(f, event, ...) end
     end
 end
 

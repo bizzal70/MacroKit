@@ -223,7 +223,8 @@ end
 local book, bookRead
 local function SpellbookNames()
     local now = type(GetTime) == "function" and GetTime() or 0
-    if book ~= nil and bookRead and now - bookRead < 2 then return book end
+    -- Kept for a while: every spell, talent and spec event forgets it anyway.
+    if book ~= nil and bookRead and now - bookRead < 10 then return book end
     bookRead = now
     local names, actual, ids = {}, {}, {}
     local ok = pcall(function()
@@ -778,12 +779,13 @@ ns.BUFF_MACRO = {
     manual = true,
     body = '/run print("MacroKit: no buffs missing")',
 }
-function ns.BuffMacroBody()
+-- wanted: the missing buffs if already worked out (saves doing it twice).
+function ns.BuffMacroBody(wanted)
     local body
     if ns.db and ns.db.buffReminder == false then
         body = '/run print("MacroKit: Missing Buff needs the missing-buffs row on (/macrokit buffs)")'
     else
-        local first = (ns.MissingBuffs and ns.MissingBuffs() or {})[1]
+        local first = (wanted or (ns.MissingBuffs and ns.MissingBuffs()) or {})[1]
         if first and first.spell then
             body = "#showtooltip\n/cast [@player] " .. first.spell
         else
@@ -1007,11 +1009,11 @@ end
 -- Keeps Missing Buff casting the first missing buff. Out of combat only
 -- (the game does not allow macro changes in a fight), and only while it is
 -- the macro MacroKit added.
-function ns.UpdateBuffMacro()
+function ns.UpdateBuffMacro(wanted)
     if InCombatLockdown() or not ns.char or not ns.char.made[BUFF_MACRO] or type(EditMacro) ~= "function" then return end
     local okIndex, index = pcall(GetMacroIndexByName, BUFF_MACRO)
     if not okIndex or type(index) ~= "number" or index == 0 then return end
-    local body = ns.BuffMacroBody()
+    local body = ns.BuffMacroBody(wanted)
     local okInfo, _, _, current = pcall(GetMacroInfo, index)
     if okInfo and type(current) == "string" and Clean(current) == Clean(body) then return end
     if pcall(EditMacro, index, nil, nil, body) then ns.char.written[BUFF_MACRO] = body end
@@ -1167,7 +1169,6 @@ function ns.CheckSpells(quietStart)
         end
     end
     ns.RefreshWindow()
-    ns.UpdateBadge()
 end
 
 -- Several spell events arrive together when a spell is learned, so the
@@ -1286,7 +1287,11 @@ ns.MAX_NAME, ns.MAX_BODY = MAX_NAME, MAX_BODY
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
 frame:SetScript("OnEvent", function(self, event, arg)
-    ns.ForgetSpellbook()                     -- spells, talents or spec may have changed
+    -- Spells, talents or spec may have changed (not on a fight starting or
+    -- ending, or a macro being saved: those come often and change no spell).
+    if event ~= "PLAYER_REGEN_DISABLED" and event ~= "PLAYER_REGEN_ENABLED" and event ~= "UPDATE_MACROS" then
+        ns.ForgetSpellbook()
+    end
     if event == "ADDON_LOADED" then
         if arg ~= addonName then return end
         local newInstall = MacroKitDB == nil
@@ -1340,7 +1345,6 @@ frame:SetScript("OnEvent", function(self, event, arg)
     elseif event == "PLAYER_REGEN_DISABLED" or event == "UPDATE_MACROS" then
         -- The window's buttons and states follow these.
         ns.RefreshWindow()
-        ns.UpdateBadge()
     elseif event == "PLAYER_SPECIALIZATION_CHANGED" and arg and arg ~= "player" then
         return
     else

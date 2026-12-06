@@ -45,7 +45,10 @@ DeleteMacro(GetMacroIndexByName("Dispel"))
 ns.char.made.Dispel = nil
 ns.char.auto = false
 Fire("UPDATE_MACROS")
+RunAfters()
 check(Badge() == "2", "a removed macro that could be added again still counts, as ready to add: " .. Badge())
 KNOWN[SPELL_IDS["Purify"]] = nil
-Fire("UPDATE_MACROS")
+Fire("SPELLS_CHANGED")
+RunAfters()
+RunAfters()   -- the look at the spells, then the badge
 check(Badge() == "1", "and once it cannot be added either, it drops out: " .. Badge())

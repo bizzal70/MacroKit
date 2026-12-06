@@ -235,3 +235,10 @@ SlashCmdList.MACROKIT("buffs")
 check(ns.db.buffReminder == false and Names() == "", "/macrokit buffs turns it off")
 SlashCmdList.MACROKIT("buffs")
 check(ns.db.buffReminder == true and Names() ~= "", "and on again")
+
+-- 0.20.7: one look at what's missing per refresh, not two.
+local looks, original = 0, ns.MissingBuffs
+ns.MissingBuffs = function(...) looks = looks + 1; return original(...) end
+ns.RefreshBuffs()
+ns.MissingBuffs = original
+check(looks == 1, "a refresh works out the missing buffs once: " .. looks)

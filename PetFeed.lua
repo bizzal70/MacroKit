@@ -143,7 +143,10 @@ end
 local watcher = CreateFrame("Frame")
 for _, event in ipairs({ "UNIT_HAPPINESS", "UNIT_PET", "PET_UI_UPDATE", "UNIT_POWER_UPDATE", "BAG_UPDATE_DELAYED",
         "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD", "UI_ERROR_MESSAGE" }) do
-    pcall(watcher.RegisterEvent, watcher, event)
+    -- Power changes only for the pet (in a group they come for everyone).
+    local ok = event == "UNIT_POWER_UPDATE" and watcher.RegisterUnitEvent
+        and pcall(watcher.RegisterUnitEvent, watcher, event, "pet")
+    if not ok then pcall(watcher.RegisterEvent, watcher, event) end
 end
 watcher:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "UI_ERROR_MESSAGE" then

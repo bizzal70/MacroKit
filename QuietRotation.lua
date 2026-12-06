@@ -2,7 +2,7 @@ local addonName, ns = ...
 
 -- The rotation macros (Ret Rotation, Prot Rotation) try Judgement and the
 -- like on every press, so the game says "Spell is not ready yet" on almost
--- every one. That red text is cleared: from every button while the option
+-- every one. That red text is cleared (other messages showing are put back): from every button while the option
 -- "Hide not-ready messages" is on (it starts on), else only from a press of
 -- a rotation macro. Other errors are always left alone.
 --
@@ -25,8 +25,38 @@ end
 
 local lastPress, lastError = -100, -100
 
+-- The error frame can only be cleared as a whole, so the other messages it
+-- is showing ("Out of range.", "Kobolds slain: 5/8") are noted as they come
+-- and put back after a clear.
+local SHOWN_FOR = 4   -- seconds a message is noted for (about how long it shows)
+local shown = {}      -- { text, r, g, b, id, at }, oldest first
+local replaying = false
+
+local function Note(_, text, r, g, b, _, id)
+    if replaying or type(text) ~= "string" or NotReady(text) then return end
+    local now = GetTime()
+    local keep = {}
+    for _, entry in ipairs(shown) do
+        if now - entry.at < SHOWN_FOR and entry.text ~= text then keep[#keep + 1] = entry end
+    end
+    keep[#keep + 1] = { text = text, r = r, g = g, b = b, id = id, at = now }
+    while #keep > 5 do table.remove(keep, 1) end
+    shown = keep
+end
+ns.NoteErrorText = Note
+
 local function Clear()
-    if UIErrorsFrame and UIErrorsFrame.Clear then pcall(UIErrorsFrame.Clear, UIErrorsFrame) end
+    if not (UIErrorsFrame and UIErrorsFrame.Clear) then return end
+    pcall(UIErrorsFrame.Clear, UIErrorsFrame)
+    if not UIErrorsFrame.AddMessage then return end
+    local now = GetTime()
+    replaying = true
+    for _, entry in ipairs(shown) do
+        if now - entry.at < SHOWN_FOR then
+            pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, entry.text, entry.r, entry.g, entry.b, 1, entry.id)
+        end
+    end
+    replaying = false
 end
 
 -- The press and its error come in either order in the same moment; whichever
@@ -56,6 +86,9 @@ frame:SetScript("OnEvent", function(self, event, _, message)
     if event == "PLAYER_LOGIN" then
         pcall(self.RegisterEvent, self, "UI_ERROR_MESSAGE")
         if hooksecurefunc then pcall(hooksecurefunc, "UseAction", function(slot) pcall(ns.RotationPressed, slot) end) end
+        if hooksecurefunc and UIErrorsFrame and UIErrorsFrame.AddMessage then
+            pcall(hooksecurefunc, UIErrorsFrame, "AddMessage", function(...) pcall(Note, ...) end)
+        end
         return
     end
     if NotReady(message) then

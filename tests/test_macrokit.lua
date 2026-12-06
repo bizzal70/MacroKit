@@ -79,6 +79,7 @@ Fire("PLAYER_ENTERING_WORLD")
 RunAfters()
 check(#MACROS == total, "logging in again adds nothing twice")
 
+RunAfters()   -- the badge's count, which waits a moment
 -- Learning a spell at the trainer: the new macro arrives by itself.
 Learn("Flash of Light")
 before = #PRINTED

@@ -156,7 +156,10 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 "UNIT_SPELLCAST_FAILED_QUIET", "UNIT_SPELLCAST_INTERRUPTED", "UI_ERROR_MESSAGE",
                 "PLAYER_TARGET_CHANGED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "UNIT_AURA",
                 "LEARNED_SPELL_IN_TAB", "LEARNED_SPELL_IN_SKILL_LINE", "TRAINER_CLOSED", "PLAYER_LEVEL_UP", "UPDATE_MACROS" }) do
-            pcall(self.RegisterEvent, self, name)
+            -- Unit events only for you (in a group they come for everyone).
+            local ok = name:find("^UNIT_") and self.RegisterUnitEvent
+                and pcall(self.RegisterUnitEvent, self, name, "player")
+            if not ok then pcall(self.RegisterEvent, self, name) end
         end
         HookPresses()
         HookSaves()

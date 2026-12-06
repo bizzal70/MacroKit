@@ -3,7 +3,9 @@
 -- press. Other errors are left alone. The macro's name comes from the
 -- button's text: in Forever a macro button's action id is not its index.
 local CLEARS = 0
-UIErrorsFrame = { Clear = function() CLEARS = CLEARS + 1 end }
+local ADDED = {}
+UIErrorsFrame = { Clear = function() CLEARS = CLEARS + 1; ADDED = {} end,
+    AddMessage = function(_, text) ADDED[#ADDED + 1] = text end }
 local clock = 100
 GetTime = function() return clock end
 UseAction = function() end
@@ -58,3 +60,20 @@ UseAction(200); Fire("UI_ERROR_MESSAGE", 1, "Out of range."); RunAfters()
 clock = 150
 UseAction(200); clock = 152; Fire("UI_ERROR_MESSAGE", 1, "Spell is not ready yet."); RunAfters()
 check(CLEARS == 2, "other macros, plain spells, other errors and late errors keep their text")
+
+-- 0.20.7: clearing puts back the other messages that were showing.
+SlashCmdList.MACROKIT("quiet")
+check(ns.QuietAll(), "turned back on")
+clock = 200
+UIErrorsFrame:AddMessage("Kobolds slain: 5/8", 1, 1, 0)
+UIErrorsFrame:AddMessage("Out of range.", 1, 0.1, 0.1)
+UIErrorsFrame:AddMessage("Spell is not ready yet.", 1, 0.1, 0.1)
+Fire("UI_ERROR_MESSAGE", 1, "Spell is not ready yet.")
+RunAfters()
+check(#ADDED == 2 and ADDED[1] == "Kobolds slain: 5/8" and ADDED[2] == "Out of range.",
+    "quest progress and other errors are shown again, 'not ready' isn't: " .. table.concat(ADDED, ", "))
+clock = 210
+UIErrorsFrame:AddMessage("Spell is not ready yet.", 1, 0.1, 0.1)
+Fire("UI_ERROR_MESSAGE", 1, "Spell is not ready yet.")
+RunAfters()
+check(#ADDED == 0, "messages from a while ago aren't brought back")

@@ -373,7 +373,7 @@ function ns.RefreshBuffs()
     if previewing then bar:SetWidth(ICON_SIZE * 5) end
     bar:SetShown(#wanted > 0 or previewing)
     if ns.UpdateGlobalCooldown then ns.UpdateGlobalCooldown() end
-    if ns.UpdateBuffMacro then ns.UpdateBuffMacro() end
+    if ns.UpdateBuffMacro then ns.UpdateBuffMacro(wanted) end
 end
 
 function ns.BuffBar() return bar, icons end
@@ -490,7 +490,11 @@ local PLAYER_EVENTS = { UNIT_AURA = true, UNIT_INVENTORY_CHANGED = true,
 for _, event in ipairs({ "UNIT_AURA", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD", "SPELLS_CHANGED",
         "PLAYER_MOUNT_DISPLAY_CHANGED", "UNIT_INVENTORY_CHANGED", "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST",
         "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_FAILED_QUIET", "UNIT_SPELLCAST_INTERRUPTED", "UI_ERROR_MESSAGE" }) do
-    pcall(watcher.RegisterEvent, watcher, event)
+    -- The unit events only for you: in a group or a crowd they come for
+    -- everyone around otherwise.
+    local ok = PLAYER_EVENTS[event] and watcher.RegisterUnitEvent
+        and pcall(watcher.RegisterUnitEvent, watcher, event, "player")
+    if not ok then pcall(watcher.RegisterEvent, watcher, event) end
 end
 watcher:SetScript("OnEvent", function(_, event, unit)
     if PLAYER_EVENTS[event] and unit ~= "player" then return end

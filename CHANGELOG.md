@@ -1,5 +1,12 @@
 # MacroKit
 
+## 0.20.7
+
+- **Hiding "not ready" messages no longer hides the others.** Other messages on screen at that moment, such as "Out of range" or "Kobolds slain: 5/8", are put back.
+- **Smoother at the start of fights and at login.** MacroKit no longer re-reads your whole spellbook when a fight starts or a macro is saved. The minimap count is worked out once after a burst of changes (100+ action bar changes at login, every macro saved again after a level-up), not once per change.
+- **The missing-buffs row does half the work.** It works out what's missing once per update instead of twice. It and the pet-food and rotation-log helpers now ignore other players' buffs, casts and pets' power, which in a group or a crowd came in all the time.
+- Errors from other addons cost less.
+
 ## 0.20.6
 
 - **The button on the game's Settings page closes that window cleanly.** It now presses the Settings window's own Close button, as you would, instead of closing it from the addon. Closing it from an addon could leave the controller stuck afterwards.
