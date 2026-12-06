@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.20.6
+
+- **The button on the game's Settings page closes that window cleanly.** It now presses the Settings window's own Close button, as you would, instead of closing it from the addon. Closing it from an addon could leave the controller stuck afterwards.
+
 ## 0.20.5
 
 - **"Spell is not ready yet" is really gone now.** 0.20.4 missed it: in Forever a macro button doesn't say which macro it holds the way MacroKit asked, so the rotation buttons were never recognised. It now goes by the button's name, and the message is hidden from every button, not only the rotation ones.
