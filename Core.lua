@@ -405,6 +405,37 @@ function ns.BodyFor(macro)
             body = body:gsub(spell:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"), (actual:gsub("%%", "%%%%")))
         end
     end
+    return ns.NameTooltip(body)
+end
+
+-- The spell a /cast line casts first: conditions and a leading ! left out,
+-- the first of "A; B". Nil for any other line.
+local function CastSpell(line)
+    local rest = line:match("^/cast%s+(.+)$")
+    if not rest then return nil end
+    local spell = rest:gsub("%b[]", ""):match("^%s*([^;]*)")
+    spell = spell and spell:gsub("^!", ""):match("^%s*(.-)%s*$")
+    if spell and spell ~= "" then return spell end
+end
+
+-- A bare #showtooltip shows the first /cast line's spell, and a question
+-- mark while that one isn't learned yet (Bubble's Divine Shield before
+-- level 34, Dispel's Cleanse before 42). Then the first learned spell the
+-- macro casts is named, so the button shows it. Left bare when the first
+-- one is learned (it can follow conditions such as Shift) or none is.
+function ns.NameTooltip(body)
+    if type(body) ~= "string" or not body:match("^#showtooltip%s*\n") then return body end
+    local first = true
+    for line in body:gmatch("[^\n]+") do
+        local spell = CastSpell(line)
+        if spell then
+            if ns.Learned(spell) then
+                if first then return body end
+                return (body:gsub("^#showtooltip%s*\n", function() return "#showtooltip " .. spell .. "\n" end, 1))
+            end
+            first = false
+        end
+    end
     return body
 end
 
@@ -770,6 +801,7 @@ ns.RESERVE = RESERVE
 -- go, so one controller button does all the buffing. It needs no spell of
 -- its own, so it is only added when asked, never by adding by itself.
 local BUFF_MACRO = "Missing Buff"
+ns.BUFF_DONE_ICON = "Spell_Holy_WordFortitude"   -- shown while no buff is missing
 ns.BUFF_MACRO = {
     name = BUFF_MACRO,
     desc = "Casts the first buff or tracking you are missing",
@@ -777,6 +809,7 @@ ns.BUFF_MACRO = {
         .. "MacroKit rewrites it out of combat as your buffs come and go. Needs the missing-buffs row switched on.",
     spells = {},
     manual = true,
+    icon = ns.BUFF_DONE_ICON,   -- in the window; the macro itself shows the buff it casts
     body = '/run print("MacroKit: no buffs missing")',
 }
 -- wanted: the missing buffs if already worked out (saves doing it twice).
@@ -825,7 +858,12 @@ function ns.AddOne(macro)
         return false
     end
     local body = macro == ns.BUFF_MACRO and ns.BuffMacroBody() or ns.BodyFor(macro)
-    local ok, index = pcall(CreateMacro, macro.name, macro.icon or ICON, body, true)
+    local icon = macro.icon or ICON
+    if macro == ns.BUFF_MACRO then
+        icon = body:find("^/run") and ns.BUFF_DONE_ICON or ICON
+        ns.char.buffIcon = icon == ICON and "dynamic" or "fixed"
+    end
+    local ok, index = pcall(CreateMacro, macro.name, icon, body, true)
     if not ok and macro.icon then ok, index = pcall(CreateMacro, macro.name, ICON, body, true) end
     if ok and index then
         ns.char.made[macro.name] = true
@@ -1014,9 +1052,16 @@ function ns.UpdateBuffMacro(wanted)
     local okIndex, index = pcall(GetMacroIndexByName, BUFF_MACRO)
     if not okIndex or type(index) ~= "number" or index == 0 then return end
     local body = ns.BuffMacroBody(wanted)
+    -- Nothing to cast: a fixed icon (all buffed), else the question mark
+    -- so the button shows the buff it casts.
+    local kind = body:find("^/run") and "fixed" or "dynamic"
+    local icon = ns.char.buffIcon ~= kind and (kind == "fixed" and ns.BUFF_DONE_ICON or ICON) or nil
     local okInfo, _, _, current = pcall(GetMacroInfo, index)
-    if okInfo and type(current) == "string" and Clean(current) == Clean(body) then return end
-    if pcall(EditMacro, index, nil, nil, body) then ns.char.written[BUFF_MACRO] = body end
+    if not icon and okInfo and type(current) == "string" and Clean(current) == Clean(body) then return end
+    if pcall(EditMacro, index, nil, icon, body) then
+        ns.char.written[BUFF_MACRO] = body
+        ns.char.buffIcon = kind
+    end
 end
 
 -- Deletes the macros MacroKit added. Any you made yourself stay.

@@ -253,3 +253,40 @@ CooldownMate_ShowsBuffs = function() return false end
 ns.RefreshBuffs()
 check(ns.BuffBar().__shown and mkIcons[1].__shown, "with CooldownMate's row off, MacroKit's comes back")
 CooldownMate_ShowsBuffs = nil
+
+-- 0.21.1: no question marks.
+check(ns.NameTooltip("#showtooltip\n/cast Divine Shield\n/cast Power Word: Fortitude") == "#showtooltip Power Word: Fortitude\n/cast Divine Shield\n/cast Power Word: Fortitude",
+    "a bare #showtooltip whose first spell isn't learned names the first learned one")
+check(ns.NameTooltip("#showtooltip\n/cast [@mouseover,help,nodead][help,nodead][@player] Cleanse\n/cast [@mouseover,help,nodead][help,nodead][@player] Inner Fire")
+    == "#showtooltip Inner Fire\n/cast [@mouseover,help,nodead][help,nodead][@player] Cleanse\n/cast [@mouseover,help,nodead][help,nodead][@player] Inner Fire",
+    "conditions are looked past")
+check(ns.NameTooltip("#showtooltip\n/cast [mod:shift] Inner Fire; Power Word: Fortitude") == "#showtooltip\n/cast [mod:shift] Inner Fire; Power Word: Fortitude",
+    "left bare when the first spell is learned, so it can still follow Shift")
+check(ns.NameTooltip("#showtooltip\n/cast Divine Shield") == "#showtooltip\n/cast Divine Shield", "and when nothing is learned")
+do
+    local hadEdit = EditMacro
+    EditMacro = function(index, _, icon, body)
+        local m = MACROS[index]
+        if icon then m.icon = icon end
+        if body then m.body = body end
+        return index
+    end
+    MACROS = {}
+    ns.char.made = {}
+    CLASS = "PRIEST"; AURAS = {}
+    ns.RefreshBuffs()
+    ns.AddOne(ns.BUFF_MACRO)
+    local m = MACROS[GetMacroIndexByName("Missing Buff")]
+    check(m and m.icon == 134400 and m.body:find("/cast", 1, true), "Missing Buff with something to cast shows that buff")
+    AURAS["Power Word: Fortitude"] = { expirationTime = 0, duration = 0 }
+    AURAS["Inner Fire"] = { expirationTime = 0, duration = 0 }
+    AURAS["Divine Spirit"] = { expirationTime = 0, duration = 0 }
+    AURAS["Find Herbs"] = { expirationTime = 0, duration = 0 }
+    AURAS["Find Minerals"] = { expirationTime = 0, duration = 0 }
+    ns.UpdateBuffMacro(ns.MissingBuffs())
+    check(m.icon == "Spell_Holy_WordFortitude" and m.body:find("^/run"), "with nothing missing it shows a buff icon, not a question mark: " .. tostring(m.icon) .. " " .. m.body .. " | " .. Names())
+    AURAS = {}
+    ns.UpdateBuffMacro(ns.MissingBuffs())
+    check(m.icon == 134400, "and the question mark again once something is missing")
+    EditMacro = hadEdit
+end

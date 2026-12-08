@@ -1,5 +1,10 @@
 # MacroKit
 
+## 0.21.1
+
+- **No more question-mark buttons.** A macro whose first spell you haven't learned yet (Bubble's Divine Shield before level 34, Dispel's Cleanse before 42) now shows the spell it will really cast, such as Divine Protection or Purify. It switches by itself when you learn the better one.
+- **Missing Buff** shows a Fortitude icon while nothing is missing, and the buff it will cast when something is.
+
 ## 0.21.0
 
 - **The missing-buffs row moved to CooldownMate.** With CooldownMate 0.2.0+ installed and its missing buffs on, MacroKit's own row stays hidden, so you never see two. Without CooldownMate (or with its row off) MacroKit's row works as before. The Missing Buff macro keeps working either way.
