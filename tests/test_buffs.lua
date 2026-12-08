@@ -242,3 +242,14 @@ ns.MissingBuffs = function(...) looks = looks + 1; return original(...) end
 ns.RefreshBuffs()
 ns.MissingBuffs = original
 check(looks == 1, "a refresh works out the missing buffs once: " .. looks)
+
+-- 0.21.0: CooldownMate shows this row above its bar, so MacroKit's stays hidden.
+CooldownMate_ShowsBuffs = function() return true end
+ns.RefreshBuffs()
+local _, mkIcons = ns.BuffBar()
+check(not ns.BuffBar().__shown and not mkIcons[1].__shown, "with CooldownMate showing missing buffs, MacroKit's row hides")
+check(#ns.MissingBuffs() > 0, "but still knows what's missing, for the Missing Buff macro")
+CooldownMate_ShowsBuffs = function() return false end
+ns.RefreshBuffs()
+check(ns.BuffBar().__shown and mkIcons[1].__shown, "with CooldownMate's row off, MacroKit's comes back")
+CooldownMate_ShowsBuffs = nil

@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.21.0
+
+- **The missing-buffs row moved to CooldownMate.** With CooldownMate 0.2.0+ installed and its missing buffs on, MacroKit's own row stays hidden, so you never see two. Without CooldownMate (or with its row off) MacroKit's row works as before. The Missing Buff macro keeps working either way.
+
 ## 0.20.9
 
 - **Its page in the game's Options > AddOns is back:** the game refused to place the page's button (an error at every login), so the page wasn't listed. Fixed.

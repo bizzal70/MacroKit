@@ -2,7 +2,8 @@ local addonName, ns = ...
 
 -- Missing buffs: a small row of glowing icons for the self-buffs this
 -- character should have up but does not, or that are about to run out.
--- Click an icon to cast that buff on yourself.
+-- Click an icon to cast that buff on yourself. Hidden while CooldownMate
+-- shows its own copy of this row (CooldownMate_ShowsBuffs).
 --
 -- Logic:
 --   * Only buffs whose spell the character has learned are asked for.
@@ -351,6 +352,14 @@ function ns.RefreshBuffs()
     if not ns.db or InCombatLockdown() then return end
     if not bar then CreateBar() end
     local wanted = ns.MissingBuffs()
+    -- CooldownMate (0.2.0+) shows the same row above its cooldown bar:
+    -- then this one stays hidden, and only the Missing Buff macro follows.
+    if type(CooldownMate_ShowsBuffs) == "function" and CooldownMate_ShowsBuffs() then
+        for _, button in ipairs(icons) do button:Hide() end
+        bar:Hide()
+        if ns.UpdateBuffMacro then ns.UpdateBuffMacro(wanted) end
+        return
+    end
     for index, want in ipairs(wanted) do
         local button = icons[index] or CreateIcon(index)
         button.spell, button.left = want.spell, want.left
