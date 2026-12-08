@@ -22,7 +22,7 @@ check(Last().ok == true, "Crusader judged in the same press counts as judged")
 
 -- Same press, Judgement a moment too early, then Righteousness replaces it.
 clock = 130; Fire("PLAYER_REGEN_DISABLED")
-Fail(20271, "You can't do that yet"); Cast(20162)
+Fail(20271, "You can't do that yet"); clock = 130.13; Cast(20162)
 clock = 132.5; Cast(20287); Cast(20271)
 clock = 140; Fire("PLAYER_REGEN_ENABLED")
 check(Last().ok == false and Last().fail == "early", "too-early Judgement is the reason: " .. tostring(Last().why))

@@ -136,7 +136,8 @@ local function OnCast(name)
                 c.judgeOtherFight = lastJudge.fight ~= fight
             end
             -- A Judgement refused in this same press, just before the seal landed.
-            if failAt == Now() then c.fail = failKind or (errorAt == Now() and errorKind) or "other" end
+            -- (In game the refusal comes about 0.1s before the seal's cast.)
+            if failAt and Now() - failAt <= 0.5 then c.fail = failKind or (errorAt and Now() - errorAt <= 0.5 and errorKind) or "other" end
             fight.crusader = c
         elseif fight.crusader then
             Settle(name .. " replaced it")

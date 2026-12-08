@@ -1,5 +1,10 @@
 # MacroKit
 
+## 0.22.1
+
+- **Fix: Ret Rotation never judged Seal of the Crusader.** The Judgement in the Crusader's own press reached the game a moment before the seal was on you and was refused, so the next press put up Righteousness and judged that instead (the seal check found it in 5 of 5 fights). Judgement is now the sequence's step after the Crusader: Righteousness waits until the Crusader has been judged, even when Judgement is still cooling down from the last fight. Your Ret Rotation is updated by itself.
+- The seal check now names the right reason for this case ("a moment before the seal was on you").
+
 ## 0.22.0
 
 - **Seal check for paladins.** After each fight MacroKit works out whether Seal of the Crusader was judged and, if not, why: Judgement still cooling down (often from the fight before), Judgement pressed a moment before the seal was on you, Righteousness replacing it before a Judgement landed, or no Crusader at all. A chat line says so when it was missed; `/macrokit seals` shows the last fights and the reasons added up; `/macrokit seals chat` turns the chat line off or on.

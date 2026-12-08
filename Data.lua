@@ -256,18 +256,22 @@ ns.SETS.PALADIN = {
             -- fight then opened on Righteousness or Holy Strike, with no
             -- Crusader at all (the author's fights, 8 Dec 2026). reset=combat
             -- only resets as a fight ends, too late for those presses.
-            -- Targeting comes first, so the first press's Judgement has a
-            -- target for the Crusader (with it last, Judgement failed and the
-            -- next press judged Righteousness instead).
+            -- Judgement is the sequence's second step (0.22.1): the Judgement
+            -- line in the Crusader's own press reaches the game a moment before
+            -- the seal is on you and is refused ("You can't do that yet"), so
+            -- the next press used to put up Righteousness and judge that. The
+            -- seal check found the Crusader unjudged in 5 of 5 fights (8 Dec
+            -- 2026). As a step, the sequence waits on Judgement (cooldown
+            -- included) before Righteousness, so the Crusader is always judged.
             { name = "Ret Rotation", desc = "Your whole Retribution rotation: keep pressing it",
-          how = "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. First press: Seal of the Crusader, judged straight away so the enemy takes more Holy damage. Then it puts up Seal of Righteousness (Seal of Command once you learn it) and uses Holy Strike and Judgement whenever they are ready, putting both seals up again before their 30 seconds run out. It starts over after each fight, and only moves on once the fight has begun, so pressing it while you run in never uses up the Crusader early. The button shows Judgement, with its cooldown, so you can see when it is ready again. On several enemies at once it carries on round: the Crusader comes back, and is judged, every 25 seconds or so.",
+          how = "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. First press: Seal of the Crusader; second press: Judgement on it, so the enemy takes more Holy damage (if Judgement is still cooling down from the last fight, it waits for it, so the Crusader is never skipped). Then it puts up Seal of Righteousness (Seal of Command once you learn it) and uses Holy Strike and Judgement whenever they are ready, putting both seals up again before their 30 seconds run out. It starts over after each fight, and only moves on once the fight has begun, so pressing it while you run in never uses up the Crusader early. The button shows Judgement, with its cooldown, so you can see when it is ready again. On several enemies at once it carries on round: the Crusader comes back, and is judged, every 25 seconds or so.",
           spells = { "Seal of the Crusader", "Seal of Righteousness", "Holy Strike", "Judgement" },
           upgrade = { { learned = "Seal of Command", from = "Seal of Righteousness", to = "Seal of Command" } },
           body = [[
 #showtooltip Judgement
 /targetenemy [noharm][dead]
 /startattack [harm,nodead]
-/castsequence [harm,nodead,combat] reset=combat Seal of the Crusader, Seal of Righteousness, Holy Strike, Holy Strike, Holy Strike
+/castsequence [harm,nodead,combat] reset=combat Seal of the Crusader, Judgement, Seal of Righteousness, Holy Strike, Holy Strike, Holy Strike
 /cast [harm,nodead] Judgement]] },
 
             { name = "Command", desc = "Seal of Command; Shift for the Crusader",
