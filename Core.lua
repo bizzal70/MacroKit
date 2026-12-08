@@ -1240,6 +1240,8 @@ SlashCmdList.MACROKIT = function(msg)
         ns.RefreshWindow()
     elseif command == "log" then
         if ns.RotationLogCommand then ns.RotationLogCommand(rest) end
+    elseif command == "dim" then
+        if ns.DimCommand then ns.DimCommand() end
     elseif command == "seals" or command == "seal" then
         if ns.SealCommand then ns.SealCommand(rest) end
     elseif command == "install" or command == "add" then
@@ -1307,6 +1309,7 @@ SlashCmdList.MACROKIT = function(msg)
         ns.Print("/macrokit auto on|off - add new macros by itself as you learn their spells")
         ns.Print("/macrokit button - show or hide the minimap button")
         ns.Print("/macrokit tooltips - explain MacroKit's macros in action button tooltips, on or off")
+        ns.Print("/macrokit dim - grey out buttons whose macro has nothing to cast (Missing Buff when you're buffed), on or off")
         ns.Print("/macrokit seals - paladins: was Seal of the Crusader judged in your last fights, and if not, why")
         ns.Print("/macrokit quiet - hide \"Spell is not ready yet\" messages, on or off")
         ns.Print("/macrokit buffs - show your missing self-buffs (click one to cast it), on or off")

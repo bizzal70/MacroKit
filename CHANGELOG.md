@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.23.0
+
+- **Buttons with nothing to cast are greyed out.** Missing Buff's button goes grey and faded while you have every buff up, and lights up again when one is missing. Works on the standard bars and the controller layout's buttons. `/macrokit dim` turns it off or on.
+
 ## 0.22.1
 
 - **Fix: Ret Rotation never judged Seal of the Crusader.** The Judgement in the Crusader's own press reached the game a moment before the seal was on you and was refused, so the next press put up Righteousness and judged that instead (the seal check found it in 5 of 5 fights). Judgement is now the sequence's step after the Crusader: Righteousness waits until the Crusader has been judged, even when Judgement is still cooling down from the last fight. Your Ret Rotation is updated by itself.
