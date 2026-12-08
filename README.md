@@ -125,6 +125,7 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 | Show or hide your missing buffs | `/macrokit buffs` |
 | Move the missing-buffs row to the next spot on screen | `/macrokit buffs move` (`/macrokit buffs reset`: back to the first) |
 | See the macros and whether you have them, in chat | `/macrokit list` |
+| Paladins: was Seal of the Crusader judged in your last fights, and if not, why | `/macrokit seals` (`/macrokit seals chat`: the after-fight line off or on) |
 | Show or hide the minimap button | `/macrokit button` |
 | Explain MacroKit's macros in action button tooltips, on or off | `/macrokit tooltips` |
 | List your spec and spellbook, to report a spell name | `/macrokit spells` |

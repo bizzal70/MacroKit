@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.22.0
+
+- **Seal check for paladins.** After each fight MacroKit works out whether Seal of the Crusader was judged and, if not, why: Judgement still cooling down (often from the fight before), Judgement pressed a moment before the seal was on you, Righteousness replacing it before a Judgement landed, or no Crusader at all. A chat line says so when it was missed; `/macrokit seals` shows the last fights and the reasons added up; `/macrokit seals chat` turns the chat line off or on.
+
 ## 0.21.2
 
 - **Fix: Ret Rotation sometimes opened with no Seal of the Crusader.** Pressing it while running in to a mob used up the Crusader before the fight began, so the fight opened on Righteousness or Holy Strike. Its seals now only move on once the fight has begun. Prot Rotation (Seal of Fury) gets the same fix. Macros MacroKit added are brought up to date by themselves.
