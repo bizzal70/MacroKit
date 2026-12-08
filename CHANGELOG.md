@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.21.2
+
+- **Fix: Ret Rotation sometimes opened with no Seal of the Crusader.** Pressing it while running in to a mob used up the Crusader before the fight began, so the fight opened on Righteousness or Holy Strike. Its seals now only move on once the fight has begun. Prot Rotation (Seal of Fury) gets the same fix. Macros MacroKit added are brought up to date by themselves.
+
 ## 0.21.1
 
 - **No more question-mark buttons.** A macro whose first spell you haven't learned yet (Bubble's Divine Shield before level 34, Dispel's Cleanse before 42) now shows the spell it will really cast, such as Divine Protection or Purify. It switches by itself when you learn the better one.

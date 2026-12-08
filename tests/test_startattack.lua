@@ -172,3 +172,6 @@ for _, starter in ipairs({ { "SHAMAN", "Lightning Bolt" }, { "MAGE", "Fireball" 
 end
 check(Has(Find("WARLOCK", "Shadow Bolt").body, "/petattack") and Has(Find("HUNTER", "Shoot").body, "/petattack"), "warlocks and hunters send their pet in")
 check(Find("PRIEST", "Big Heal").spells[1] == "Lesser Heal" and Has(Find("PRIEST", "Big Heal").body, "] Lesser Heal"), "a level 1 priest's heal macro uses Lesser Heal")
+
+-- 0.21.2: the seal sequence only moves on in a fight.
+check(Has(ret.body, "/castsequence [harm,nodead,combat] reset=combat Seal of the Crusader"), "Ret Rotation's seals wait for the fight, so running in never uses up the Crusader")
