@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.24.0
+
+- **New Wand macro for priests, mages and warlocks:** shoots your wand at your target, targeting the nearest enemy first if you have none. Pressing it again doesn't stop the wand (`!Shoot`), and it only fires at a living enemy. The attack macros still don't start the wand, since that cuts short a spell being cast (0.10.2); this is the button for it. Add it from the `/macrokit` window (one click): it isn't added by itself, since Discipline, Arcane and Destruction already fill all 18 macro slots.
+
 ## 0.23.0
 
 - **Buttons with nothing to cast are greyed out.** Missing Buff's button goes grey and faded while you have every buff up, and lights up again when one is missing. Works on the standard bars and the controller layout's buttons. `/macrokit dim` turns it off or on.

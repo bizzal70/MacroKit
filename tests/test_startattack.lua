@@ -81,7 +81,7 @@ check(Find("PRIEST", "Smite") and Has(Find("PRIEST", "Smite").body, "/startattac
 for _, id in ipairs(ns.SETS.PRIEST.order) do
     local n = 0
     for _, list in ipairs({ ns.SETS.PRIEST.shared, ns.SETS.PRIEST.specs[id] or {} }) do
-        for _, macro in ipairs(list) do if not macro.extra then n = n + 1 end end
+        for _, macro in ipairs(list) do if not macro.extra and not macro.manual then n = n + 1 end end
     end
     check(n <= 18, "a priest's shared and spec macros still fit in 18 slots (spec " .. id .. ")")
 end
@@ -177,3 +177,13 @@ check(Find("PRIEST", "Big Heal").spells[1] == "Lesser Heal" and Has(Find("PRIEST
 check(Has(ret.body, "/castsequence [harm,nodead,combat] reset=combat Seal of the Crusader"), "Ret Rotation's seals wait for the fight, so running in never uses up the Crusader")
 
 check(Has(ret.body, "Seal of the Crusader, Judgement, Seal of Righteousness"), "0.22.1: Judgement is the step after the Crusader, so Righteousness waits until the Crusader is judged")
+
+-- 0.24.0: a Wand macro for the wand classes, its own button.
+for _, class in ipairs({ "PRIEST", "MAGE", "WARLOCK" }) do
+    local wand = Find(class, "Wand")
+    check(wand and Has(wand.body, "#showtooltip Shoot") and Has(wand.body, "/targetenemy [noharm][dead]")
+        and Has(wand.body, "/cast [harm,nodead] !Shoot"), class .. " gets the Wand macro")
+end
+check(Find("MAGE", "Wand").manual and Find("PRIEST", "Wand").manual and Find("WARLOCK", "Wand").manual,
+    "offered from the window, not added by itself (Arcane, Discipline and Destruction have 18 already)")
+check(Find("PALADIN", "Wand") == nil, "paladins don't")

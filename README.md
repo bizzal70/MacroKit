@@ -83,7 +83,7 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 
 **Priest**
 
-- Every spec: Shield, Renew, Flash Heal, Big Heal, Fortitude, Dispel, Cure, Smite, Mind Blast, SW: Pain, SW: Death, Fear Ward, Shackle, Rez. Smite targets the nearest enemy if you have none; Big Heal is Lesser Heal from level 1, then Heal, then Greater Heal.
+- Every spec: Shield, Renew, Flash Heal, Big Heal, Fortitude, Dispel, Cure, Smite, Mind Blast, SW: Pain, SW: Death, Fear Ward, Shackle, Rez, Wand. Smite targets the nearest enemy if you have none; Big Heal is Lesser Heal from level 1, then Heal, then Greater Heal.
 - Discipline: Penance, Power Infusion, Focus Heal, Holy Fire.
 - Holy: Mending, Group Heal, Holy Fire.
 - Shadow: Shadowform, Silence, Vamp Embrace, Mind Flay.
@@ -97,14 +97,14 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 
 **Mage**
 
-- Every spec: Fireball, Frostbolt, Missiles, Sheep, Counterspell, Decurse, Intellect, Conjure, Fire Blast, Slow Fall, Frostfire.
+- Every spec: Fireball, Frostbolt, Missiles, Sheep, Counterspell, Decurse, Intellect, Conjure, Fire Blast, Slow Fall, Frostfire, Wand.
 - Arcane: Arcane Blast, Burst, Quick Blast.
 - Fire: Pyroblast, Combustion, Blast Wave.
 - Frost: Ice Lance, Ice Block, Ice Barrier.
 
 **Warlock**
 
-- Every spec: Shadow Bolt, Pet Attack, Corruption, Agony, Curse, Immolate, Fear, Banish, Drain, Death Coil.
+- Every spec: Shadow Bolt, Pet Attack, Corruption, Agony, Curse, Immolate, Fear, Banish, Drain, Death Coil, Wand.
 - Affliction: Siphon Life, Exhaustion, Big Agony, Wrack.
 - Demonology: Quick Demon, Sacrifice, Soul Link.
 - Destruction: Conflagrate, Shadowburn, Havoc, Incinerate.

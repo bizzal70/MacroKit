@@ -38,6 +38,12 @@ local function M(name, desc, how, spells, body, icon)
     return { name = name, desc = desc, how = how, spells = spells, body = body, icon = icon }
 end
 
+-- A macro only added when asked, from the window (never by itself).
+local function Manual(macro)
+    macro.manual = true
+    return macro
+end
+
 -- A macro whose spells only say when it's offered (it casts none of them).
 local function Gate(macro)
     macro.gate = true
@@ -384,6 +390,16 @@ ns.SETS.PRIEST = {
           { "Resurrection" }, [[
 #showtooltip Resurrection
 /cast [@mouseover,help,dead][] Resurrection]]),
+        -- Your wand on its own button (0.24.0): the attack macros don't
+        -- start it (0.10.2: starting Shoot cuts short a spell being cast).
+        -- !Shoot so a second press doesn't stop it.
+        -- Priests: offered, not added by itself (Discipline already has 18).
+        Manual(M("Wand", "Shoot your wand at your target",
+          "Starts shooting your wand at your target, and keeps shooting until you cast something else. If you have no enemy targeted, it targets the nearest one first, so one button starts a fight (handy on a controller). Pressing it again doesn't stop the wand. Use it to finish off enemies and to save mana between spells.",
+          { "Shoot" }, [=[
+#showtooltip Shoot
+/targetenemy [noharm][dead]
+/cast [harm,nodead] !Shoot]=])),
     },
     order = { 256, 257, 258 },
     names = { [256] = "Discipline", [257] = "Holy", [258] = "Shadow" },
@@ -1330,6 +1346,16 @@ ns.SETS.MAGE = {
           { "Evocation" }, [[
 #showtooltip Evocation
 /cast Evocation]]),
+        -- Your wand on its own button (0.24.0): the attack macros don't
+        -- start it (0.10.2: starting Shoot cuts short a spell being cast).
+        -- !Shoot so a second press doesn't stop it.
+        -- Mages: offered, not added by itself (Arcane already has 18).
+        Manual(M("Wand", "Shoot your wand at your target",
+          "Starts shooting your wand at your target, and keeps shooting until you cast something else. If you have no enemy targeted, it targets the nearest one first, so one button starts a fight (handy on a controller). Pressing it again doesn't stop the wand. Use it to finish off enemies and to save mana between spells.",
+          { "Shoot" }, [=[
+#showtooltip Shoot
+/targetenemy [noharm][dead]
+/cast [harm,nodead] !Shoot]=])),
     },
     order = { 62, 63, 64 },
     names = { [62] = "Arcane", [63] = "Fire", [64] = "Frost" },
@@ -1502,6 +1528,16 @@ ns.SETS.WARLOCK = {
           { "Hellfire" }, [[
 #showtooltip Hellfire
 /cast Hellfire]]),
+        -- Your wand on its own button (0.24.0): the attack macros don't
+        -- start it (0.10.2: starting Shoot cuts short a spell being cast).
+        -- !Shoot so a second press doesn't stop it.
+        -- Warlocks: offered, not added by itself (Destruction already has 18).
+        Manual(M("Wand", "Shoot your wand at your target",
+          "Starts shooting your wand at your target, and keeps shooting until you cast something else. If you have no enemy targeted, it targets the nearest one first, so one button starts a fight (handy on a controller). Pressing it again doesn't stop the wand. Use it to finish off enemies and to save mana between spells.",
+          { "Shoot" }, [=[
+#showtooltip Shoot
+/targetenemy [noharm][dead]
+/cast [harm,nodead] !Shoot]=])),
     },
     order = { 265, 266, 267 },
     names = { [265] = "Affliction", [266] = "Demonology", [267] = "Destruction" },

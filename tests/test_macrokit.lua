@@ -26,7 +26,7 @@ for class, set in pairs(ns.SETS) do
         end
     end
     for _, id in ipairs(set.order or {}) do
-        local function Own(list) local n = 0; for _, m in ipairs(list) do if not m.extra then n = n + 1 end end; return n end
+        local function Own(list) local n = 0; for _, m in ipairs(list) do if not m.extra and not m.manual then n = n + 1 end end; return n end
         assert(Own(set.shared) + Own(set.specs[id]) <= 18, class .. " spec " .. id .. " needs more than 18 macros")
         assert(set.treeSpells and #set.treeSpells[id] > 0, class .. " spec " .. id .. " has no talent spells to spot it by")
     end
