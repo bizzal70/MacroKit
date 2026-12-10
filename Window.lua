@@ -389,6 +389,11 @@ function Refresh()
         ticks.spot:SetLabel("Buff row place: " .. (ns.BuffSpotLabel and ns.BuffSpotLabel() or "?"))
         ticks.spot:SetActive(ns.db.buffReminder ~= false and not inCombat)
         ticks.pad:SetTicked(ns.PadVersionsShown())
+        ticks.dim:SetTicked(ns.db.dimIdle ~= false)
+        -- The seal check is a paladin's only (Ret Rotation's opener).
+        local _, class = UnitClass("player")
+        ticks.seals:SetShown(class == "PALADIN")
+        ticks.seals:SetTicked(ns.char.sealChat ~= false)
     end
 end
 
@@ -425,15 +430,36 @@ local function BuildOptions()
             ns.RefreshWindow()
         end)
     Place(ticks.pad)
-    ticks.tips = L.Tick(options, "Explain MacroKit's macros in action button tooltips", nil,
+    -- The short switches sit two to a line (0.25.0 added two, and the
+    -- cover has no room for more full-width lines above Done).
+    local function Half(widget, column)
+        widget:ClearAllPoints()
+        if column == 1 then
+            widget:SetPoint("TOPLEFT", 18, y)
+            widget:SetPoint("RIGHT", options, "CENTER", -8, 0)
+        else
+            widget:SetPoint("TOPLEFT", options, "TOP", 8, y)
+            widget:SetPoint("RIGHT", options, "RIGHT", -18, 0)
+            y = y - 34
+        end
+    end
+    ticks.tips = L.Tick(options, "Explain MacroKit's macros in button tooltips", nil,
         function() SlashCmdList.MACROKIT("tooltips"); ns.RefreshWindow() end)
-    Place(ticks.tips, 34)
+    Half(ticks.tips, 1)
     ticks.quiet = L.Tick(options, "Hide \"Spell is not ready yet\" messages", nil,
         function() SlashCmdList.MACROKIT("quiet") end)
-    Place(ticks.quiet, 34)
+    Half(ticks.quiet, 2)
     ticks.button = L.Tick(options, "Show the minimap button", nil,
         function() SlashCmdList.MACROKIT("button"); ns.RefreshWindow() end)
-    Place(ticks.button, 34)
+    Half(ticks.button, 1)
+    -- These two were slash commands only before 0.25.0. Both apply at once:
+    -- dim greys or lights up the buttons straight away.
+    ticks.dim = L.Tick(options, "Grey out buttons with nothing to cast", nil,
+        function() SlashCmdList.MACROKIT("dim"); ns.RefreshWindow() end)
+    Half(ticks.dim, 2)
+    ticks.seals = L.Tick(options, "Chat line when the Crusader wasn't judged", nil,
+        function() SlashCmdList.MACROKIT("seals chat"); ns.RefreshWindow() end)
+    Half(ticks.seals, 1)
     options:SetScript("OnShow", function() ns.RefreshWindow() end)
 end
 

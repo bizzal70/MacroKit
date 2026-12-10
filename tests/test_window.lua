@@ -198,6 +198,18 @@ seal.__scripts.OnClick(seal)
 check(details.note.__text:find("On a controller, add Seal 2 instead.", 1, true), "Seal's details point a controller player at Seal 2")
 Click(parts.ticks.pad)
 check(ns.db.padVersions == false and RowFor("Seal 2") ~= nil, "unticked, one already added still shows with your macros")
+-- 0.25.0: the dim and seal chat switches, once slash commands only.
+local dimTick, sealTick = parts.ticks.dim, parts.ticks.seals
+check(dimTick.tick.__shown == true, "the grey-out tick starts on")
+Click(dimTick)
+check(ns.db.dimIdle == false and dimTick.tick.__shown == false, "unticking it turns the grey-out off at once")
+Click(dimTick)
+check(ns.db.dimIdle == true and dimTick.tick.__shown == true, "and on again")
+check(sealTick.__shown == true and sealTick.tick.__shown == true, "a paladin sees the Crusader chat line tick, on")
+Click(sealTick)
+check(ns.char.sealChat == false and sealTick.tick.__shown == false, "unticking it turns the after-fight line off")
+Click(sealTick)
+check(ns.char.sealChat == true and sealTick.tick.__shown == true, "and on again")
 Click(parts.options.done)
 check(not parts.options.__shown, "Done closes Options")
 

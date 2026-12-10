@@ -1,5 +1,12 @@
 # MacroKit
 
+## 0.25.0
+
+- **Two new switches in Options:** "Grey out buttons with nothing to cast" (was only `/macrokit dim`) and, for paladins, "Chat line when the Crusader wasn't judged" (was only `/macrokit seals chat`). Both take effect as soon as you tick them. The short switches now sit two to a line.
+- **Greyed-out buttons on the controller layout:** turning your controller on or off now finds its round buttons again, so Missing Buff greys there too without a reload.
+- **Smoother on a handheld:** greying out now reads your macros once each time they change instead of on every button redraw, and no longer searches every frame at each loading screen.
+- **With GamepadMacros too:** each addon only lights up the buttons it greyed, so one no longer undoes the other's grey.
+
 ## 0.24.1
 
 - **The seal check no longer fills chat after every fight.** A fight with no Seal of the Crusader in it isn't counted as a miss any more (Protection, a plain Seal macro, or a level without the Crusader), and the after-fight chat line only comes with MacroKit's Ret Rotation macro, whose opener it checks.

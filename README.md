@@ -28,7 +28,7 @@ Click the MacroKit button on the minimap, or type `/macrokit`.
 - **Counts** along the top: how many macros are ready to add, in your macros, on your bars and not learned yet, and how full your 18 character macro slots are.
 - **The list,** under three headings: **Ready to add** (an **Add** button on each), **In your macros** (a **To bar** button that puts it on the first empty button of your action bars; *On your bars* once it's there) and **Not learned yet** (each says which spell it waits on, and moves up by itself once you learn it, even with the window open).
 - **The details,** beside the list: the macro you chose, or the one under your mouse or controller cursor. What it does, its text, what it still needs, and its buttons (Add, To bar, Pick up, and **Remove** for one MacroKit added: press it twice). Nothing has to be hovered, so it reads the same with a mouse, a finger or a controller.
-- **At the bottom:** **Add all ready** (the controller's **Y**) and **Remove MacroKit's macros** (press it twice). **Options** (top right) has adding new macros by themselves, the missing-buffs row and where it sits, button tooltips, the minimap button, and **Controller versions**. The buttons are greyed out in combat, when the game does not allow changing macros.
+- **At the bottom:** **Add all ready** (the controller's **Y**) and **Remove MacroKit's macros** (press it twice). **Options** (top right) has adding new macros by themselves, the missing-buffs row and where it sits, button tooltips, the minimap button, **Controller versions**, greying out buttons with nothing to cast, and (paladins) the chat line when the Crusader wasn't judged. The buttons are greyed out in combat, when the game does not allow changing macros.
 
 Classes without macros yet are told so. The window remembers where you drag it and shrinks to fit a small screen. Drag the minimap button round the edge of the minimap to move it. MacroKit is also in Esc > Options > AddOns, and has a key binding to open the window (Options > Keybindings > AddOns).
 
@@ -125,7 +125,7 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 | Show or hide your missing buffs | `/macrokit buffs` |
 | Move the missing-buffs row to the next spot on screen | `/macrokit buffs move` (`/macrokit buffs reset`: back to the first) |
 | See the macros and whether you have them, in chat | `/macrokit list` |
-| Grey out buttons whose macro has nothing to cast (Missing Buff while you are fully buffed), on or off | `/macrokit dim` |
+| Grey out buttons whose macro has nothing to cast (Missing Buff while you are fully buffed), on or off. Also in **Options** | `/macrokit dim` |
 | Paladins: was Seal of the Crusader judged in your last fights, and if not, why | `/macrokit seals` (`/macrokit seals chat`: the after-fight line off or on; the line comes only with the Ret Rotation macro) |
 | Show or hide the minimap button | `/macrokit button` |
 | Explain MacroKit's macros in action button tooltips, on or off | `/macrokit tooltips` |
