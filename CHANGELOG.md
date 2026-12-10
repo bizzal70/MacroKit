@@ -1,5 +1,11 @@
 # MacroKit
 
+## 0.24.1
+
+- **The seal check no longer fills chat after every fight.** A fight with no Seal of the Crusader in it isn't counted as a miss any more (Protection, a plain Seal macro, or a level without the Crusader), and the after-fight chat line only comes with MacroKit's Ret Rotation macro, whose opener it checks.
+- **The chat line is short now,** for example "Crusader not judged: Judgement on cooldown (used 8.0s before). /macrokit seals for more". The full reason is still in `/macrokit seals`.
+- **A Crusader you put up just before the pull now counts:** cast out of combat, then a fight within 30 seconds with no other seal in between, and the Judgement that opens the fight is seen as judging it.
+
 ## 0.24.0
 
 - **New Wand macro for priests, mages and warlocks:** shoots your wand at your target, targeting the nearest enemy first if you have none. Pressing it again doesn't stop the wand (`!Shoot`), and it only fires at a living enemy. The attack macros still don't start the wand, since that cuts short a spell being cast (0.10.2); this is the button for it. Add it from the `/macrokit` window (one click): it isn't added by itself, since Discipline, Arcane and Destruction already fill all 18 macro slots.

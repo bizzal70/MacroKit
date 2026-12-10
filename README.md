@@ -126,7 +126,7 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 | Move the missing-buffs row to the next spot on screen | `/macrokit buffs move` (`/macrokit buffs reset`: back to the first) |
 | See the macros and whether you have them, in chat | `/macrokit list` |
 | Grey out buttons whose macro has nothing to cast (Missing Buff while you are fully buffed), on or off | `/macrokit dim` |
-| Paladins: was Seal of the Crusader judged in your last fights, and if not, why | `/macrokit seals` (`/macrokit seals chat`: the after-fight line off or on) |
+| Paladins: was Seal of the Crusader judged in your last fights, and if not, why | `/macrokit seals` (`/macrokit seals chat`: the after-fight line off or on; the line comes only with the Ret Rotation macro) |
 | Show or hide the minimap button | `/macrokit button` |
 | Explain MacroKit's macros in action button tooltips, on or off | `/macrokit tooltips` |
 | List your spec and spellbook, to report a spell name | `/macrokit spells` |
