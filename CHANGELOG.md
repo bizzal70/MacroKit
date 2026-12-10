@@ -1,5 +1,15 @@
 # MacroKit
 
+## 0.25.1
+
+- With a controller, B closes the loot window again while one of MacroKit's windows is open (it used to close MacroKit's window and leave the loot up).
+- With the D-pad, the cursor no longer gets stuck on the Options page or the Spec menu: Up from its top row reaches the title bar (Options, close), and Down from the title bar goes into it.
+- Seal check works in any game language: `/macrokit seals` now knows Judgement and every seal by its spell ID (all ranks, from Wowhead's WoW Forever pages), and reads the game's red messages by their built-in names, so it is no longer tied to English spell names or messages.
+- Under the hood: the shared controller files (PadClose.lua, DPad.lua) are now the same in every addon of the suite.
+- Under the hood: README refreshed: GamepadMacros is back in "More from this author", the seal check's chat line is noted as an Options switch, and handhelds like the Legion Go are named.
+- Under the hood: tests for the seal check on a German game client (tests/test_seals_lang.lua). README "Other languages" says which parts work in any language.
+- Under the hood: when something inside the addon goes wrong, the error log keeps every answer the code was giving back (a function returning a gap, like 1, nil, 3, lost the 3).
+
 ## 0.25.0
 
 - **Two new switches in Options:** "Grey out buttons with nothing to cast" (was only `/macrokit dim`) and, for paladins, "Chat line when the Crusader wasn't judged" (was only `/macrokit seals chat`). Both take effect as soon as you tick them. The short switches now sit two to a line.

@@ -19,8 +19,27 @@ local addonName, ns = ...
 -- chat line is only for the Ret Rotation macro, whose opener this checks.
 
 local MAX = 40
-local CRUSADER = "Seal of the Crusader"
 local ROTATION = "Ret Rotation"
+
+-- Any game language: casts are matched by spell ID, every rank,
+-- so a German or French client works too. IDs from Wowhead's WoW Forever
+-- spell pages (wowhead.com/forever/spell=<id>), checked 2026-12-10.
+local JUDGEMENT_IDS = { [20271] = true }
+local CRUSADER_IDS = { [21082] = true, [20162] = true, [20305] = true, [20306] = true, [20307] = true, [20308] = true }
+local OTHER_SEAL_IDS = {}
+for _, id in ipairs({
+    21084, 20154, 20287, 20288, 20289, 20290, 20291, 20292, 20293, -- Righteousness
+    1311649, 1311656, 20163, 20419, 20421, 20422, 20423,           -- Fury (Forever's own)
+    20164,                                                         -- Justice
+    20165, 20347, 20348, 20349,                                    -- Light
+    20166, 20356, 20357,                                           -- Wisdom
+    20375, 20915, 20918, 20919, 20920,                             -- Command
+    407798,                                                        -- Martyrdom
+}) do OTHER_SEAL_IDS[id] = true end
+-- A spell ID the lists don't know (a rank added later, or an ID the game
+-- hides): the name decides instead, the game's own name for these IDs
+-- (so in the player's language) or the English one.
+local JUDGEMENT_EN, CRUSADER_EN = "Judgement", "Seal of the Crusader"
 -- A Crusader put up out of combat counts for the fight if the pull comes
 -- within this long, with no other seal in between (opener, then Judgement).
 local PREPULL = 30
@@ -36,14 +55,85 @@ local function NameOf(id)
     return nil
 end
 
+-- The game's names for Judgement, the Crusader and the other seals, looked
+-- up once (a name the game doesn't have yet is tried again next time).
+local named = { seals = {} }
+local SEAL_FAMILY = { 21084, 20163, 20164, 20165, 20166, 20375, 407798 }
+local function Names()
+    if named.done then return named end
+    named.judgement = named.judgement or NameOf(20271)
+    named.crusader = named.crusader or NameOf(21082)
+    local all = named.judgement and named.crusader
+    for _, id in ipairs(SEAL_FAMILY) do
+        local name = NameOf(id)
+        if name then named.seals[name] = true else all = false end
+    end
+    named.done = all and true or nil
+    return named
+end
+
+-- What a cast is: "judgement", "crusader", "seal" (any other seal) or nil.
+-- By spell ID first; the ID can be a hidden value, which can't be looked up.
+function ns.SealKind(id, name)
+    if type(id) == "number" and not (issecretvalue and issecretvalue(id)) then
+        if JUDGEMENT_IDS[id] then return "judgement" end
+        if CRUSADER_IDS[id] then return "crusader" end
+        if OTHER_SEAL_IDS[id] then return "seal" end
+    end
+    if type(name) ~= "string" then return nil end
+    local n = Names()
+    if name == n.judgement or name == JUDGEMENT_EN then return "judgement" end
+    if name == n.crusader or name == CRUSADER_EN then return "crusader" end
+    if n.seals[name] or name:find("^Seal of") then return "seal" end
+    return nil
+end
+
 local function IsPaladin()
     if not UnitClass then return false end
     local _, class = UnitClass("player")
     return class == "PALADIN"
 end
 
-local function Kind(text)
+-- The red message's kind, in any language: first from the game's own
+-- name for the message (GetGameMessageInfo, e.g. "ERR_SPELL_COOLDOWN"),
+-- then from its text against the game's (translated) message strings,
+-- last from English words.
+local BY_ERROR_NAME = {
+    { "COOLDOWN", "cooling" }, { "NOT_READY", "cooling" },
+    { "THROTTLE", "early" },
+    { "RANGE", "range" },
+    { "MANA", "mana" }, { "NO_POWER", "mana" },
+    { "FACING", "target" }, { "INFRONT", "target" }, { "TARGET", "target" },
+}
+local BY_STRING = {
+    { "ERR_SPELL_COOLDOWN", "cooling" }, { "ERR_ABILITY_COOLDOWN", "cooling" }, { "SPELL_FAILED_NOT_READY", "cooling" },
+    -- Believed to be "You can't do that yet"; check in game.
+    { "ERR_GENERIC_THROTTLE", "early" },
+    { "ERR_OUT_OF_RANGE", "range" }, { "SPELL_FAILED_OUT_OF_RANGE", "range" },
+    { "ERR_OUT_OF_MANA", "mana" }, { "SPELL_FAILED_NO_POWER", "mana" },
+    { "ERR_BADATTACKFACING", "target" }, { "SPELL_FAILED_UNIT_NOT_INFRONT", "target" },
+    { "SPELL_FAILED_BAD_TARGETS", "target" }, { "ERR_GENERIC_NO_TARGET", "target" }, { "ERR_NO_ATTACK_TARGET", "target" },
+}
+
+local function KindFromType(messageType)
+    if type(messageType) ~= "number" or (issecretvalue and issecretvalue(messageType)) then return nil end
+    if type(GetGameMessageInfo) ~= "function" then return nil end
+    local ok, errorName = pcall(GetGameMessageInfo, messageType)
+    if not ok or type(errorName) ~= "string" or (issecretvalue and issecretvalue(errorName)) then return nil end
+    for _, pair in ipairs(BY_ERROR_NAME) do
+        if errorName:find(pair[1], 1, true) then return pair[2] end
+    end
+    return nil
+end
+
+local function Kind(text, messageType)
+    local byType = KindFromType(messageType)
+    if byType then return byType end
     if type(text) ~= "string" or (issecretvalue and issecretvalue(text)) then return nil end
+    for _, pair in ipairs(BY_STRING) do
+        local s = _G[pair[1]]
+        if type(s) == "string" and s ~= "" and text == s then return pair[2] end
+    end
     local lower = text:lower()
     if lower:find("not ready", 1, true) or text == _G.ERR_SPELL_COOLDOWN or text == _G.SPELL_FAILED_NOT_READY then return "cooling" end
     if lower:find("can't do that yet", 1, true) then return "early" end
@@ -174,35 +264,37 @@ end
 
 -- Out of combat only the Crusader (and what ends it) is remembered, for
 -- the pull that may follow.
-local function OnCastOutOfCombat(name)
-    if name == "Judgement" then
+local function OnCastOutOfCombat(kind)
+    if kind == "judgement" then
         lastJudge = { at = Now() }
         local c = OpenCrusader()
         if c then c.judged = Now() end
-    elseif name == CRUSADER then
+    elseif kind == "crusader" then
         preCrusader = NewCrusader()
-    elseif name:find("^Seal of") then
+    elseif kind == "seal" then
         preCrusader = nil
     end
 end
 
-local function OnCast(name)
-    if not name then return end
-    if not fight then return OnCastOutOfCombat(name) end
-    if name == "Judgement" then
+-- id: the spell ID from the cast event; name: the game's name for it (in
+-- the player's language), for the history's "... replaced it".
+local function OnCast(id)
+    local name = NameOf(id)
+    local kind = ns.SealKind(id, name)
+    if not kind then return end
+    if not fight then return OnCastOutOfCombat(kind) end
+    if kind == "judgement" then
         lastJudge = { at = Now(), fight = fight }
         local c = OpenCrusader()
         if c then c.judged = Now() end
         return
     end
-    if name:find("^Seal of") then
-        fight.seals = fight.seals + 1
-        if name == CRUSADER then
-            Settle("you cast the Crusader again")
-            fight.crusader = NewCrusader()
-        elseif fight.crusader then
-            Settle(name .. " replaced it")
-        end
+    fight.seals = fight.seals + 1
+    if kind == "crusader" then
+        Settle("you cast the Crusader again")
+        fight.crusader = NewCrusader()
+    elseif fight.crusader then
+        Settle((name or "another seal") .. " replaced it")
     end
 end
 
@@ -212,8 +304,8 @@ local function OnJudgementFailed()
     if c then c.fail = failKind or c.fail or "other" end
 end
 
-local function OnError(text)
-    errorAt, errorKind = Now(), Kind(text)
+local function OnError(messageType, text)
+    errorAt, errorKind = Now(), Kind(text, messageType)
     -- The message can come after the failed cast in the same moment.
     if failAt == Now() and errorKind then
         failKind = errorKind
@@ -230,11 +322,11 @@ local function Handle(event, a, b, c)
     elseif event == "PLAYER_REGEN_ENABLED" then
         Stop()
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
-        if a == "player" then OnCast(NameOf(c)) end
+        if a == "player" then OnCast(c) end
     elseif event == "UNIT_SPELLCAST_FAILED" then
-        if a == "player" and NameOf(c) == "Judgement" then OnJudgementFailed() end
+        if a == "player" and ns.SealKind(c, NameOf(c)) == "judgement" then OnJudgementFailed() end
     elseif event == "UI_ERROR_MESSAGE" then
-        OnError(b)
+        OnError(a, b)
     end
 end
 
