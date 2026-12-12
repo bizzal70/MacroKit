@@ -1,5 +1,13 @@
 # MacroKit
 
+## 0.25.2
+
+- The details show the whole explanation when it fits: the last line or two was cut off with "..." even with room to spare.
+- Long conditions in a macro wrap instead of being cut off.
+- Read all: when something still doesn't fit, a button opens the whole explanation and macro on a page of its own.
+- The hint at the bottom fits its lines.
+- The minimap button's tooltip goes away when you press the button, so it no longer covers the window it opens (seen with a controller).
+
 ## 0.25.1
 
 - With a controller, B closes the loot window again while one of MacroKit's windows is open (it used to close MacroKit's window and leave the loot up).

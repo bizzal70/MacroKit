@@ -18,12 +18,14 @@ check(ns.char.auto and Has("Holy Strike") and Has("Heal") and Has("Seal"), "on a
 check(Badge() == "3", "and the badge shows the 3 new macros: " .. Badge())
 
 -- Opening the window shows them as New, then the badge clears.
+GameTooltip:Show()
 MacroKitMinimapButton.__scripts.OnClick(MacroKitMinimapButton)
 local newRows = 0
 for _, f in ipairs(Frames()) do
     if rawget(f, "macro") and rawget(f, "status") and f.__shown and f.tag.__text and f.tag.__text:find("New", 1, true) then newRows = newRows + 1 end
 end
 check(newRows == 3, "opening the window marks the 3 new macros New")
+check(not GameTooltip:IsShown(), "and the minimap button's tooltip doesn't stay up over it")
 check(Badge() == "" and not MacroKitMinimapBadge.__shown, "the badge is hidden while the window is open")
 MacroKitMinimapButton.__scripts.OnClick(MacroKitMinimapButton)
 MacroKitWindow.__scripts.OnHide(MacroKitWindow)

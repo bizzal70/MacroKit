@@ -103,6 +103,19 @@ strike = RowFor("Holy Strike")
 check(strike.status.__text:find("In your macros", 1, true) and strike.add.label.__text == "To bar", "and the row updates at once")
 check(details.name.__text == "Holy Strike" and details.first.label.__text == "To bar" and details.second.label.__text == "Remove",
     "the details follow, with To bar and Remove")
+-- Read all: there only when something was cut, with the whole text.
+do
+    check(not details.all.__shown, "nothing cut: no Read all button")
+    local L, info = ns.Look, details.info
+    local long = ("A long explanation that cannot fit. "):rep(60)
+    L.ShowDetails(details, { name = "Long", how = long, body = "/cast Holy Strike", note = "A note." })
+    check(details.all.__shown, "too much to fit: Read all shows")
+    Click(details.all)
+    check(details.page.__shown and details.page.text.__text:find(long, 1, true) and details.page.text.__text:find("/cast Holy Strike", 1, true)
+        and details.page.text.__text:find("A note.", 1, true), "and opens a page with all of it")
+    L.ShowDetails(details, info)
+    check(not details.page.__shown, "another macro closes that page")
+end
 check(Badge() == "", "while the window is open the badge stays hidden: " .. tostring(Badge()))
 PICKED = nil
 strike.__scripts.OnDragStart(strike)

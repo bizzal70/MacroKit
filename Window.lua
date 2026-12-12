@@ -511,6 +511,7 @@ local function CreateWindow()
         end,
     })
     details = L.Details(window.body)
+    details.window = window   -- for its Read all page
 
     -- The controller's cursor arriving on a row (or its button) chooses it.
     local follow = window.SmartNavigationOnSelect
@@ -536,8 +537,8 @@ local function CreateWindow()
             if removeArmed then removeArmed = false; ns.RefreshWindow() end
         end)
     end, nil, 150, 34)
-    window.foot.hint:SetText("Drag a row onto your bars, or press To bar.\nEvery macro casts your highest rank.")
-    window.foot.hint:SetWidth(280)
+    window.foot.hint:SetText("Drag a row to your bars, or press To bar.\nEvery macro casts your highest rank.")
+    window.foot.hint:SetPoint("LEFT", removeButton, "RIGHT", L.GAP, 0)
     BuildOptions()
 end
 
