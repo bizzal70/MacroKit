@@ -1,5 +1,10 @@
 # MacroKit
 
+## 0.25.3
+
+- Macros left from another class are spotted, with a button to clear them. Make a new character with a deleted one's name and the game gives it the old one's macros: a new warrior had fourteen paladin macros filling its slots. Only macros named like MacroKit's, casting only another class's spells, are offered.
+- When your character macro slots are full, the window says so and Add is greyed out.
+
 ## 0.25.2
 
 - The details show the whole explanation when it fits: the last line or two was cut off with "..." even with room to spare.

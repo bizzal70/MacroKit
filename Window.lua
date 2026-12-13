@@ -245,7 +245,7 @@ local function Fill(row, macro, onBars, inCombat)
         row.mode = "add"
         row.add:SetLabel("Add")
         row.add:Show()
-        row.add:SetActive(not inCombat)
+        row.add:SetActive(not inCombat and ns.FreeSlots() > 0)
     elseif where == "have" then
         row.status:SetText(L.Paint(L.GREEN, "In your macros"))
         row.mode = "bar"
@@ -339,11 +339,21 @@ function Refresh()
     -- The notice line: a fight first, then macros from an old spec, then
     -- where the spec will come from.
     local stale = macros and ns.StaleMacros() or {}
-    if #stale > 0 then
+    local left = macros and ns.LeftoverMacros() or {}
+    local full = ns.FreeSlots() <= 0
+    if #left > 0 then
+        local names = {}
+        for index, macro in ipairs(left) do if index <= 4 then names[index] = macro.name end end
+        L.SetNotice(window, ("%d macro%s here %s for another class (%s%s)."):format(#left, #left > 1 and "s" or "", #left > 1 and "are" or "is",
+            table.concat(names, ", "), #left > 4 and (" and %d more"):format(#left - 4) or ""),
+            "Clear them", function() ns.ClearLeftovers() end, true, not inCombat)
+    elseif #stale > 0 then
         L.SetNotice(window, #stale .. " macro" .. (#stale > 1 and "s" or "") .. " MacroKit added no longer fit your spec: "
             .. table.concat(stale, ", ") .. ".", "Clear them", function() ns.ClearStale() end, true, not inCombat)
     elseif inCombat then
         L.SetNotice(window, "In a fight: macros can't be added or changed until it's over.")
+    elseif full and #ready > 0 then
+        L.SetNotice(window, "Your character macro slots are full. Remove one to add another.")
     elseif macros and hasSpecs and spec == nil and shown == "shared" then
         L.SetNotice(window, "Your spec shows once you learn a talent spell. Until then, pick yours in the Spec menu.",
             "Pick spec", OpenMenu, false)
@@ -373,7 +383,7 @@ function Refresh()
     local addable = 0
     for _, macro in ipairs(ready) do if not macro.manual then addable = addable + 1 end end
     addAllButton:SetLabel(addable > 0 and ("Add all ready (" .. addable .. ")") or "Add all ready")
-    addAllButton:SetActive(addable > 0 and not inCombat)
+    addAllButton:SetActive(addable > 0 and not inCombat and not full)
     removeButton:SetLabel(removeArmed and "Press again to remove them" or "Remove MacroKit's macros")
     removeButton:SetActive(next(ns.char.made) ~= nil and not inCombat)
     removeButton:ClearAllPoints()

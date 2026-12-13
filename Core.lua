@@ -571,6 +571,8 @@ function ns.ClassAndSpec()
     return class, nil
 end
 
+local BUFF_NAME = "Missing Buff"
+
 -- Macros MacroKit added for a spec the character is no longer: still in the
 -- macro list, but no longer among the macros wanted now.
 function ns.StaleMacros()
@@ -608,6 +610,93 @@ function ns.ClearStale()
         ns.Print("There are no macros from an old spec to clear.")
     end
     ns.RefreshWindow()
+end
+
+-- Macros left from a character of another class. Make a new character with
+-- the name of a deleted one and the game hands it the old one's macros: a
+-- level 1 warrior starting with fourteen paladin macros, none of them able
+-- to cast anything, and 14 of the 18 slots gone (Dec 2026).
+-- Only ones that are surely that: a macro in this character's own list,
+-- with a name from another class's kit, casting spells and every one of
+-- them another class's.
+local function AllSpells(line)
+    local rest = line:match("^/cast%s+(.+)$")
+    if not rest then return {} end
+    local spells = {}
+    for part in rest:gsub("%b[]", ""):gmatch("[^;]+") do
+        local spell = Plain(part:gsub("^%s*!", ""))
+        if spell ~= "" then spells[#spells + 1] = spell end
+    end
+    return spells
+end
+local kitNames, kitSpells   -- class -> { name = true }, class -> { plain spell = true }
+local function Kits()
+    if kitNames then return end
+    kitNames, kitSpells = {}, {}
+    for class, set in pairs(ns.SETS or {}) do
+        local names, spells = {}, {}
+        local function Add(list)
+            for _, macro in ipairs(list or {}) do
+                names[macro.name] = true
+                for _, spell in ipairs(macro.spells or {}) do spells[Plain(spell)] = true end
+                for line in tostring(macro.body or ""):gmatch("[^\n]+") do
+                    for _, spell in ipairs(AllSpells(line)) do spells[spell] = true end
+                end
+            end
+        end
+        Add(set.shared)
+        for _, list in pairs(set.specs or {}) do Add(list) end
+        kitNames[class], kitSpells[class] = names, spells
+    end
+end
+-- { { index, name }, ... }
+function ns.LeftoverMacros()
+    local found = {}
+    local class = select(2, UnitClass("player"))
+    if type(GetMacroInfo) ~= "function" or not (ns.SETS and ns.SETS[class]) then return found end
+    Kits()
+    local names, others = { [BUFF_NAME] = true }, {}
+    for other in pairs(kitNames) do
+        if other ~= class then
+            for name in pairs(kitNames[other]) do names[name] = true end
+            for spell in pairs(kitSpells[other]) do others[spell] = true end
+        end
+    end
+    local first = (MAX_ACCOUNT_MACROS or 120) + 1
+    for index = first, first + (MAX_CHARACTER_MACROS or 18) - 1 do
+        local ok, name, _, body = pcall(GetMacroInfo, index)
+        if ok and type(name) == "string" and type(body) == "string" and names[name] then
+            local casts, foreign = 0, 0
+            for line in body:gmatch("[^\r\n]+") do
+                for _, spell in ipairs(AllSpells(line)) do
+                    casts = casts + 1
+                    if others[spell] and not kitSpells[class][spell] then foreign = foreign + 1 end
+                end
+            end
+            if casts > 0 and casts == foreign then found[#found + 1] = { index = index, name = name } end
+        end
+    end
+    return found
+end
+
+function ns.ClearLeftovers()
+    if InCombatLockdown() then
+        ns.Print("Macros cannot be removed in combat.")
+        return
+    end
+    local found, gone = ns.LeftoverMacros(), {}
+    -- From the last: deleting one moves the ones after it up.
+    for at = #found, 1, -1 do
+        if pcall(DeleteMacro, found[at].index) then
+            table.insert(gone, 1, found[at].name)
+            ns.char.made[found[at].name], ns.char.written[found[at].name] = nil, nil
+        end
+    end
+    if #gone > 0 then
+        ns.Print(("Cleared %d macro%s for another class: %s."):format(#gone, #gone > 1 and "s" or "", table.concat(gone, ", ")))
+    end
+    ns.RefreshWindow()
+    if #gone > 0 and ns.ScheduleCheck then ns.ScheduleCheck(true) end
 end
 
 -- Says what the game reports about talents, to check spec detection.
