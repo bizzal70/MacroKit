@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.25.4
+
+- Less lag on a handheld: switching between the trackpad or screen and the controller no longer looks through every frame of the game's interface each time (a short stall, twice, on every switch). It now looks once for controller on and once for off.
+
 ## 0.25.3
 
 - Macros left from another class are spotted, with a button to clear them. Make a new character with a deleted one's name and the game gives it the old one's macros: a new warrior had fourteen paladin macros filling its slots. Only macros named like MacroKit's, casting only another class's spells, are offered.
