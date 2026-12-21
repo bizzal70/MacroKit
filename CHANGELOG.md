@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.26.1
+
+- **B, A, X and Y no longer stop working after you close a window by touching the screen.** Back on the controller, the closed window still held them.
+
 ## 0.26.0
 
 - **New for Protection warriors: Charge Revenge.** One button for the stance dance: Battle Stance and Charge before a fight, then Defensive Stance and Revenge in it, one step per press. It is only added when you ask, from the window.
