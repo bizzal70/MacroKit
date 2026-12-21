@@ -56,7 +56,7 @@ for class, set in pairs(ns.SETS) do
     Each(set.shared)
     for _, list in pairs(set.specs or {}) do Each(list) end
 end
-check(count == 96, "96 attack macros start auto-attack (" .. count .. ")")
+check(count == 97, "97 attack macros start auto-attack (" .. count .. ")")
 
 -- Every class has a first attack button from level 1: it needs only a
 -- spell the class starts with, picks the nearest enemy when none is
@@ -192,7 +192,7 @@ check(Find("PALADIN", "Wand") == nil, "paladins don't")
 local dance = Find("WARRIOR", "Charge Revenge")
 check(dance and dance.manual and #dance.name <= 16 and #dance.body <= 255, "Charge Revenge is offered, not added by itself")
 local function Press(combat, stance)
-    for clause in (dance.body:match("/cast ([^%c]+)") .. ";"):gmatch("%s*([^;]*);") do
+    for clause in (dance.body:match("/cast ([^%c]+)%s*$") .. ";"):gmatch("%s*([^;]*);") do
         local when, spell = clause:match("^%[(.-)%]%s*(.+)$")
         local ok = true
         for word in (when or ""):gmatch("[^,]+") do
@@ -206,3 +206,9 @@ end
 check(Press(false, 2) == "Battle Stance" and Press(false, 1) == "Charge", "before a fight: Battle Stance, then Charge")
 check(Press(true, 1) == "Defensive Stance" and Press(true, 2) == "Revenge", "in it: Defensive Stance, then Revenge")
 check(Press(true, 3) == "Defensive Stance" and Press(false, 3) == "Battle Stance", "from Berserker Stance too")
+-- 0.27.0: Charge Rage, the same dance with Bloodrage in Defensive Stance.
+local plain = dance.body:match("/cast ([^%c]+)%s*$")
+dance = Find("WARRIOR", "Charge Rage")
+check(dance and dance.manual and #dance.name <= 16 and #dance.body <= 255, "Charge Rage is offered, not added by itself")
+check(dance.body:match("/cast ([^%c]+)%s*$") == plain, "the same stance dance as Charge Revenge")
+check(dance.body:find("/cast [combat,stance:2] Bloodrage\n", 1, true), "Bloodrage only in a fight, in Defensive Stance")

@@ -933,6 +933,15 @@ ns.SETS.WARRIOR = {
 #showtooltip
 /startattack [harm,nodead]
 /cast [combat,nostance:2] Defensive Stance; [combat] Revenge; [nostance:1] Battle Stance; Charge]])),
+            -- Bloodrage only once in Defensive Stance: a change of stance
+            -- would throw the Rage away.
+            Manual(M("Charge Rage", "Charge Revenge, with Bloodrage for Rage",
+              "The Charge Revenge button with Bloodrage added. Before a fight: Battle Stance, then Charge. In the fight: Defensive Stance, then Revenge after you block, dodge or parry, with Bloodrage each time it's ready. Bloodrage costs a little health, so stop pressing when you're low. Use it in place of Charge Revenge.",
+              { "Charge", "Revenge", "Bloodrage", "Battle Stance", "Defensive Stance" }, [[
+#showtooltip
+/startattack [harm,nodead]
+/cast [combat,stance:2] Bloodrage
+/cast [combat,nostance:2] Defensive Stance; [combat] Revenge; [nostance:1] Battle Stance; Charge]])),
             M("Shield Block", "Shield Block, switching to Defensive Stance if needed",
               "Uses Shield Block: in Forever it blocks your next 2 hits within 7 seconds. Outside Defensive Stance it switches you to Defensive Stance first.",
               { "Shield Block", "Defensive Stance" }, [[

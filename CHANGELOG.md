@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.27.0
+
+- **New for Protection warriors: Charge Rage.** The Charge Revenge button with Bloodrage added: once you're in Defensive Stance, it also uses Bloodrage whenever it's ready, so you have the Rage for Revenge. It is only added when you ask, from the window. Use it in place of Charge Revenge.
+
 ## 0.26.1
 
 - **B, A, X and Y no longer stop working after you close a window by touching the screen.** Back on the controller, the closed window still held them.
