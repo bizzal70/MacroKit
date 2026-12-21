@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.25.5
+
+- "On your bars" now sees every button of the controller layout. Macros on its second and third pages, or on a stance's own buttons, still said "To bar", and could be put on twice.
+
 ## 0.25.4
 
 - Less lag on a handheld: switching between the trackpad or screen and the controller no longer looks through every frame of the game's interface each time (a short stall, twice, on every switch). It now looks once for controller on and once for off.

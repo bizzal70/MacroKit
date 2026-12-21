@@ -102,6 +102,11 @@ check(row.status.__text:find("On your bars", 1, true) and not row.add.__shown, "
 before = #PRINTED
 ns.ToBar("Missing Buff")
 check(Said(before):find("already on your action bars", 1, true), "it isn't put on twice")
+-- The controller layout's later pages and stance buttons: slots past 200.
+ACTIONS[290], ACTIONS[3] = ACTIONS[3], { kind = "spell", id = 6 }
+check(ns.MacrosOnBars()["Missing Buff"], "a macro on a stance's own controller button counts as on your bars")
+before = #PRINTED
+check(not ns.ToBar("Missing Buff") and Said(before):find("already on your action bars", 1, true), "and isn't put on twice")
 BUTTONS[4] = nil
 local other = MACROS[1].name ~= "Missing Buff" and MACROS[1].name or MACROS[2].name
 before = #PRINTED
