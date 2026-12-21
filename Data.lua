@@ -925,6 +925,14 @@ ns.SETS.WARRIOR = {
 #showtooltip Revenge
 /startattack [harm,nodead]
 /cast [nostance:2] Defensive Stance; Revenge]]),
+            -- Only when asked: it does the work of Charge and Revenge, which
+            -- many will want apart.
+            Manual(M("Charge Revenge", "Charge in, then Defensive Stance and Revenge",
+              "One button for the whole stance dance; each press does the next step. Before a fight: Battle Stance, then Charge. In the fight: Defensive Stance, then Revenge after you block, dodge or parry. Switch as soon as you arrive: you keep only 10 Rage when you change stance. It never charges or leaves Defensive Stance during a fight. Use it in place of the Charge macro.",
+              { "Charge", "Revenge", "Battle Stance", "Defensive Stance" }, [[
+#showtooltip
+/startattack [harm,nodead]
+/cast [combat,nostance:2] Defensive Stance; [combat] Revenge; [nostance:1] Battle Stance; Charge]])),
             M("Shield Block", "Shield Block, switching to Defensive Stance if needed",
               "Uses Shield Block: in Forever it blocks your next 2 hits within 7 seconds. Outside Defensive Stance it switches you to Defensive Stance first.",
               { "Shield Block", "Defensive Stance" }, [[

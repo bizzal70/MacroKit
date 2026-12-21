@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.26.0
+
+- **New for Protection warriors: Charge Revenge.** One button for the stance dance: Battle Stance and Charge before a fight, then Defensive Stance and Revenge in it, one step per press. It is only added when you ask, from the window.
+
 ## 0.25.5
 
 - "On your bars" now sees every button of the controller layout. Macros on its second and third pages, or on a stance's own buttons, still said "To bar", and could be put on twice.

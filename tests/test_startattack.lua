@@ -56,7 +56,7 @@ for class, set in pairs(ns.SETS) do
     Each(set.shared)
     for _, list in pairs(set.specs or {}) do Each(list) end
 end
-check(count == 95, "95 attack macros start auto-attack (" .. count .. ")")
+check(count == 96, "96 attack macros start auto-attack (" .. count .. ")")
 
 -- Every class has a first attack button from level 1: it needs only a
 -- spell the class starts with, picks the nearest enemy when none is
@@ -187,3 +187,22 @@ end
 check(Find("MAGE", "Wand").manual and Find("PRIEST", "Wand").manual and Find("WARLOCK", "Wand").manual,
     "offered from the window, not added by itself (Arcane, Discipline and Destruction have 18 already)")
 check(Find("PALADIN", "Wand") == nil, "paladins don't")
+
+-- 0.26.0: Charge Revenge, one step of the stance dance per press.
+local dance = Find("WARRIOR", "Charge Revenge")
+check(dance and dance.manual and #dance.name <= 16 and #dance.body <= 255, "Charge Revenge is offered, not added by itself")
+local function Press(combat, stance)
+    for clause in (dance.body:match("/cast ([^%c]+)") .. ";"):gmatch("%s*([^;]*);") do
+        local when, spell = clause:match("^%[(.-)%]%s*(.+)$")
+        local ok = true
+        for word in (when or ""):gmatch("[^,]+") do
+            if word == "combat" then ok = ok and combat
+            elseif word:match("^nostance:%d$") then ok = ok and stance ~= tonumber(word:match("%d"))
+            else error("unknown condition " .. word) end
+        end
+        if ok then return spell or clause end
+    end
+end
+check(Press(false, 2) == "Battle Stance" and Press(false, 1) == "Charge", "before a fight: Battle Stance, then Charge")
+check(Press(true, 1) == "Defensive Stance" and Press(true, 2) == "Revenge", "in it: Defensive Stance, then Revenge")
+check(Press(true, 3) == "Defensive Stance" and Press(false, 3) == "Battle Stance", "from Berserker Stance too")

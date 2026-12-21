@@ -58,7 +58,7 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 - Every spec: Charge, Victory Rush, Strike, Rend, Hamstring, Interrupt, Overpower, Execute, Taunt, Shout.
 - Arms: Mortal Strike, Sweeping, Spearing.
 - Fury: Bloodthirst, Death Wish, Whirlwind.
-- Protection: Shield Slam, Revenge, Shield Block, Last Stand.
+- Protection: Shield Slam, Revenge, Charge Revenge (Charge, then Defensive Stance and Revenge, on one button), Shield Block, Last Stand.
 
 **Paladin**
 
