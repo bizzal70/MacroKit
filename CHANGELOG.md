@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.28.0
+
+- **New for Protection warriors: Tank Fill.** One button for the gaps in a fight: it uses Revenge when it's lit, and Sunder Armor when it isn't, with your auto-attack kept on. Outside Defensive Stance it switches you there first. It is only added when you ask, from the window. A "not ready" message for Revenge is normal: the button moved on to Sunder Armor.
+
 ## 0.27.2
 
 - Spell details brought up to date with Forever's December hotfixes: Riptide has an 8 second cooldown (was 12) and makes Chain Heal on that friend 50% stronger; Lightning Mastery's cooldown is 2 minutes (was 3); Spearing Strike now gives 15 Rage, with a 15 second cooldown; Strider Kick shares its cooldown with Aimed Shot and Multi-Shot.

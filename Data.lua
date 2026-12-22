@@ -942,6 +942,15 @@ ns.SETS.WARRIOR = {
 /startattack [harm,nodead]
 /cast [combat,stance:2] Bloodrage
 /cast [combat,nostance:2] Defensive Stance; [combat] Revenge; [nostance:1] Battle Stance; Charge]])),
+            -- A filler for the gaps: when Revenge isn't lit, the macro goes
+            -- on to the next line and uses Sunder Armor.
+            Manual(M("Tank Fill", "Revenge when it's lit, else Sunder Armor",
+              "One button for the gaps in a fight. It keeps your auto-attack on and uses Revenge after you block, dodge or parry; when Revenge isn't ready it uses Sunder Armor instead, which builds threat and lowers the enemy's armor. Outside Defensive Stance it switches you there first. Press it whenever nothing else is lit. A 'not ready' message for Revenge is normal: the button moved on to Sunder Armor.",
+              { "Revenge", "Sunder Armor", "Defensive Stance" }, [[
+#showtooltip
+/startattack [harm,nodead]
+/cast [nostance:2] Defensive Stance; Revenge
+/cast [stance:2] Sunder Armor]])),
             M("Shield Block", "Shield Block, switching to Defensive Stance if needed",
               "Uses Shield Block: in Forever it blocks your next 2 hits within 7 seconds. Outside Defensive Stance it switches you to Defensive Stance first.",
               { "Shield Block", "Defensive Stance" }, [[

@@ -56,7 +56,7 @@ for class, set in pairs(ns.SETS) do
     Each(set.shared)
     for _, list in pairs(set.specs or {}) do Each(list) end
 end
-check(count == 97, "97 attack macros start auto-attack (" .. count .. ")")
+check(count == 98, "98 attack macros start auto-attack (" .. count .. ")")
 
 -- Every class has a first attack button from level 1: it needs only a
 -- spell the class starts with, picks the nearest enemy when none is
@@ -212,3 +212,8 @@ dance = Find("WARRIOR", "Charge Rage")
 check(dance and dance.manual and #dance.name <= 16 and #dance.body <= 255, "Charge Rage is offered, not added by itself")
 check(dance.body:match("/cast ([^%c]+)%s*$") == plain, "the same stance dance as Charge Revenge")
 check(dance.body:find("/cast [combat,stance:2] Bloodrage\n", 1, true), "Bloodrage only in a fight, in Defensive Stance")
+-- 0.28.0: Tank Fill, Revenge when lit, else Sunder Armor.
+local fill = Find("WARRIOR", "Tank Fill")
+check(fill and fill.manual and #fill.name <= 16 and #fill.body <= 255, "Tank Fill is offered, not added by itself")
+check(Has(fill.body, "/startattack [harm,nodead]") and Has(fill.body, "/cast [nostance:2] Defensive Stance; Revenge")
+    and fill.body:find("Revenge", 1, true) < fill.body:find("/cast [stance:2] Sunder Armor", 1, true), "Tank Fill: Revenge first, then Sunder Armor in Defensive Stance")
