@@ -575,7 +575,7 @@ ns.SETS.SHAMAN = {
     specs = {
         [262] = {
             M("Mastery Bolt", "Lightning Mastery, then Lightning Bolt",
-              "Uses Lightning Mastery (a Forever talent that takes Elemental Mastery's place: faster Lightning Bolts and no Chain Lightning cooldown for 15 seconds), then casts Lightning Bolt on the enemy under your mouse, else your target. 3 minute cooldown.",
+              "Uses Lightning Mastery (a Forever talent that takes Elemental Mastery's place: faster Lightning Bolts and no Chain Lightning cooldown for 15 seconds), then casts Lightning Bolt on the enemy under your mouse, else your target. 2 minute cooldown.",
               { "Lightning Mastery", "Lightning Bolt" }, [[
 #showtooltip Lightning Mastery
 /startattack [harm,nodead]
@@ -609,7 +609,7 @@ ns.SETS.SHAMAN = {
         },
         [264] = {
             M("Riptide", "Riptide on a mouseover friend, target or you",
-              "Casts Riptide, new in Forever, on the friend under your mouse, else your friendly target, else you: an instant-cast heal over time for 15 seconds (12 second cooldown), and your next Chain Heal on them heals 25% more.",
+              "Casts Riptide, new in Forever, on the friend under your mouse, else your friendly target, else you: an instant-cast heal over time for 15 seconds (8 second cooldown), and your Chain Heals on them heal 50% more while it lasts.",
               { "Riptide" }, [[
 #showtooltip Riptide
 /cast [@mouseover,help,nodead][help,nodead][@player] Riptide]]),
@@ -875,7 +875,7 @@ ns.SETS.WARRIOR = {
 #showtooltip Sweeping Strikes
 /cast [nostance:1] Battle Stance; Sweeping Strikes]]),
             M("Spearing", "Spearing Strike on mouseover or target",
-              "Uses Spearing Strike, new in Forever, on the enemy under your mouse, else your target. It hits harder against giants, dragonkin and riders, and knocks riders off their mounts. It needs Battle Stance: the first press switches you there if you are not in it.",
+              "Uses Spearing Strike, new in Forever, on the enemy under your mouse, else your target. It hits harder against giants, dragonkin and riders, and knocks riders off their mounts. It gives you 15 Rage (15 second cooldown). It needs Battle Stance: the first press switches you there if you are not in it.",
               { "Spearing Strike" }, [[
 #showtooltip Spearing Strike
 /startattack [harm,nodead]
@@ -1272,7 +1272,7 @@ ns.SETS.HUNTER = {
 /startattack [harm,nodead]
 /cast Counterattack]]),
             M("Strider Kick", "Starts attacking and uses Strider Kick",
-              "Turns on your auto-attack and uses Strider Kick, new in Forever: a melee hit that makes you 30% faster for 3 seconds, to get back to range.",
+              "Turns on your auto-attack and uses Strider Kick, new in Forever: a melee hit that makes you 30% faster for 3 seconds, to get back to range. It shares its cooldown with Aimed Shot and Multi-Shot.",
               { "Strider Kick" }, [[
 #showtooltip Strider Kick
 /startattack

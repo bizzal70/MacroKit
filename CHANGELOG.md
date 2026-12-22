@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.27.2
+
+- Spell details brought up to date with Forever's December hotfixes: Riptide has an 8 second cooldown (was 12) and makes Chain Heal on that friend 50% stronger; Lightning Mastery's cooldown is 2 minutes (was 3); Spearing Strike now gives 15 Rage, with a 15 second cooldown; Strider Kick shares its cooldown with Aimed Shot and Multi-Shot.
+
 ## 0.27.1
 
 - **Druids are no longer asked to cast Omen of Clarity.** It is a passive in Forever, so its icon in the missing-buffs row could never be cleared, and the Missing Buff macro tried to cast it once Mark of the Wild and Thorns were up. Thanks to Pug_Dad6242 for the report.
