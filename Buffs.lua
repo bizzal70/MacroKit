@@ -41,7 +41,7 @@ ns.BUFFS = {
     DRUID = {
         { any = { "Mark of the Wild", "Gift of the Wild" }, cast = { "Mark of the Wild" } },
         { any = { "Thorns" }, cast = { "Thorns" } },
-        { any = { "Omen of Clarity" }, cast = { "Omen of Clarity" } },
+        -- Not Omen of Clarity: it is a passive in Forever (0.27.1).
     },
     PALADIN = {
         { any = { "Blessing of Might", "Blessing of Wisdom", "Blessing of Kings", "Blessing of Sanctuary",

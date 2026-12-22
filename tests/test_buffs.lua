@@ -290,3 +290,17 @@ do
     check(m.icon == 134400, "and the question mark again once something is missing")
     EditMacro = hadEdit
 end
+
+-- Omen of Clarity is a passive in Forever: a druid who knows it is never
+-- asked to cast it (0.27.1, reported on CurseForge).
+do
+    CLASS = "DRUID"; AURAS = {}
+    ns.db.trackingReminder = false
+    Learn("Mark of the Wild", "Thorns", "Omen of Clarity")
+    AURAS["Mark of the Wild"] = { expirationTime = 0, duration = 0 }
+    AURAS["Thorns"] = { expirationTime = 0, duration = 0 }
+    check(Names() == "", "a druid with Mark of the Wild and Thorns up is missing nothing, Omen of Clarity learned: " .. Names())
+    for _, want in ipairs(ns.BUFFS.DRUID) do
+        for _, spell in ipairs(want.cast or {}) do check(spell ~= "Omen of Clarity", "the druid list never casts Omen of Clarity (" .. spell .. ")") end
+    end
+end

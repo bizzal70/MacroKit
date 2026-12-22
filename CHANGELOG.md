@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.27.1
+
+- **Druids are no longer asked to cast Omen of Clarity.** It is a passive in Forever, so its icon in the missing-buffs row could never be cleared, and the Missing Buff macro tried to cast it once Mark of the Wild and Thorns were up. Thanks to Pug_Dad6242 for the report.
+
 ## 0.27.0
 
 - **New for Protection warriors: Charge Rage.** The Charge Revenge button with Bloodrage added: once you're in Defensive Stance, it also uses Bloodrage whenever it's ready, so you have the Rage for Revenge. It is only added when you ask, from the window. Use it in place of Charge Revenge.
