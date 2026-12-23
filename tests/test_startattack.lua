@@ -212,8 +212,8 @@ dance = Find("WARRIOR", "Charge Rage")
 check(dance and dance.manual and #dance.name <= 16 and #dance.body <= 255, "Charge Rage is offered, not added by itself")
 check(dance.body:match("/cast ([^%c]+)%s*$") == plain, "the same stance dance as Charge Revenge")
 check(dance.body:find("/cast [combat,stance:2] Bloodrage\n", 1, true), "Bloodrage only in a fight, in Defensive Stance")
--- 0.28.0: Tank Fill, Revenge when lit, else Sunder Armor.
+-- 0.28.1: Tank Fill is Sunder Armor for the gaps (an unlit Revenge uses up the press in Forever).
 local fill = Find("WARRIOR", "Tank Fill")
 check(fill and fill.manual and #fill.name <= 16 and #fill.body <= 255, "Tank Fill is offered, not added by itself")
-check(Has(fill.body, "/startattack [harm,nodead]") and Has(fill.body, "/cast [nostance:2] Defensive Stance; Revenge")
-    and fill.body:find("Revenge", 1, true) < fill.body:find("/cast [stance:2] Sunder Armor", 1, true), "Tank Fill: Revenge first, then Sunder Armor in Defensive Stance")
+check(Has(fill.body, "/startattack [harm,nodead]") and Has(fill.body, "/cast [nostance:2] Defensive Stance; Sunder Armor")
+    and not Has(fill.body, "Revenge"), "Tank Fill: Sunder Armor in Defensive Stance, no Revenge line to block it")

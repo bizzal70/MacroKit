@@ -942,15 +942,16 @@ ns.SETS.WARRIOR = {
 /startattack [harm,nodead]
 /cast [combat,stance:2] Bloodrage
 /cast [combat,nostance:2] Defensive Stance; [combat] Revenge; [nostance:1] Battle Stance; Charge]])),
-            -- A filler for the gaps: when Revenge isn't lit, the macro goes
-            -- on to the next line and uses Sunder Armor.
-            Manual(M("Tank Fill", "Revenge when it's lit, else Sunder Armor",
-              "One button for the gaps in a fight. It keeps your auto-attack on and uses Revenge after you block, dodge or parry; when Revenge isn't ready it uses Sunder Armor instead, which builds threat and lowers the enemy's armor. Outside Defensive Stance it switches you there first. Press it whenever nothing else is lit. A 'not ready' message for Revenge is normal: the button moved on to Sunder Armor.",
-              { "Revenge", "Sunder Armor", "Defensive Stance" }, [[
-#showtooltip
+            -- The filler for the gaps between Revenges. In Forever an unlit
+            -- Revenge uses up the press ("You can't do that yet"), so a
+            -- macro can't fall through from Revenge to Sunder Armor
+            -- (0.28.0 tried; Sunder never went off). Two buttons instead.
+            Manual(M("Tank Fill", "Sunder Armor for the gaps, in Defensive Stance",
+              "The button for the gaps in a fight: it keeps your auto-attack on and uses Sunder Armor, which builds threat and lowers the enemy's armor. Outside Defensive Stance it switches you there first. Press Revenge (or Charge Rage) when it lights up after you block, dodge or parry, and Tank Fill the rest of the time.",
+              { "Sunder Armor", "Defensive Stance" }, [[
+#showtooltip Sunder Armor
 /startattack [harm,nodead]
-/cast [nostance:2] Defensive Stance; Revenge
-/cast [stance:2] Sunder Armor]])),
+/cast [nostance:2] Defensive Stance; Sunder Armor]])),
             M("Shield Block", "Shield Block, switching to Defensive Stance if needed",
               "Uses Shield Block: in Forever it blocks your next 2 hits within 7 seconds. Outside Defensive Stance it switches you to Defensive Stance first.",
               { "Shield Block", "Defensive Stance" }, [[

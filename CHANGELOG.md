@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.28.1
+
+- **Tank Fill now always uses Sunder Armor.** In Forever, pressing Revenge before it lights up uses up the whole button press, so 0.28.0's "Revenge, else Sunder Armor" never got to Sunder Armor. Tank Fill is now the button for the gaps; press Revenge (or Charge Rage) when it lights up. A Tank Fill you already added is updated by itself.
+
 ## 0.28.0
 
 - **New for Protection warriors: Tank Fill.** One button for the gaps in a fight: it uses Revenge when it's lit, and Sunder Armor when it isn't, with your auto-attack kept on. Outside Defensive Stance it switches you there first. It is only added when you ask, from the window. A "not ready" message for Revenge is normal: the button moved on to Sunder Armor.
