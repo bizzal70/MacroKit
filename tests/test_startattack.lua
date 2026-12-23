@@ -212,6 +212,11 @@ dance = Find("WARRIOR", "Charge Rage")
 check(dance and dance.manual and #dance.name <= 16 and #dance.body <= 255, "Charge Rage is offered, not added by itself")
 check(dance.body:match("/cast ([^%c]+)%s*$") == plain, "the same stance dance as Charge Revenge")
 check(dance.body:find("/cast [combat,stance:2] Bloodrage\n", 1, true), "Bloodrage only in a fight, in Defensive Stance")
+-- 0.28.2: both Charge buttons show Revenge in a fight (a bare #showtooltip showed Bloodrage).
+for _, name in ipairs({ "Charge Revenge", "Charge Rage" }) do
+    local m = Find("WARRIOR", name)
+    check(m.body:match("^#showtooltip %[combat%] Revenge; %[nostance:1%] Battle Stance; Charge\n") and #m.body <= 255, name .. " shows Revenge in a fight, Charge before it")
+end
 -- 0.28.1: Tank Fill is Sunder Armor for the gaps (an unlit Revenge uses up the press in Forever).
 local fill = Find("WARRIOR", "Tank Fill")
 check(fill and fill.manual and #fill.name <= 16 and #fill.body <= 255, "Tank Fill is offered, not added by itself")

@@ -930,15 +930,16 @@ ns.SETS.WARRIOR = {
             Manual(M("Charge Revenge", "Charge in, then Defensive Stance and Revenge",
               "One button for the whole stance dance; each press does the next step. Before a fight: Battle Stance, then Charge. In the fight: Defensive Stance, then Revenge after you block, dodge or parry. Switch as soon as you arrive: you keep only 10 Rage when you change stance. It never charges or leaves Defensive Stance during a fight. Use it in place of the Charge macro.",
               { "Charge", "Revenge", "Battle Stance", "Defensive Stance" }, [[
-#showtooltip
+#showtooltip [combat] Revenge; [nostance:1] Battle Stance; Charge
 /startattack [harm,nodead]
 /cast [combat,nostance:2] Defensive Stance; [combat] Revenge; [nostance:1] Battle Stance; Charge]])),
             -- Bloodrage only once in Defensive Stance: a change of stance
-            -- would throw the Rage away.
+            -- would throw the Rage away. The icon names its spells: a bare
+            -- #showtooltip showed Bloodrage all fight, never Revenge.
             Manual(M("Charge Rage", "Charge Revenge, with Bloodrage for Rage",
               "The Charge Revenge button with Bloodrage added. Before a fight: Battle Stance, then Charge. In the fight: Defensive Stance, then Revenge after you block, dodge or parry, with Bloodrage each time it's ready. Bloodrage costs a little health, so stop pressing when you're low. Use it in place of Charge Revenge.",
               { "Charge", "Revenge", "Bloodrage", "Battle Stance", "Defensive Stance" }, [[
-#showtooltip
+#showtooltip [combat] Revenge; [nostance:1] Battle Stance; Charge
 /startattack [harm,nodead]
 /cast [combat,stance:2] Bloodrage
 /cast [combat,nostance:2] Defensive Stance; [combat] Revenge; [nostance:1] Battle Stance; Charge]])),

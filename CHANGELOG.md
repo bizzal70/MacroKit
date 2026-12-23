@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.28.2
+
+- **Charge Rage and Charge Revenge now show Revenge during a fight.** Charge Rage's icon showed Bloodrage the whole fight, so it never lit up when Revenge was ready. Both buttons now show Battle Stance or Charge before a fight, then Revenge all fight long, so the button can show you when Revenge is ready. Buttons you already added are updated by themselves.
+
 ## 0.28.1
 
 - **Tank Fill now always uses Sunder Armor.** In Forever, pressing Revenge before it lights up uses up the whole button press, so 0.28.0's "Revenge, else Sunder Armor" never got to Sunder Armor. Tank Fill is now the button for the gaps; press Revenge (or Charge Rage) when it lights up. A Tank Fill you already added is updated by itself.
