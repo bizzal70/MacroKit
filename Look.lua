@@ -203,7 +203,8 @@ function L.Window(options)
     window:SetMovable(true)
     window:SetClampedToScreen(true)
     window:Hide()
-    L.Fill(window, 0.045, 0.045, 0.055, 0.97)
+    -- Fully solid: at 0.97 the chat behind showed through under the counts.
+    L.Fill(window, 0.045, 0.045, 0.055, 1)
     L.Outline(window, 0.6)
     tinsert(UISpecialFrames, options.name)
 
@@ -319,6 +320,7 @@ end
 function L.SetStats(window, chips, meterLabel, used, most)
     local stats = window.stats
     local x = 0
+    local placed = {}
     for index, chip in ipairs(chips) do
         local frame = stats.chips[index]
         if not frame then
@@ -339,18 +341,40 @@ function L.SetStats(window, chips, meterLabel, used, most)
         frame.value:SetTextColor(colour[1], colour[2], colour[3])
         frame.label:SetText(chip[1])
         frame.label:SetTextColor(chip[2] == 0 and 0.55 or 0.85, chip[2] == 0 and 0.55 or 0.85, chip[2] == 0 and 0.55 or 0.85)
-        local width = 14 + L.TextWidth(frame.value) + 5 + L.TextWidth(frame.label) + 18
-        frame:SetWidth(width)
-        frame:ClearAllPoints()
-        frame:SetPoint("LEFT", x, 0)
+        local width = 14 + L.TextWidth(frame.value) + 5 + L.TextWidth(frame.label)
+        placed[#placed + 1] = { frame = frame, width = width }
         frame:Show()
-        x = x + width
+        x = x + width + 18
     end
     for index = #chips + 1, #stats.chips do stats.chips[index]:Hide() end
     local meter = stats.meter
     if meterLabel and most and most > 0 then
         used = math.max(0, math.min(most, used or 0))
         meter.label:SetText(("%s  %d / %d"):format(meterLabel, used, most))
+    end
+    -- With bigger fonts the counts ran into the meter ("not learned
+    -- yetCharacter macros"): close the gaps first, then shorten the meter's
+    -- label to just the numbers.
+    local ok, room = pcall(stats.GetWidth, stats)
+    room = ok and tonumber(room) or 0
+    if room > 0 and meterLabel and most and most > 0 then
+        local function MeterWidth() return math.max(170, L.TextWidth(meter.label) or 0) + 12 end
+        local gap = 18
+        if x + MeterWidth() > room then gap = 8 end
+        local narrow = x - 18 * #placed + gap * #placed
+        if narrow + MeterWidth() > room then meter.label:SetText(("Macros  %d / %d"):format(used, most)) end
+        x = narrow
+        for _, one in ipairs(placed) do one.gap = gap end
+    end
+    local left = 0
+    for _, one in ipairs(placed) do
+        local width = one.width + (one.gap or 18)
+        one.frame:SetWidth(width)
+        one.frame:ClearAllPoints()
+        one.frame:SetPoint("LEFT", left, 0)
+        left = left + width
+    end
+    if meterLabel and most and most > 0 then
         local share = used / most
         meter.fill:SetWidth(math.max(1, 170 * share))
         if share >= 1 then meter.fill:SetColorTexture(0.95, 0.3, 0.25, 1)

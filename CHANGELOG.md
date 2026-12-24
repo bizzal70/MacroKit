@@ -1,5 +1,10 @@
 # MacroKit
 
+## 0.28.3
+
+- **The counts along the top no longer run into the macro meter with bigger fonts (seen on a handheld).** It used to read "7 not learned yetCharacter macros 11 / 18". The counts move closer together, and if that's still not enough, the meter just says "Macros 11 / 18".
+- The window is fully solid. Chat behind it used to show through faintly under the counts.
+
 ## 0.28.2
 
 - **Charge Rage and Charge Revenge now show Revenge during a fight.** Charge Rage's icon showed Bloodrage the whole fight, so it never lit up when Revenge was ready. Both buttons now show Battle Stance or Charge before a fight, then Revenge all fight long, so the button can show you when Revenge is ready. Buttons you already added are updated by themselves.
