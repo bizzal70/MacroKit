@@ -1209,6 +1209,21 @@ ns.SETS.HUNTER = {
 /startattack [harm,nodead]
 /cast [mod:shift] Wing Clip; Raptor Strike
 /cast [nomod,harm,nodead] Mongoose Bite]]),
+        -- One button at any distance (0.29.0, for a hunter whose Auto Shot
+        -- said "Target too close" 222 times in 7 fights): /startattack shoots
+        -- at range and swings up close, and Raptor Strike lands when the
+        -- enemy reaches you. At range Raptor Strike says "Out of range": no
+        -- harm, and SecondOpinion 0.15.5 knows it. Added from the window: a
+        -- hunter's 18 macro slots are already full.
+        Manual(M("Shot or Stab", "Shoots at range, Raptor Strike up close",
+          "One button for any distance: it targets the nearest enemy if you have none, sends your pet in, and starts attacking, which is Auto Shot at range and your melee swing up close. When an enemy reaches you it also uses Raptor Strike, and Mongoose Bite when that lights up after you dodge. At range the game says Raptor Strike is out of range: that's harmless, the shot still fires. Raptor Strike needs a melee weapon.",
+          { "Raptor Strike" }, [[
+#showtooltip Auto Shot
+/targetenemy [noharm][dead]
+/petattack [harm,nodead]
+/startattack [harm,nodead]
+/cast [harm,nodead] Raptor Strike
+/cast [harm,nodead] Mongoose Bite]])),
         M("Aspect", "Hawk; Shift for Cheetah, Ctrl for Monkey",
           "Uses Aspect of the Hawk. Hold Shift for Aspect of the Cheetah (level 20) or Ctrl for Aspect of the Monkey.",
           { "Aspect of the Hawk" }, [[

@@ -56,7 +56,12 @@ for class, set in pairs(ns.SETS) do
     Each(set.shared)
     for _, list in pairs(set.specs or {}) do Each(list) end
 end
-check(count == 98, "98 attack macros start auto-attack (" .. count .. ")")
+check(count == 99, "99 attack macros start auto-attack (" .. count .. ")")
+-- 0.29.0: Shot or Stab, one button at any distance, added from the window.
+local stab = Find("HUNTER", "Shot or Stab")
+check(stab and stab.manual and Has(stab.body, "/startattack [harm,nodead]") and Has(stab.body, "/cast [harm,nodead] Raptor Strike")
+    and Has(stab.body, "/petattack") and stab.body:find("/startattack", 1, true) < stab.body:find("Raptor Strike", 1, true),
+    "Shot or Stab starts attacking (Auto Shot at range) before trying Raptor Strike, and is added from the window")
 
 -- Every class has a first attack button from level 1: it needs only a
 -- spell the class starts with, picks the nearest enemy when none is

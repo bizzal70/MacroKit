@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.29.0
+
+- New hunter macro, Shot or Stab: one button for any distance. It shoots at range, swings and uses Raptor Strike once an enemy reaches you, and Mongoose Bite after you dodge. A hunter's 18 macro slots are full, so add it from the MacroKit window (Ready to add) and put it in place of Shoot or Melee.
+
 ## 0.28.3
 
 - **The counts along the top no longer run into the macro meter with bigger fonts (seen on a handheld).** It used to read "7 not learned yetCharacter macros 11 / 18". The counts move closer together, and if that's still not enough, the meter just says "Macros 11 / 18".
