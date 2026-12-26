@@ -1142,17 +1142,20 @@ ns.SETS.HUNTER = {
         -- The sequence marks, stings, then uses Arcane Shot whenever it's
         -- ready; a step that's cooling down just waits, and Raptor Strike
         -- lands when an enemy reaches you (at range it's harmlessly out of
-        -- range). A new target or the end of a fight starts it over.
+        -- range). The end of a fight starts it over. 0.31.1: not a new
+        -- target too: the first press picks the target itself (/targetenemy),
+        -- and that change reset the sequence right after its Hunter's Mark,
+        -- so the second press marked again (the author, 26 Dec 2026).
         -- Mark, Sting and Arcane Shot are only added when asked since this
         -- one does all three (and the 18 slots stay free for the rest).
         M("Hunter Rotation", "Your whole levelling rotation: keep pressing it",
-          "Press it again and again through the fight. It targets the nearest enemy if you have none and sends your pet in. Then: Hunter's Mark, Serpent Sting, and Arcane Shot whenever it is ready, with Auto Shot firing in between once the fight has begun (so your pet gets there first). When an enemy reaches you it uses Raptor Strike. It starts over on a new target and after each fight.",
+          "Press it again and again through the fight. It targets the nearest enemy if you have none and sends your pet in. Then: Hunter's Mark, Serpent Sting, and Arcane Shot whenever it is ready, with Auto Shot firing in between once the fight has begun (so your pet gets there first). When an enemy reaches you it uses Raptor Strike. It starts over after each fight.",
           { "Hunter's Mark", "Serpent Sting", "Arcane Shot" }, [[
 #showtooltip
 /targetenemy [noharm][dead]
 /petattack [harm,nodead]
 /startattack [harm,nodead,combat]
-/castsequence [harm,nodead] reset=target/combat Hunter's Mark, Serpent Sting, Arcane Shot, Arcane Shot, Arcane Shot
+/castsequence [harm,nodead] reset=combat Hunter's Mark, Serpent Sting, Arcane Shot, Arcane Shot, Arcane Shot
 /cast [harm,nodead] Raptor Strike]]),
         M("Shoot", "Auto Shot and your pet on your target",
           "Starts Auto Shot on your target and sends your pet in. If you have no enemy targeted, it targets the nearest one first, so one button starts a fight (handy on a controller)."

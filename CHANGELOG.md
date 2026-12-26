@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.31.1
+
+- Hunter Rotation no longer casts Hunter's Mark twice. Its first press picks your target, and that reset the sequence straight after the Mark; it now only starts over when a fight ends.
+
 ## 0.31.0
 
 - MacroKit looks after its macros by itself. Macros it made whose record was lost (an older save, another PC) are known by their text and brought up to date again; macros you wrote are never touched. Its own old macros it no longer offers are removed when they are on none of your bars or keys (one still on a bar gets a chat line).
