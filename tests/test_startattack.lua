@@ -56,12 +56,14 @@ for class, set in pairs(ns.SETS) do
     Each(set.shared)
     for _, list in pairs(set.specs or {}) do Each(list) end
 end
-check(count == 99, "99 attack macros start auto-attack (" .. count .. ")")
--- 0.29.0: Shot or Stab, one button at any distance, added from the window.
-local stab = Find("HUNTER", "Shot or Stab")
-check(stab and stab.manual and Has(stab.body, "/startattack [harm,nodead]") and Has(stab.body, "/cast [harm,nodead] Raptor Strike")
-    and Has(stab.body, "/petattack") and stab.body:find("/startattack", 1, true) < stab.body:find("Raptor Strike", 1, true),
-    "Shot or Stab starts attacking (Auto Shot at range) before trying Raptor Strike, and is added from the window")
+check(count == 98, "98 attack macros start auto-attack (" .. count .. ")")
+-- 0.30.0: Melee works at any distance and sends the pet in (it took in
+-- 0.29.0's Shot or Stab, which only copied it).
+local melee = Find("HUNTER", "Melee")
+check(Find("HUNTER", "Shot or Stab") == nil and Has(melee.body, "/petattack [harm,nodead]")
+    and melee.body:find("/petattack", 1, true) < melee.body:find("/startattack", 1, true)
+    and melee.body:find("/startattack", 1, true) < melee.body:find("Raptor Strike", 1, true),
+    "Melee sends the pet in and starts attacking (Auto Shot at range) before Raptor Strike; no Shot or Stab copy")
 
 -- Every class has a first attack button from level 1: it needs only a
 -- spell the class starts with, picks the nearest enemy when none is

@@ -1,5 +1,10 @@
 # MacroKit
 
+## 0.30.0
+
+- Less bloat: Shot or Stab (new in 0.29.0) is gone, because Melee already did the same. Melee now also sends your pet in, and works at any distance: Auto Shot at range, your swing and Raptor Strike up close. A Melee macro MacroKit added is brought up to date by itself, unless you changed it. Delete Shot or Stab in the macro window (/macro) if you added it.
+- SecondOpinion 0.16.0 can now see what MacroKit offers you, for its new macro check.
+
 ## 0.29.0
 
 - New hunter macro, Shot or Stab: one button for any distance. It shoots at range, swings and uses Raptor Strike once an enemy reaches you, and Mongoose Bite after you dodge. A hunter's 18 macro slots are full, so add it from the MacroKit window (Ready to add) and put it in place of Shoot or Melee.

@@ -15,6 +15,16 @@ SlashCmdList.MACROKIT("auto off")    -- so the window starts from a clean macro 
 check(MacroKitDB and ns.db.minimapButton == true, "account-wide settings start with the minimap button on")
 check(MacroKitMinimapButton and MacroKitMinimapButton.__shown, "the minimap button shows")
 
+-- 0.30.0: what MacroKit offers, for SecondOpinion's macro check.
+do
+    local offers = MacroKit_Offers()
+    local byName = {}
+    for _, o in ipairs(offers or {}) do byName[o.name] = o end
+    check(byName["Holy Strike"] and byName["Holy Strike"].status == "ready" and byName["Holy Strike"].body:find("/cast", 1, true),
+        "MacroKit_Offers lists what it would add, with its status and body")
+    check(byName["Holy Strike"].spells[1] ~= nil, "with the spells it needs")
+end
+
 -- Reading the window back.
 local function AllTexts()
     local found = {}

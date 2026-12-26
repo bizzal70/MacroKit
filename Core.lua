@@ -1498,3 +1498,28 @@ frame:SetScript("OnEvent", function(self, event, arg)
         ns.ScheduleCheck()
     end
 end)
+
+-- For SecondOpinion's macro check (0.30.0): what MacroKit offers this
+-- character, as plain tables. Nil before MacroKit has loaded.
+-- { name, desc, spells, status ("have", "needs" or "ready"), needs,
+--   manual (added from the window), skipped, body }
+function MacroKit_Offers()
+    if not ns.char then return nil end
+    local ok, list = pcall(ns.Wanted)
+    if not ok or type(list) ~= "table" then return nil end
+    local out = {}
+    for _, macro in ipairs(list) do
+        if not macro.extra then
+            local okStatus, status, missing = pcall(ns.Status, macro)
+            local okBody, body = pcall(ns.BodyFor, macro)
+            local spells = {}
+            for index, spell in ipairs(macro.spells or {}) do spells[index] = spell end
+            out[#out + 1] = { name = macro.name, desc = macro.desc, spells = spells,
+                status = okStatus and status or nil, needs = okStatus and missing or nil,
+                manual = macro.manual and true or nil,
+                skipped = ns.char.skipped and ns.char.skipped[macro.name] and true or nil,
+                body = okBody and body or macro.body }
+        end
+    end
+    return out
+end
