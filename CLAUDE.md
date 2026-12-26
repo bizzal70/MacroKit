@@ -53,3 +53,8 @@ Everything below, unless marked verified, comes from community sources during th
 ## Gathering tracking (0.12.0)
 
 - `ns.TRACKING` (Find Herbs, Find Minerals, Find Fish, Find Treasure) is appended to `ns.MissingBuffs()` for any class when learned and `TrackingOn(spell) == false`: `C_Minimap.GetNumTrackingTypes/GetTrackingInfo` (table with name/active, or the older name, texture, active returns), else the tracking buff via FindBuff. Clicking casts the spell like any buff icon. `ns.db.trackingReminder = false` turns only this part off (no UI for it yet). Whether Forever tracks one or several at once, and its tracking names, are unverified.
+
+## Self-maintenance (0.31.0, 2026-12-26)
+
+- `OldBodies.lua` holds a djb2 fingerprint of every body any version gave each macro (from `python tools/old_bodies.py`, which reads Data.lua and its git history). `ns.IsOldBody` lets `UpgradeMacros` adopt MacroKit macros whose `made` record was lost, and `ns.TidyRetired` delete old MacroKit macros no longer offered when on no bar (500 slots) or key. A test fails until the tool is re-run after a body changes.
+- Controller versions can have own names/text via `Pad(M(...), { shift = { name, desc, how, body }, ctrl = ... })`; `oldName` (the numbered name) is renamed in place by `UpgradeMacros`.

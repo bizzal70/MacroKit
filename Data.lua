@@ -44,6 +44,13 @@ local function Manual(macro)
     return macro
 end
 
+-- Its controller versions' own names (and text), instead of "<name> 2"
+-- for the Shift choice and "<name> 3" for Ctrl.
+local function Pad(macro, pad)
+    macro.pad = pad
+    return macro
+end
+
 -- A macro whose spells only say when it's offered (it casts none of them).
 local function Gate(macro)
     macro.gate = true
@@ -1128,6 +1135,25 @@ ns.SETS.ROGUE = {
 -- Hunter: trees Beast Mastery, Marksmanship, Survival.
 ns.SETS.HUNTER = {
     shared = {
+        -- 0.31.0: the whole levelling rotation on one button, for a
+        -- controller. Each press sends the pet in; Auto Shot only starts once
+        -- the fight has begun ([combat]), so the pet gets there first (pet
+        -- first raised Shannizz's damage by 31%, SecondOpinion, 25 Dec 2026).
+        -- The sequence marks, stings, then uses Arcane Shot whenever it's
+        -- ready; a step that's cooling down just waits, and Raptor Strike
+        -- lands when an enemy reaches you (at range it's harmlessly out of
+        -- range). A new target or the end of a fight starts it over.
+        -- Mark, Sting and Arcane Shot are only added when asked since this
+        -- one does all three (and the 18 slots stay free for the rest).
+        M("Hunter Rotation", "Your whole levelling rotation: keep pressing it",
+          "Press it again and again through the fight. It targets the nearest enemy if you have none and sends your pet in. Then: Hunter's Mark, Serpent Sting, and Arcane Shot whenever it is ready, with Auto Shot firing in between once the fight has begun (so your pet gets there first). When an enemy reaches you it uses Raptor Strike. It starts over on a new target and after each fight.",
+          { "Hunter's Mark", "Serpent Sting", "Arcane Shot" }, [[
+#showtooltip
+/targetenemy [noharm][dead]
+/petattack [harm,nodead]
+/startattack [harm,nodead,combat]
+/castsequence [harm,nodead] reset=target/combat Hunter's Mark, Serpent Sting, Arcane Shot, Arcane Shot, Arcane Shot
+/cast [harm,nodead] Raptor Strike]]),
         M("Shoot", "Auto Shot and your pet on your target",
           "Starts Auto Shot on your target and sends your pet in. If you have no enemy targeted, it targets the nearest one first, so one button starts a fight (handy on a controller)."
           .. " Your other shots keep Auto Shot going too.",
@@ -1136,23 +1162,23 @@ ns.SETS.HUNTER = {
 /targetenemy [noharm][dead]
 /petattack [harm,nodead]
 /startattack [harm,nodead]]=]),
-        M("Mark", "Hunter's Mark on mouseover or target",
+        Manual(M("Mark", "Hunter's Mark on mouseover or target",
           "Puts Hunter's Mark on the enemy under your mouse, else your target.",
           { "Hunter's Mark" }, [[
 #showtooltip Hunter's Mark
-/cast [@mouseover,harm,nodead][] Hunter's Mark]]),
-        M("Sting", "Serpent Sting; Shift for Scorpid Sting",
+/cast [@mouseover,harm,nodead][] Hunter's Mark]])),
+        Manual(M("Sting", "Serpent Sting; Shift for Scorpid Sting",
           "Uses Serpent Sting on the enemy under your mouse, else your target. Hold Shift for Scorpid Sting instead (level 22).",
           { "Serpent Sting" }, [[
 #showtooltip
 /startattack [harm,nodead]
-/cast [mod:shift,@mouseover,harm,nodead][mod:shift] Scorpid Sting; [@mouseover,harm,nodead][] Serpent Sting]]),
-        M("Arcane Shot", "Arcane Shot on mouseover or target",
+/cast [mod:shift,@mouseover,harm,nodead][mod:shift] Scorpid Sting; [@mouseover,harm,nodead][] Serpent Sting]])),
+        Manual(M("Arcane Shot", "Arcane Shot on mouseover or target",
           "Uses Arcane Shot on the enemy under your mouse, else your target. In Forever it shares a 6 second cooldown with Summon Hawk.",
           { "Arcane Shot" }, [[
 #showtooltip Arcane Shot
 /startattack [harm,nodead]
-/cast [@mouseover,harm,nodead][] Arcane Shot]]),
+/cast [@mouseover,harm,nodead][] Arcane Shot]])),
         M("Aimed Shot", "Aimed Shot on mouseover or target",
           "Uses Aimed Shot, trained by every hunter in Forever (level 20), on the enemy under your mouse, else your target. It shares a 6 second cooldown with Multi-Shot, and your Auto Shot keeps firing while you cast it.",
           { "Aimed Shot" }, [[
@@ -1181,7 +1207,7 @@ ns.SETS.HUNTER = {
         -- One button both ways: while the pet has a live enemy targeted it
         -- comes back, otherwise it goes in. The game answers pet orders on a
         -- later frame, so both lines see the pet as it was before the press.
-        M("Pet Attack", "Press to send your pet in, again to call it back",
+        Pad(M("Pet Attack", "Press to send your pet in, again to call it back",
           "Press it to send your pet at the enemy under your mouse, else your target, else the nearest enemy (it targets it for you), without you pulling or shooting. Press it again while your pet is fighting to call it back to you. If your pet isn't out, the first press calls it."
           .. " Hold Shift to call it back, or Ctrl to make it stay. To move your pet to a new enemy straight away, use Shoot.",
           { "Call Pet" }, [[
@@ -1192,18 +1218,26 @@ ns.SETS.HUNTER = {
 /cast [nopet] Call Pet
 /target [@mouseover,harm,nodead]
 /targetenemy [noharm][dead]
-/petattack]], "Ability_GhoulFrenzy"),
-        M("Trap", "Freezing Trap; Shift for Frost, Ctrl for Explosive",
+/petattack]], "Ability_GhoulFrenzy"), {
+            shift = { name = "Pet Back", desc = "Calls your pet back to you",
+                how = "Calls your pet back to your side. For a controller, which can't hold Shift for Pet Attack in Forever.",
+                body = "#showtooltip\n/petfollow" },
+            ctrl = { name = "Pet Stay", desc = "Tells your pet to stay where it is",
+                how = "Tells your pet to stay where it stands. For a controller, which can't hold Ctrl for Pet Attack in Forever.",
+                body = "#showtooltip\n/petstay" } }),
+        Pad(M("Trap", "Freezing Trap; Shift for Frost, Ctrl for Explosive",
           "Places Freezing Trap. Hold Shift for Frost Trap or Ctrl for Explosive Trap. In Forever traps can be placed in combat and all share one 30 second cooldown.",
           { "Freezing Trap" }, [[
 #showtooltip
-/cast [mod:ctrl] Explosive Trap; [mod:shift] Frost Trap; Freezing Trap]]),
+/cast [mod:ctrl] Explosive Trap; [mod:shift] Frost Trap; Freezing Trap]]), {
+            shift = { name = "Frost Trap", desc = "Places Frost Trap" },
+            ctrl = { name = "Explosive Trap", desc = "Places Explosive Trap" } }),
         -- Mongoose Bite (level 16) is only usable for a moment after you
         -- dodge, so it rides along: when it can't be used, the press is
         -- Raptor Strike's alone (foreverchanges.pro, 2026-12-05).
         -- 0.30.0: one button at any distance, with the pet sent in (it took
         -- in 0.29.0's Shot or Stab, which only copied it).
-        M("Melee", "Shoots at range, Raptor Strike up close; Shift for Wing Clip",
+        Pad(M("Melee", "Shoots at range, Raptor Strike up close; Shift for Wing Clip",
           "One button for any distance: with no enemy targeted it targets the nearest one, sends your pet in, and starts attacking, which is Auto Shot at range and your melee swing up close. When an enemy reaches you it uses Raptor Strike (from level 1); at range the game says Raptor Strike is out of range, which is harmless. From level 16 it also uses Mongoose Bite whenever it lights up, which is just after you dodge. Hold Shift for Wing Clip instead (level 12) to slow them so you can step away. All three need a melee weapon.",
           { "Raptor Strike" }, [[
 #showtooltip
@@ -1211,12 +1245,15 @@ ns.SETS.HUNTER = {
 /petattack [harm,nodead]
 /startattack [harm,nodead]
 /cast [mod:shift] Wing Clip; Raptor Strike
-/cast [nomod,harm,nodead] Mongoose Bite]]),
-        M("Aspect", "Hawk; Shift for Cheetah, Ctrl for Monkey",
+/cast [nomod,harm,nodead] Mongoose Bite]]), {
+            shift = { name = "Wing Clip", desc = "Wing Clip to slow an enemy next to you" } }),
+        Pad(M("Aspect", "Hawk; Shift for Cheetah, Ctrl for Monkey",
           "Uses Aspect of the Hawk. Hold Shift for Aspect of the Cheetah (level 20) or Ctrl for Aspect of the Monkey.",
           { "Aspect of the Hawk" }, [[
 #showtooltip
-/cast [mod:ctrl] Aspect of the Monkey; [mod:shift] Aspect of the Cheetah; Aspect of the Hawk]]),
+/cast [mod:ctrl] Aspect of the Monkey; [mod:shift] Aspect of the Cheetah; Aspect of the Hawk]]), {
+            shift = { name = "Cheetah", desc = "Aspect of the Cheetah, to run faster" },
+            ctrl = { name = "Monkey", desc = "Aspect of the Monkey, to dodge more" } }),
         M("Lacerate", "Lacerate on mouseover or target",
           "Uses Lacerate on the enemy under your mouse, else your target: a bleed new for hunters in Forever, trained at level 30, that does its damage over 21 seconds. It needs a melee weapon and melee range.",
           { "Lacerate" }, [[

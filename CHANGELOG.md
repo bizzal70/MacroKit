@@ -1,5 +1,11 @@
 # MacroKit
 
+## 0.31.0
+
+- MacroKit looks after its macros by itself. Macros it made whose record was lost (an older save, another PC) are known by their text and brought up to date again; macros you wrote are never touched. Its own old macros it no longer offers are removed when they are on none of your bars or keys (one still on a bar gets a chat line).
+- Hunters: Hunter Rotation, the whole levelling rotation on one button: sends the pet in, then Hunter's Mark, Serpent Sting and Arcane Shot whenever it is ready, Auto Shot once the fight has begun (so the pet gets there first) and Raptor Strike up close. Mark, Sting and Arcane Shot are now only added when you ask, which keeps slots free.
+- Controller versions have plain names: Pet Back and Pet Stay (Pet Back only calls the pet back), Wing Clip, Cheetah, Monkey, Frost Trap and Explosive Trap, instead of Pet Attack 2 and so on. Ones you already have are renamed in place on your bars.
+
 ## 0.30.1
 
 - A macro you remove stays removed: the window lists it apart under "You removed", no longer counts it as ready to add, and Add all ready leaves it out. Its own Add button still brings it back.

@@ -56,7 +56,7 @@ for class, set in pairs(ns.SETS) do
     Each(set.shared)
     for _, list in pairs(set.specs or {}) do Each(list) end
 end
-check(count == 98, "98 attack macros start auto-attack (" .. count .. ")")
+check(count == 99, "99 attack macros start auto-attack (" .. count .. ")")
 -- 0.30.0: Melee works at any distance and sends the pet in (it took in
 -- 0.29.0's Shot or Stab, which only copied it).
 local melee = Find("HUNTER", "Melee")
@@ -129,6 +129,18 @@ CreateMacro("Arcane Shot", 1, shot080, true)
 ns.char.made["Arcane Shot"] = true
 ns.UpgradeMacros()
 check(BodyOf("Arcane Shot") == arcane.body, "a hunter macro from 0.8.0 is switched from !Auto Shot to /startattack")
+-- 0.31.0: MacroKit's own macros whose record was lost are known by their
+-- text (today's or an earlier version's) and brought up to date; one the
+-- player wrote under the same name is left alone.
+CreateMacro("Melee", 1, "#showtooltip\n/startattack\n/cast [mod:shift] Wing Clip; Raptor Strike\n", true)
+CreateMacro("Mark", 1, "/cast Hunter's Mark\n/say mine", true)
+ns.char.made.Melee, ns.char.made.Mark, ns.char.written.Melee = nil, nil, nil
+ns.UpgradeMacros()
+check(BodyOf("Melee") == Find("HUNTER", "Melee").body and ns.char.made.Melee, "an old Melee with no record is known as MacroKit's and brought up to date")
+check(BodyOf("Mark") == "/cast Hunter's Mark\n/say mine" and not ns.char.made.Mark, "a Mark the player wrote is left alone")
+ns.char.renamed = { ["Call Pet"] = "Call Magnus" }
+check(ns.IsOldBody("Pet", (Find("HUNTER", "Pet").body:gsub("Call Pet", "Call Magnus"))), "with Call Pet spelled as this character's Call Magnus, it is still known")
+ns.char.renamed = {}
 CLASS = "PALADIN"
 
 -- 0.10.x shot the wand from caster macros; 0.10.2 took that out again (it
@@ -229,3 +241,22 @@ local fill = Find("WARRIOR", "Tank Fill")
 check(fill and fill.manual and #fill.name <= 16 and #fill.body <= 255, "Tank Fill is offered, not added by itself")
 check(Has(fill.body, "/startattack [harm,nodead]") and Has(fill.body, "/cast [nostance:2] Defensive Stance; Sunder Armor")
     and not Has(fill.body, "Revenge"), "Tank Fill: Sunder Armor in Defensive Stance, no Revenge line to block it")
+
+-- OldBodies.lua knows every body this version gives, so the next version
+-- can still tell them from the player's own (run tools/old_bodies.py after
+-- changing a macro).
+do
+    local missing = {}
+    for _, set in pairs(ns.SETS) do
+        local lists = { set.shared or {} }
+        for _, list in pairs(set.specs or {}) do lists[#lists + 1] = list end
+        for _, list in ipairs(lists) do
+            for _, macro in ipairs(list) do
+                if not macro.extra and type(macro.body) == "string" and not ns.IsOldBody(macro.name, macro.body) then
+                    missing[#missing + 1] = macro.name
+                end
+            end
+        end
+    end
+    check(#missing == 0, "OldBodies.lua knows every macro body (run python tools/old_bodies.py): " .. table.concat(missing, ", "))
+end

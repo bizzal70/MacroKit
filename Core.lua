@@ -104,6 +104,16 @@ local function PadVersion(macro, mod, number)
     local name = macro.name
     if #name + 2 > MAX_NAME then name = name:sub(1, MAX_NAME - 2):gsub("%s+$", "") end
     name = name .. " " .. number
+    -- 0.31.0: a version can have a name of its own ("Pet Back", not "Pet
+    -- Attack 2"), and its own text when the held one is clumsy. The old
+    -- numbered name is kept so a macro made under it is renamed.
+    local own = type(macro.pad) == "table" and macro.pad[mod] or nil
+    local oldName
+    if own then
+        oldName = name
+        name = own.name or name
+        held = own.body or held
+    end
     -- Its spells: what its /cast lines cast, so it is only offered once
     -- they are learned (Trap 2 waits for Frost Trap).
     local spells, seen = {}, {}
@@ -122,15 +132,17 @@ local function PadVersion(macro, mod, number)
     -- Nothing cast (Pet Attack): offered alongside the macro itself.
     local gate = false
     if #spells == 0 then
-        gate = macro.gate or false
+        -- (A text of its own that casts nothing, like Pet Back's.)
+        gate = macro.gate or (own and own.body and true) or false
         for _, spell in ipairs(macro.spells or {}) do spells[#spells + 1] = spell end
     end
     local word = MOD_WORDS[mod]
     return {
         name = name,
-        desc = macro.name .. "'s " .. word .. " choice, on a button of its own",
-        how = "For a controller, which can't hold " .. word .. " in Forever: this does what " .. macro.name
-            .. " does with " .. word .. " held. Put it on a button next to " .. macro.name .. ".",
+        oldName = oldName,
+        desc = own and own.desc or (macro.name .. "'s " .. word .. " choice, on a button of its own"),
+        how = own and own.how or ("For a controller, which can't hold " .. word .. " in Forever: this does what " .. macro.name
+            .. " does with " .. word .. " held. Put it on a button next to " .. macro.name .. "."),
         spells = spells,
         gate = gate,
         icon = macro.icon,
@@ -1061,12 +1073,84 @@ local function Clean(body)
     return ((body or ""):gsub("\r", ""):gsub("%s+$", ""))
 end
 
+-- The same fingerprint as tools/old_bodies.py (djb2 under 2^32).
+local function Fingerprint(text)
+    local h = 5381
+    for i = 1, #text do h = (h * 33 + text:byte(i)) % 4294967296 end
+    return h
+end
+
+-- Whether a macro's text is one an earlier MacroKit gave it (OldBodies.lua),
+-- with spell names put back the way Data.lua spells them (Call Magnus is
+-- Call Pet there).
+function ns.IsOldBody(name, current)
+    local prints = ns.OLD_BODIES and ns.OLD_BODIES[name]
+    if type(prints) ~= "table" or type(current) ~= "string" then return false end
+    local text = Clean(current)
+    for from, to in pairs(ns.char and ns.char.renamed or {}) do
+        if type(from) == "string" and type(to) == "string" and to ~= "" then
+            local plain = to:gsub("(%W)", "%%%1")
+            text = text:gsub(plain, (from:gsub("%%", "%%%%")))
+        end
+    end
+    local want = Fingerprint(text)
+    for _, p in ipairs(prints) do
+        if p == want then return true end
+    end
+    return false
+end
+
 local function Before080(body)
     local kept = {}
     for line in (Clean(body) .. "\n"):gmatch("(.-)\n") do
         if not ADDED_LINES[line] then kept[#kept + 1] = line end
     end
     return table.concat(kept, "\n")
+end
+
+-- 0.31.0: MacroKit's own macros it no longer offers (Shot or Stab, folded
+-- into Melee in 0.30.0), known by the text an earlier version gave them, are
+-- removed by themselves when they're on none of your bars. One still on a
+-- bar is left for you (the window lists it to remove). Macros you wrote, and
+-- macros for this class's other specs, are never touched here.
+function ns.TidyRetired()
+    if InCombatLockdown() or not ns.char or type(DeleteMacro) ~= "function" then return {} end
+    local set = ns.SETS[(ns.ClassAndSpec())]
+    if not set then return {} end
+    local current = { [BUFF_NAME] = true }
+    local function Note(list)
+        for _, macro in ipairs(list or {}) do
+            current[macro.name] = true
+            if macro.oldName then current[macro.oldName] = true end
+        end
+    end
+    Note(set.shared)
+    for _, list in pairs(set.specs or {}) do Note(list) end
+    local onBars = ns.MacrosOnBars and ns.MacrosOnBars() or {}
+    local first = (MAX_ACCOUNT_MACROS or 120) + 1
+    local found = {}
+    for index = first + (MAX_CHARACTER_MACROS or 18) - 1, first, -1 do
+        local ok, name, _, body = pcall(GetMacroInfo, index)
+        if ok and type(name) == "string" and not current[name] and ns.IsOldBody(name, body) then
+            local okKey, key = pcall(GetBindingKey, "MACRO " .. name)
+            if onBars[name] or (okKey and key) then
+                ns.retiredOnBars = ns.retiredOnBars or {}
+                if not ns.retiredOnBars[name] then
+                    ns.Print(name .. " is an old MacroKit macro it no longer offers. Take it off your bar and MacroKit removes it; /macrokit shows what replaced it.")
+                end
+                ns.retiredOnBars[name] = true
+            elseif pcall(DeleteMacro, index) then
+                ns.char.made[name], ns.char.written[name] = nil, nil
+                found[#found + 1] = name
+            end
+        end
+    end
+    table.sort(found)
+    if #found > 0 then
+        ns.Print("Removed " .. #found .. " old MacroKit macro" .. (#found > 1 and "s" or "") .. " that " .. (#found > 1 and "are" or "is")
+            .. " no longer part of it and on none of your bars: " .. table.concat(found, ", ") .. ".")
+    end
+    return found
 end
 
 -- Brings the macros MacroKit added up to date with this version's Data.lua,
@@ -1088,14 +1172,41 @@ function ns.UpgradeMacros(refresh)
     local set = ns.SETS[class]
     if not set then return {} end
     local updated = {}
+    -- Controller versions made under their old numbered name get their own
+    -- name; the macro keeps its place on your bars.
+    local function Rename(macro)
+        local old = macro.oldName
+        if not old or not ns.char.made[old] then return end
+        local okOld, index = pcall(GetMacroIndexByName, old)
+        local okNew, taken = pcall(GetMacroIndexByName, macro.name)
+        if not okOld or type(index) ~= "number" or index == 0 or not okNew or (type(taken) == "number" and taken ~= 0) then return end
+        if pcall(EditMacro, index, macro.name) then
+            ns.char.made[macro.name], ns.char.made[old] = true, nil
+            ns.char.written[macro.name], ns.char.written[old] = ns.char.written[old], nil
+            updated[#updated + 1] = old .. " (now " .. macro.name .. ")"
+        end
+    end
+    for _, macro in ipairs(set.shared or {}) do Rename(macro) end
+    for _, list in pairs(set.specs or {}) do
+        for _, macro in ipairs(list) do Rename(macro) end
+    end
     local function Check(macro)
-        if not ns.char.made[macro.name] then return end
         local okIndex, index = pcall(GetMacroIndexByName, macro.name)
         if not okIndex or type(index) ~= "number" or index == 0 then return end
         local okInfo, _, _, current = pcall(GetMacroInfo, index)
         if not okInfo or type(current) ~= "string" then return end
         local body = ns.BodyFor(macro)       -- with spell names as this character's spellbook has them
         local wanted = Clean(body)
+        -- 0.31.0: a macro of MacroKit's whose record was lost (an older
+        -- save, another PC) is known by its text: today's, or one an earlier
+        -- version gave it. Taken back, so it improves again; one you wrote
+        -- yourself matches neither and is left alone.
+        if not ns.char.made[macro.name] then
+            if Clean(current) ~= wanted and not ns.IsOldBody(macro.name, current) then return end
+            ns.char.made[macro.name] = true
+            ns.char.written[macro.name] = current
+            ns.adopted = (ns.adopted or 0) + 1
+        end
         if Clean(current) == wanted then
             -- Already current: remembered as what MacroKit wrote (macros
             -- added before 0.11.8 have no record until now).
@@ -1131,6 +1242,7 @@ function ns.UpgradeMacros(refresh)
         ns.Print("Brought " .. #updated .. " of your MacroKit macros up to date with this version: "
             .. table.concat(updated, ", ") .. ".")
     end
+    ns.TidyRetired()
     return updated
 end
 
