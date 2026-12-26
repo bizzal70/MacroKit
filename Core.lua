@@ -985,8 +985,9 @@ function ns.Install(quiet, auto)
     if auto then free = free - RESERVE end
     for _, macro in ipairs(list) do
         local missing = MissingSpell(macro)
-        if macro.extra or (auto and (macro.manual or ns.char.skipped[macro.name])) then
-            -- Only added when asked (a controller version, one at a time).
+        if macro.extra or ns.char.skipped[macro.name] or (auto and macro.manual) then
+            -- Only added when asked, one at a time: a controller version, or
+            -- one you removed (Add all and adding by itself leave it out).
         elseif Exists(macro.name) then
             kept[#kept + 1] = macro.name
         elseif missing then

@@ -136,6 +136,12 @@ Click(details.second)
 check(Has("Holy Strike") and details.second.label.__text == "Press again", "Remove in the details asks for a second press")
 Click(details.second)
 check(not Has("Holy Strike") and ns.char.skipped["Holy Strike"], "and then removes just that one")
+check(Heads() == "Ready to add (4), In your macros (1), You removed (1), Not learned yet (8)",
+    "a removed macro is listed apart, not counted as ready to add: " .. Heads())
+check(RowFor("Holy Strike").status.__text:find("Removed", 1, true) and RowFor("Holy Strike").add.label.__text == "Add",
+    "its row says Removed and still has Add")
+local readyBefore = parts.addAll.label.__text
+check(not readyBefore:find("(6)", 1, true), "Add all doesn't count it: " .. readyBefore)
 Click(RowFor("Holy Strike").add)
 check(Has("Holy Strike") and not ns.char.skipped["Holy Strike"], "adding it again is fine")
 

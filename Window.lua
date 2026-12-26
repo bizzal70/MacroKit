@@ -131,7 +131,11 @@ local function ShowDetails(macro)
     local onBars = ns.MacrosOnBars and ns.MacrosOnBars() or {}
     local where, missing = Where(macro, onBars)
     local info = { icon = Icon(macro), name = macro.name, how = macro.how or macro.desc, body = BodyOf(macro) }
-    if where == "ready" then
+    if where == "ready" and ns.char.skipped[macro.name] then
+        info.status = L.Paint(L.GREY, "You removed this one")
+        info.first = { text = "Add", active = not inCombat, onClick = function() ns.AddOne(macro) end }
+        info.note = "MacroKit won't add it back by itself, and Add all leaves it out. Add brings it back."
+    elseif where == "ready" then
         info.status = L.Paint(L.GOLD, "Ready to add")
         info.first = { text = "Add", active = not inCombat, onClick = function() ns.AddOne(macro) end }
         info.note = "Casts your highest rank: in Forever a spell on a bar stays at the rank you put there, a macro moves up as you train."
@@ -241,7 +245,7 @@ local function Fill(row, macro, onBars, inCombat)
     row.tag:SetText(ns.char.fresh[macro.name] and "|cffff5050New|r" or "")
     row.mode = nil
     if where == "ready" then
-        row.status:SetText("")
+        row.status:SetText(ns.char.skipped[macro.name] and L.Paint(L.GREY, "Removed") or "")
         row.mode = "add"
         row.add:SetLabel("Add")
         row.add:Show()
@@ -285,7 +289,7 @@ function Refresh()
 
     -- Sort into the three headings.
     local onBars = ns.MacrosOnBars and ns.MacrosOnBars() or {}
-    local ready, have, later, pad, bars = {}, {}, {}, {}, 0
+    local ready, have, later, pad, removed, bars = {}, {}, {}, {}, {}, 0
     local showPad = ns.PadVersionsShown()
     for _, macro in ipairs(macros or {}) do
         local where = Where(macro, onBars)
@@ -293,6 +297,10 @@ function Refresh()
             -- A controller version not added: listed on its own, only when
             -- it can be added.
             if showPad and where == "ready" then pad[#pad + 1] = macro end
+        elseif where == "ready" and ns.char.skipped[macro.name] then
+            -- One you removed: listed apart, not counted as ready, and left
+            -- out of Add all, so cleaning up stays cleaned up.
+            removed[#removed + 1] = macro
         elseif where == "ready" then ready[#ready + 1] = macro
         elseif where == "needs" then later[#later + 1] = macro
         else
@@ -313,6 +321,7 @@ function Refresh()
     Section("Ready to add", ready)
     Section("In your macros", have)
     Section("Controller versions", pad)
+    Section("You removed", removed)
     Section("Not learned yet", later)
     local rows = list:Set(entries, function(row, macro) Fill(row, macro, onBars, inCombat) end)
     ns.rows = rows
@@ -353,7 +362,13 @@ function Refresh()
     elseif inCombat then
         L.SetNotice(window, "In a fight: macros can't be added or changed until it's over.")
     elseif full and #ready > 0 then
-        L.SetNotice(window, "Your character macro slots are full. Remove one to add another.")
+        -- Name the ones not on a bar: the first to go when making room.
+        local idle = {}
+        for _, macro in ipairs(have) do
+            if not onBars[macro.name] and ns.char.made[macro.name] and #idle < 4 then idle[#idle + 1] = macro.name end
+        end
+        L.SetNotice(window, "Your character macro slots are full. Remove one to add another"
+            .. (#idle > 0 and ("; not on your bars: " .. table.concat(idle, ", ") .. ".") or "."))
     elseif macros and hasSpecs and spec == nil and shown == "shared" then
         L.SetNotice(window, "Your spec shows once you learn a talent spell. Until then, pick yours in the Spec menu.",
             "Pick spec", OpenMenu, false)

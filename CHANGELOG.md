@@ -1,5 +1,10 @@
 # MacroKit
 
+## 0.30.1
+
+- A macro you remove stays removed: the window lists it apart under "You removed", no longer counts it as ready to add, and Add all ready leaves it out. Its own Add button still brings it back.
+- When your 18 character macro slots are full, the notice names the MacroKit macros that are not on your bars, the first ones to remove to make room.
+
 ## 0.30.0
 
 - Less bloat: Shot or Stab (new in 0.29.0) is gone, because Melee already did the same. Melee now also sends your pet in, and works at any distance: Auto Shot at range, your swing and Raptor Strike up close. A Melee macro MacroKit added is brought up to date by itself, unless you changed it. Delete Shot or Stab in the macro window (/macro) if you added it.
