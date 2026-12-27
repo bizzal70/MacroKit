@@ -531,8 +531,16 @@ function ns.RotationBody(recipe, learned, specID, base, hasWand)
         -- Nothing before or after the filler: just the filler.
         if fill and #steps == 0 and not finish then n = 1 end
         if fill then for _ = 1, n do list[#list + 1] = fill end end
-        if finish and fill then list[#list + 1] = finish end
+        if finish and fill then
+            list[#list + 1] = finish
+            for _ = 1, recipe.tail or 0 do list[#list + 1] = fill end
+        end
         if #list == 0 then return nil end
+        -- The same spell over and over (a level 3 shaman's Lightning
+        -- Bolts): one /cast is the same and reads better.
+        local same = true
+        for _, x in ipairs(list) do if x ~= list[1] then same = false end end
+        if same and not stall then list = { list[1] } end
         if stall then list[#list + 1] = "null" end
         if #list == 1 then return "/cast [" .. conds .. "] " .. list[1] end
         return "/castsequence [" .. conds .. "] reset=combat " .. table.concat(list, ", ")
@@ -1215,7 +1223,7 @@ function ns.Install(quiet, auto)
     end
     if #added > 0 then
         ns.RefreshWindow()
-        ns.Print("Added " .. #added .. " macros: " .. table.concat(added, ", ") .. ". Put them on your bars with To bar in /macrokit, or drag them.")
+        ns.Print("Added " .. #added .. (#added == 1 and " macro: " or " macros: ") .. table.concat(added, ", ") .. (#added == 1 and ". Put it" or ". Put them") .. " on your bars with To bar in /macrokit, or drag them.")
     elseif not quiet then
         ns.Print("No new macros to add.")
     end
@@ -1223,7 +1231,9 @@ function ns.Install(quiet, auto)
     if #kept > 0 and not quiet then
         ns.Print("Already have: " .. table.concat(kept, ", ") .. ".")
     end
-    if #unknown > 0 then
+    -- After adding by itself (a level or training), the not-yet list is
+    -- left out: it was the same long list each time.
+    if #unknown > 0 and not (quiet and #added > 0) then
         ns.Print("Not added yet, spell not known: " .. table.concat(unknown, ", ") .. ". They are ready once you learn the spell.")
     end
     if #noRoom > 0 then
@@ -1349,7 +1359,7 @@ function ns.UpgradeMacros(refresh)
     local class = ns.ClassAndSpec()
     local set = ns.SETS[class]
     if not set then return {} end
-    local updated = {}
+    local updated, rewritten = {}, {}
     -- Controller versions made under their old numbered name get their own
     -- name; the macro keeps its place on your bars.
     local function Rename(macro)
@@ -1405,7 +1415,16 @@ function ns.UpgradeMacros(refresh)
         local untouched = (written and Clean(current) == Clean(written)) or Before080(current) == Before080(wanted)
         if untouched and pcall(EditMacro, index, nil, nil, body) then
             ns.char.written[macro.name] = body
-            updated[#updated + 1] = macro.name
+            if macro.rotation then rewritten[#rewritten + 1] = macro.name else updated[#updated + 1] = macro.name end
+        elseif untouched and not (InCombatLockdown and InCombatLockdown()) then
+            ns.Print("Couldn't rewrite " .. macro.name .. " just now. MacroKit tries again after your next level, training or /reload.")
+        elseif macro.rotation and Clean(current) ~= Clean(body) and not (ns.char.editedNoted or {})[macro.name] then
+            -- Told once: a rotation the player changed falls behind as they
+            -- level, silently otherwise.
+            ns.char.editedNoted = ns.char.editedNoted or {}
+            ns.char.editedNoted[macro.name] = true
+            ns.Print("You changed " .. macro.name .. " yourself, so MacroKit leaves it as it is and stops rewriting it as you level. To get the updates again, delete it in /macro and add it again in /macrokit.")
+            if refresh then pcall(EditMacro, index, nil, nil, current) end
         elseif refresh and pcall(EditMacro, index, nil, nil, current) then
             -- One you changed yourself: saved again exactly as you wrote it.
             ns.refreshed = ns.refreshed + 1
@@ -1416,6 +1435,9 @@ function ns.UpgradeMacros(refresh)
         for _, macro in ipairs(list) do Check(macro) end
     end
     table.sort(updated)
+    if #rewritten > 0 then
+        ns.Print("Rewrote " .. table.concat(rewritten, ", ") .. " for the spells you know now.")
+    end
     if #updated > 0 then
         ns.Print("Brought " .. #updated .. " of your MacroKit macros up to date with this version: "
             .. table.concat(updated, ", ") .. ".")

@@ -232,14 +232,14 @@ ns.SETS.PALADIN = {
             -- after its first step, so the seal went up twice (the author's
             -- Ret test, 2026-12-05).
             { name = "Prot Rotation", desc = "Your whole tanking rotation: keep pressing it",
-          how = "Press it again and again through the fight. It targets the nearest enemy if you have none, starts attacking, uses Holy Shield and Judgement whenever they are ready (Judgement with Seal of Fury also taunts), and goes round Seal of Fury, Holy Strike and Consecration, putting the seal up again before its 30 seconds run out. It starts over after each fight. Holy Shield joins in once you have it (a talent from level 30). Holy Shield and Seal of Fury's absorb need a shield.",
+          how = "Press it again and again through the fight. It targets the nearest enemy if you have none, starts attacking, uses Holy Shield and Judgement whenever they are ready (Judgement with Seal of Fury also taunts), and goes round Seal of Fury, Holy Strike and Consecration, putting the seal up again before its 30 seconds run out. It starts over after each fight, and only moves on once the fight has begun. Holy Shield joins in once you have it (a talent from level 30). Holy Shield and Seal of Fury's absorb need a shield.",
           spells = { "Seal of Fury", "Holy Strike", "Consecration", "Judgement" }, body = [[
 #showtooltip
 /targetenemy [noharm][dead]
 /startattack [harm,nodead]
 /castsequence [harm,nodead,combat] reset=combat Seal of Fury, Holy Strike, Consecration, Holy Strike, Consecration
-/cast [harm,nodead] Holy Shield
-/cast [harm,nodead] Judgement]] },
+/cast [harm,nodead] Judgement
+/cast [harm,nodead] Holy Shield]] },
 
             { name = "Bulwark", desc = "Templar's Bulwark: a big absorb shield on you",
           how = "Uses Templar's Bulwark: a shield on you that absorbs damage equal to your maximum health for 8 seconds. It gives Forbearance, like Divine Shield.",
@@ -329,7 +329,7 @@ ns.SETS.PRIEST = {
         -- 2026: 15 of 15 fights SW: Pain, Mind Blast, then the wand, 0
         -- deaths). Smite stands in for the wand when none is equipped.
         Rot("Priest Rotation", "Your whole levelling rotation: keep pressing it",
-          "Press it again and again through the fight. It targets the nearest enemy if you have none. Then: Shadow Word: Pain, Mind Blast, and your wand to finish the enemy off, which saves mana (with no wand equipped, Smite instead). Pressing it while the wand shoots doesn't stop the wand. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          "Press it again and again through the fight. It targets the nearest enemy if you have none. Then: Shadow Word: Pain, Mind Blast, and your wand to finish the enemy off, which saves mana (with no wand equipped, Smite instead). Pressing it while the wand shoots doesn't stop the wand; after a dozen presses it goes round again from Shadow Word: Pain. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Smite" }, {
             head = { "/targetenemy [noharm][dead]" },
             opener = { "Shadow Word: Pain", "Mind Blast" },
@@ -510,12 +510,20 @@ ns.SETS.PRIEST = {
 ns.SETS.SHAMAN = {
     shared = {
         Rot("Shaman Rotation", "Your whole levelling rotation: keep pressing it",
-          "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. It pulls with Lightning Bolt, then Flame Shock, then uses Stormstrike and Earth Shock whenever they're ready while you fight in melee (Elemental: Lightning Bolt between them). It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. It goes round Flame Shock, Stormstrike (Enhancement), two Lightning Bolts, Earth Shock and two more Lightning Bolts, one spell a press, so each shock is ready when its turn comes. Before Flame Shock it pulls with Lightning Bolt. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Lightning Bolt" }, {
+            -- 0.32.4: one sequence, no stop. 0.32.0's "Lightning Bolt, Flame
+            -- Shock, null" then Earth Shock showed a red question mark after
+            -- the pull, and in Forever a /cast that fails (Earth Shock
+            -- cooling down) stops the rest of the macro. Bizzol's own
+            -- presses at level 10 were Lightning Bolt, Lightning Bolt, Earth
+            -- Shock (26 Dec 2026): the same round.
             head = { "/targetenemy [noharm][dead]", "/startattack [harm,nodead]" },
-            opener = { "Lightning Bolt", "Flame Shock" }, stall = true,
-            after = { "/cast [harm,nodead] Stormstrike", "/cast [harm,nodead] Earth Shock",
-                { "/cast [harm,nodead] Lightning Bolt", spec = 262 } },
+            -- tail: two more Bolts after Earth Shock, so going round again
+            -- Flame Shock isn't one cast after it (the shocks share a
+            -- cooldown).
+            opener = { "Flame Shock", "Stormstrike" },
+            filler = "Lightning Bolt", repeats = 2, finish = "Earth Shock", tail = 2,
           }),
         M("Lightning Bolt", "Lightning Bolt on mouseover or target",
           "Casts Lightning Bolt, the shaman's first attack spell, on the enemy under your mouse, else your target. If you have no enemy targeted, it targets the nearest one first, so one button starts a fight (handy on a controller).",
@@ -819,7 +827,7 @@ ns.SETS.DRUID = {
 ns.SETS.WARRIOR = {
     shared = {
         Rot("Warrior Rotation", "Your whole levelling rotation: keep pressing it",
-          "Press it again and again through the fight. Before a pull it takes Battle Stance and Charges the nearest enemy. Then it goes round Rend and Heroic Strike, with Mortal Strike or Bloodthirst, Overpower and Victory Rush whenever they're ready. Protection: once the fight starts it takes Defensive Stance and goes round Shield Block, Revenge (the block lights it up) and Sunder Armor, with Bloodrage when it's ready. The button shows the spell it will use next. It only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          "Press it again and again through the fight. Before a pull it takes Battle Stance and Charges the nearest enemy. Then it goes round Rend and two Heroic Strikes, one spell a press, with Mortal Strike or Bloodthirst whenever it's ready (Overpower and Victory Rush stay on their own buttons: they only light up now and then). Protection: once the fight starts it takes Defensive Stance and goes round Shield Block, Revenge (the block lights it up; you need a shield) and Sunder Armor, with Shield Slam from level 40 and Bloodrage while there's room. The button shows the spell it will use next. It only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Heroic Strike" }, {
             -- 0.32.3: in Forever a /cast that fails with an error (Revenge
             -- cooling down or not lit up, Overpower without a dodge) stops
@@ -827,12 +835,18 @@ ns.SETS.WARRIOR = {
             -- and Revenge in front, never cast Sunder Armor or Thunder Clap
             -- (26 Dec 2026). So each press tries one spell of a sequence,
             -- like Ret Rotation, and the others come after it.
+            -- Battle Stance only before a pull, so a Fury warrior isn't
+            -- pulled out of Berserker Stance mid-fight.
             head = { "/targetenemy [noharm][dead]", "/startattack [harm]",
-                "/cast [nostance:1] Battle Stance; [nocombat] Charge" },
+                "/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge" },
             -- Rend, then Heroic Strike on the next swings (off the global
             -- cooldown, so the lines after it still get their turn).
             opener = { "Rend" }, filler = "Heroic Strike", repeats = 2, cond = "harm",
-            after = { "/cast Mortal Strike; Bloodthirst", "/cast Overpower", "/cast Victory Rush" },
+            -- Only one line after the sequence: it runs when a Heroic Strike
+            -- (off the global cooldown) was queued, and a line that fails
+            -- stops the ones after it, so Overpower and Victory Rush there
+            -- would almost never go off (review, 26 Dec 2026).
+            after = { "/cast Mortal Strike; Bloodthirst" },
             bySpec = { [73] = {
                 -- Battle Stance and Charge to pull, Defensive Stance once in
                 -- the fight (stances are off the global cooldown in Forever),
@@ -852,14 +866,15 @@ ns.SETS.WARRIOR = {
 #showtooltip
 /startattack [harm,nodead]
 /cast [stance:1] Charge; [stance:3] Intercept; Battle Stance]]),
-        -- Victory Rush and Rend: offered, not added by itself since 0.32.0
-        -- (Warrior Rotation uses both, and Protection has 18 already).
-        Manual(M("Victory Rush", "Victory Rush after a kill",
+        -- Rend: offered, not added by itself since 0.32.0 (Warrior Rotation
+        -- uses it). Victory Rush added by itself again since 0.32.4: the
+        -- rotation no longer has room for it.
+        M("Victory Rush", "Victory Rush after a kill",
           "Uses Victory Rush, new in Forever: after you kill an enemy worth experience you have 20 seconds to use it for damage and a 10% heal. It needs no stance and no Rage.",
           { "Victory Rush" }, [[
 #showtooltip Victory Rush
 /startattack [harm,nodead]
-/cast Victory Rush]])),
+/cast Victory Rush]]),
         M("Strike", "Heroic Strike; Shift for Cleave",
           "Your first attack button, from level 1: with no enemy targeted it targets the nearest one, starts your auto-attack and queues Heroic Strike on your next swing. Hold Shift for Cleave instead (level 20), which hits two enemies.",
           { "Heroic Strike" }, [[
@@ -1049,10 +1064,12 @@ ns.SETS.WARRIOR = {
 ns.SETS.ROGUE = {
     shared = {
         Rot("Rogue Rotation", "Your whole levelling rotation: keep pressing it",
-          "Press it again and again through the fight. It targets the nearest enemy if you have none. From Stealth it opens with Cheap Shot; then four Sinister Strikes (Mutilate, Hemorrhage or Ghostly Strike once your talents give them) build combo points and Eviscerate spends them. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          "Press it again and again through the fight. It targets the nearest enemy if you have none. From Stealth it opens with Cheap Shot; then four Sinister Strikes (Hemorrhage instead once your talents give it) build combo points and Eviscerate spends them. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Sinister Strike" }, {
             head = { "/targetenemy [noharm][dead]", "/startattack [nostealth,harm,nodead]", "/cast [stealth,harm,nodead] Cheap Shot" },
-            filler = { "Mutilate", "Hemorrhage", "Ghostly Strike", "Sinister Strike" }, repeats = 4, finish = "Eviscerate",
+            -- Not Ghostly Strike (a long cooldown: the round would wait on
+            -- it) or Mutilate (two daggers, two combo points a press).
+            filler = { "Hemorrhage", "Sinister Strike" }, repeats = 4, finish = "Eviscerate",
             cond = "nostealth,harm,nodead",
           }),
         -- Offered, not added by itself since 0.32.0 (Rogue Rotation opens and
@@ -1585,7 +1602,7 @@ ns.SETS.MAGE = {
 ns.SETS.WARLOCK = {
     shared = {
         Rot("Lock Rotation", "Your whole levelling rotation: keep pressing it",
-          "Press it again and again through the fight. It targets the nearest enemy if you have none and sends your pet in. Then: Corruption (Immolate before you learn it) and Bane of Agony, then your wand to finish the enemy off while they tick, which saves mana (with no wand equipped, Shadow Bolt instead). Pressing it while the wand shoots doesn't stop the wand. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          "Press it again and again through the fight. It targets the nearest enemy if you have none and sends your pet in. Then: Corruption (Immolate before you learn it) and Bane of Agony, then your wand to finish the enemy off while they tick, which saves mana (with no wand equipped, Shadow Bolt instead). Pressing it while the wand shoots doesn't stop the wand; after a dozen presses it goes round again from Corruption. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Shadow Bolt" }, {
             head = { "/targetenemy [noharm][dead]", "/petattack [harm,nodead]" },
             opener = { { "Corruption", "Immolate" }, "Bane of Agony" },

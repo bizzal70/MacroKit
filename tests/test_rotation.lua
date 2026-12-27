@@ -55,16 +55,17 @@ check(Has(b, "reset=combat Immolate, Shadow Bolt") and Has(b, "/petattack [harm,
 b = ns.RotationBody(lock, Knows("Shadow Bolt", "Immolate", "Corruption", "Bane of Agony", "Shoot"), nil, nil, true)
 check(Has(b, "reset=combat Corruption, Bane of Agony, !Shoot, !Shoot") and not Has(b, "Immolate"), "Corruption takes Immolate's place, then Agony and the wand, which pressing on leaves be")
 
--- The shaman: pull, then melee spells; the sequence stops after the pull.
+-- The shaman: one round, Lightning Bolt to pull, shocks far apart, no stop.
 local shaman = Find("SHAMAN", "Shaman Rotation").rotation
+b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock"), 263)
+check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm,nodead]\n"
+    .. "/castsequence [harm,nodead] reset=combat Lightning Bolt, Lightning Bolt, Earth Shock, Lightning Bolt, Lightning Bolt",
+    "level 10 (Bizzol): Lightning Bolts, then Earth Shock, one sequence: " .. b)
 b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock"), 263)
-check(Has(b, "reset=combat Lightning Bolt, Flame Shock, null") and Has(b, "/cast [harm,nodead] Earth Shock")
-    and not Has(b, "Stormstrike") and not b:find("Earth Shock\n/cast [harm,nodead] Lightning Bolt", 1, true),
-    "level 10 Enhancement: Bolt, Flame Shock, then Earth Shock; no Stormstrike before the talent")
+check(Has(b, "reset=combat Flame Shock, Lightning Bolt, Lightning Bolt, Earth Shock, Lightning Bolt, Lightning Bolt") and not Has(b, "null")
+    and not b:find("\n/cast "), "with Flame Shock: the two shocks two Bolts apart, nothing after the sequence")
 b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock", "Stormstrike"), 263)
-check(Has(b, "/cast [harm,nodead] Stormstrike\n/cast [harm,nodead] Earth Shock"), "with the talent, Stormstrike comes first")
-b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock"), 262)
-check(b:find("/cast %[harm,nodead%] Lightning Bolt$") ~= nil, "Elemental casts Lightning Bolt between shocks")
+check(Has(b, "Flame Shock, Stormstrike, Lightning Bolt") and #b <= 255, "Stormstrike joins the round")
 b = ns.RotationBody(shaman, Knows("Lightning Bolt"), nil)
 check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm,nodead]\n/cast [harm,nodead] Lightning Bolt", "level 1: just Lightning Bolt (" .. b .. ")")
 
@@ -73,9 +74,12 @@ local warrior = Find("WARRIOR", "Warrior Rotation").rotation
 local WARRIOR_19 = Knows("Heroic Strike", "Charge", "Rend", "Overpower", "Revenge", "Sunder Armor", "Battle Stance",
     "Defensive Stance", "Bloodrage", "Thunder Clap", "Shield Block", "Hamstring")
 b = ns.RotationBody(warrior, WARRIOR_19, 71)
-check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n/cast [nostance:1] Battle Stance; [nocombat] Charge\n"
-    .. "/castsequence [harm] reset=combat Rend, Heroic Strike, Heroic Strike\n/cast Overpower",
-    "Arms at 19: the sequence first, Overpower after it: " .. b)
+check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge\n"
+    .. "/castsequence [harm] reset=combat Rend, Heroic Strike, Heroic Strike",
+    "Arms at 19: Battle Stance only before a pull, then the sequence: " .. b)
+b = ns.RotationBody(warrior, Knows("Heroic Strike", "Charge", "Rend", "Battle Stance", "Mortal Strike", "Overpower", "Victory Rush"), 71)
+check(b:find("Heroic Strike\n/cast Mortal Strike$") ~= nil and not Has(b, "Overpower") and not Has(b, "Victory Rush"),
+    "Arms at 40: Mortal Strike after the sequence, nothing after it that a failure would stop: " .. b)
 b = ns.RotationBody(warrior, WARRIOR_19, 73)
 check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n"
     .. "/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [nostance:2] Defensive Stance\n"
@@ -92,14 +96,22 @@ check(#b <= 255 and Has(b, "Shield Block, Revenge, Shield Slam, Sunder Armor"), 
 b = ns.RotationBody(warrior, Knows("Charge", "Sunder Armor", "Battle Stance", "Defensive Stance"), 73)
 check(Has(b, "/cast [combat,harm] Sunder Armor"), "before Revenge and Shield Block: just Sunder Armor")
 b = ns.RotationBody(warrior, Knows("Heroic Strike", "Battle Stance"), nil)
-check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n/cast [nostance:1] Battle Stance\n/cast [harm] Heroic Strike", "level 1 warrior: " .. b)
+check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n/cast [nocombat,nostance:1] Battle Stance\n/cast [harm] Heroic Strike", "level 1 warrior: " .. b)
 b = ns.RotationBody(warrior, function() return true end, nil, true)
 check(#b <= 255, "static warrior body fits: " .. #b)
 b = ns.RotationBody(warrior, function() return true end, 73, true)
 check(#b <= 255, "everything-known Protection body fits: " .. #b)
 
-b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock"), 263)
-check(Has(b, "/castsequence [harm,nodead] reset=combat Lightning Bolt, null\n/cast [harm,nodead] Earth Shock"), "one pull spell and a line after it: still stops after the pull")
+-- No rotation keeps a "null" stop (a red question mark, and dead after it).
+for class, set in pairs(ns.SETS) do
+    for _, macro in ipairs(set.shared) do
+        if macro.rotation then
+            for _, spec in ipairs(set.order or {}) do
+                check(not ns.RotationBody(macro.rotation, function() return true end, spec):find("null"), class .. " " .. spec .. ": no null stop")
+            end
+        end
+    end
+end
 
 -- The rogue: talents swap the builder.
 local rogue = Find("ROGUE", "Rogue Rotation").rotation
@@ -134,12 +146,20 @@ ns.ForgetSpellbook()
 ns.UpgradeMacros(true)
 local now = MACROS[GetMacroIndexByName("Priest Rotation")].body
 check(Has(now, "Shadow Word: Pain, Mind Blast"), "learning Mind Blast writes it into the rotation: " .. now)
+local said = table.concat(PRINTED, " | ")
+check(said:find("Rewrote Priest Rotation for the spells you know now.", 1, true) and not said:find("up to date with this version", 1, true), "it says which rotation was rewritten, not 'brought up to date'")
 -- One the player changed is left alone.
 MACROS[GetMacroIndexByName("Priest Rotation")].body = "/cast Smite\n/say mine"
 Learn("Shoot")
 ns.ForgetSpellbook()
 ns.UpgradeMacros(true)
 check(MACROS[GetMacroIndexByName("Priest Rotation")].body == "/cast Smite\n/say mine", "a rotation you changed yourself is left alone")
+said = table.concat(PRINTED, " | ")
+local _, told = said:gsub("You changed Priest Rotation yourself", "")
+check(told == 1, "and you're told once that it no longer follows your level")
+ns.UpgradeMacros(true)
+_, told = table.concat(PRINTED, " | "):gsub("You changed Priest Rotation yourself", "")
+check(told == 1, "only once")
 -- Taking the wand off rewrites it with Smite (once the game says the slot changed).
 local w = ns.BodyFor(macro)
 MACROS[GetMacroIndexByName("Priest Rotation")].body = w
@@ -148,3 +168,27 @@ check(Has(w, "!Shoot"), "with the wand on: the wand")
 WAND_ON = false
 ns.UpgradeMacros()
 check(Has(MACROS[GetMacroIndexByName("Priest Rotation")].body, "Mind Blast, Smite"), "wand off: Smite, written by itself")
+
+-- Forever's rule (26 Dec 2026): a /cast that fails with an error stops the
+-- rest of the macro. So in every rotation, every spec, only pull and stance
+-- lines (which don't fail mid-fight) may come before the sequence.
+local BEFORE_OK = { ["Battle Stance"] = true, ["Defensive Stance"] = true, ["Charge"] = true, ["Cheap Shot"] = true }
+for class, set in pairs(ns.SETS) do
+    for _, macro in ipairs(set.shared) do
+        if macro.rotation then
+            for _, spec in ipairs(set.order or { 0 }) do
+                local body = ns.RotationBody(macro.rotation, function() return true end, spec)
+                local before = body:match("^(.-)/castsequence") or ""
+                for line in before:gmatch("[^\n]+") do
+                    local rest = line:match("^/cast%s+(.+)$")
+                    if rest then
+                        for clause in (rest .. ";"):gmatch("([^;]*);") do
+                            local spell = clause:gsub("%b[]", ""):match("^%s*!?(.-)%s*$")
+                            check(BEFORE_OK[spell], class .. " " .. macro.name .. " (" .. spec .. "): " .. spell .. " may fail, so it can't come before the sequence")
+                        end
+                    end
+                end
+            end
+        end
+    end
+end

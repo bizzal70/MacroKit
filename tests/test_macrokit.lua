@@ -88,7 +88,7 @@ Fire("LEARNED_SPELL_IN_SKILL_LINE")
 Fire("TRAINER_CLOSED")
 check(#AFTERS == 1, "the burst of events from learning a spell leads to one look, not several")
 RunAfters()
-check(Has("Quick Heal") and Said(before):find("Added 1 macros: Quick Heal", 1, true), "a macro whose spell was just learned is added and announced: " .. Said(before))
+check(Has("Quick Heal") and Said(before):find("Added 1 macro: Quick Heal. Put it", 1, true), "a macro whose spell was just learned is added and announced: " .. Said(before))
 
 -- Levelling up works the same way.
 Learn("Redemption")

@@ -1,6 +1,6 @@
 local addonName, ns = ...
 
--- The rotation macros (Ret Rotation, Prot Rotation) try Judgement and the
+-- The rotation macros (every "<Class> Rotation") try spells that aren't ready, and the
 -- like on every press, so the game says "Spell is not ready yet" on almost
 -- every one. That red text is cleared (other messages showing are put back): from every button while the option
 -- "Hide not-ready messages" is on (it starts on), else only from a press of

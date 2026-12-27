@@ -7,8 +7,8 @@ Adds ready-made macros for your class and talent spec to your macro list, and ke
 MacroKit adds macros to your character's own macro list (`/macro`, the character tab) as soon as your character knows the spells they use.
 
 - **It leaves room for your own macros.** Adding by itself always keeps 3 of your 18 character macro slots free, for macros you make and other addons' (such as GamepadMacros' heal macros), and says once which macros it held back. Add those from the window if you want them.
-- **One button for your whole rotation** (Priest, Warlock, Shaman, Warrior and Rogue Rotation, with Ret, Prot and Hunter Rotation): press it again and again through a fight. It's written with only the spells you know, for your spec (Stormstrike once your talents give it, Revenge for Protection), with your wand as the finisher when you wear one, and written again by itself each time you level, train or respec.
-- **One button for all your buffs:** the **Missing Buff** macro casts whatever the missing-buffs row would cast first; press it again for the next. Offered in every class's list, added only when you ask.
+- **One button for your whole rotation** (see [Rotation macros](#rotation-macros) below): press it again and again through a fight.
+- **One button for all your buffs:** the **Missing Buff** macro casts whatever the missing-buffs row would cast first; press it again for the next. With nothing missing (in a fight, say), it casts the buff that runs out first. Offered in every class's list, added only when you ask.
 
 - **It keeps up as you level.** When you level up, train at a trainer or learn a talent, it looks again straight away: macros you can now use are added (or, with automatic adding off, announced once in chat), the window updates, and a red badge on the minimap button counts what is new since you last opened the window. New macros are marked New in the window.
 - **It knows your spec from your talents.** Forever has talent trees rather than a specialization choice, so MacroKit reads how many points you have in each tree (the same way the game's own talent window does) and takes the tree with the most. Before your first talent point, pick your spec in the window's menu; MacroKit remembers it for that character.
@@ -44,11 +44,21 @@ With "Add new macros by themselves" ticked, step 2 is done for you. It starts of
 
 ### Shift and Ctrl on a controller
 
-Some macros do a second thing while Shift or Ctrl is held (Seal, Strike, Sap, Trap and more). In Forever a controller can't hold Shift or Ctrl for a macro: the game's controller layout uses the stick presses itself (L3 is auto-run). So each of these macros also comes as a **controller version**: **Seal 2** always does what Seal does with Shift held, **Trap 3** what Trap does with Ctrl held. With a controller on they're listed under *Controller versions* (or tick it in **Options**); add the ones you want and put each on a button next to the first.
+Some macros do a second thing while Shift or Ctrl is held (Seal, Strike, Sap, Trap and more). In Forever a controller can't hold Shift or Ctrl for a macro: the game's controller layout uses the stick presses itself (L3 is auto-run). So each of these macros also comes as a **controller version**: **Seal 2** always does what Seal does with Shift held, **Frost Trap** and **Explosive Trap** what Trap does with Shift or Ctrl held. With a controller on they're listed under *Controller versions* (or tick it in **Options**); add the ones you want and put each on a button next to the first.
 
 Once a macro is on your bar, hovering its button shows the spell's tooltip as usual, with MacroKit's explanation of what the macro does underneath. Turn that off with `/macrokit tooltips`.
 
 Playing with a controller, or on a handheld like the Legion Go or Steam Deck? The gamepad macros (heal yourself, use a quest item, save and wear gear, leave a group, emotes) are in their own addon, [GamepadMacros](https://www.curseforge.com/wow/addons/gamepadmacros).
+
+## Rotation macros
+
+One button per class that you press again and again through a fight: **Priest**, **Lock** (Warlock), **Shaman**, **Warrior** and **Rogue Rotation**, plus **Ret** and **Prot Rotation** (paladin) and **Hunter Rotation**.
+
+- **Each press uses one spell of a round**, the way a rotation goes: for example Shadow Word: Pain, Mind Blast, then your wand; or Shield Block, Revenge, Sunder Armor for a Protection warrior. The round starts over after each fight. The button shows the spell it will use next.
+- **Only the spells you know, for your spec.** The Priest, Lock, Shaman, Warrior and Rogue Rotation are written for your level, spec and gear: Protection warriors get Defensive Stance and Revenge, Enhancement shamans Stormstrike once their talents give it, and priests and warlocks wearing a wand finish with it (Smite or Shadow Bolt without one). MacroKit writes them again by itself when you level, train, respec or change your wand, and says so in chat. Ret, Prot and Hunter Rotation have a fixed text; spells you don't know yet are skipped.
+- **Changed one yourself?** Then MacroKit leaves it alone and tells you once that it no longer follows your level. To get the updates again, delete it in `/macro` and add it again in the MacroKit window.
+- **Spells that only light up now and then stay on their own buttons:** Overpower and Victory Rush (warrior), Thunder Clap for groups. In Forever a spell in a macro that fails (one that isn't lit up, or is cooling down) stops the rest of the macro, so these would hold up the whole button.
+- **"Not ready yet" messages are hidden** while the option is on (it starts on, and covers every button, not only MacroKit's). Turn it off in **Options** or with `/macrokit quiet`.
 
 ## Macros for every class
 
@@ -56,42 +66,42 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 
 **Warrior**
 
-- Every spec: Charge, Victory Rush, Strike, Rend, Hamstring, Interrupt, Overpower, Execute, Taunt, Shout.
+- Every spec: Warrior Rotation, Charge, Victory Rush, Strike, Hamstring, Interrupt, Overpower, Execute, Taunt, Shout. Offered, added only when you ask: Rend.
 - Arms: Mortal Strike, Sweeping, Spearing.
 - Fury: Bloodthirst, Death Wish, Whirlwind.
-- Protection: Shield Slam, Revenge, Charge Revenge (Charge, then Defensive Stance and Revenge, on one button), Charge Rage (the same with Bloodrage), Tank Fill (Sunder Armor for the gaps between Revenges), Shield Block, Last Stand.
+- Protection: Shield Slam, Thunder Clap, Revenge, Charge Revenge (Charge, then Defensive Stance and Revenge, on one button), Charge Rage (the same with Bloodrage), Tank Fill (Sunder Armor for the gaps between Revenges), Shield Block, Last Stand.
 
 **Paladin**
 
 - Every spec: Holy Strike, Seal, Heal, Quick Heal, Might, Stun, Protect Ally, Freedom, Lay on Hands, Bubble, Dispel, Rez, Exorcism.
 - Holy: Holy Shock, Big Heal, Oath, Vigil.
-- Protection: Tank Up, Taunt, Swift Judge, Bulwark.
-- Retribution: Command, Repent, Execute.
+- Protection: Prot Rotation, Tank Up, Taunt, Swift Judge, Bulwark.
+- Retribution: Ret Rotation, Command, Repent, Execute.
 
 **Hunter**
 
-- Every spec: Shoot, Mark, Sting, Arcane Shot, Aimed Shot, Multi-Shot, Concussive, Pet, Pet Attack, Trap, Melee, Aspect, Lacerate.
+- Every spec: Hunter Rotation, Shoot, Mark, Sting, Arcane Shot, Aimed Shot, Multi-Shot, Concussive, Pet, Pet Attack, Trap, Melee, Aspect, Lacerate.
 - Beast Mastery: Bestial Wrath, Intimidation, Hawk.
 - Marksmanship: Scatter Shot, Sniper Shot.
 - Survival: Deterrence, Counterattack, Strider Kick.
 
 **Rogue**
 
-- Every spec: Opener, Stun, Interrupt, Stealth, Sap, Finisher, Shank, Blind.
+- Every spec: Rogue Rotation, Stun, Interrupt, Stealth, Sap, Finisher, Shank, Blind, Gouge, Evasion, Vanish, Sprint. Offered, added only when you ask: Opener.
 - Assassination: Mutilate, Cold Eviscerate.
 - Combat: Burst, Riposte.
 - Subtlety: Hemorrhage, Ghostly Strike, Premeditation, Death Mark.
 
 **Priest**
 
-- Every spec: Shield, Renew, Flash Heal, Big Heal, Fortitude, Dispel, Cure, Smite, Mind Blast, SW: Pain, SW: Death, Fear Ward, Shackle, Rez, Wand. Smite targets the nearest enemy if you have none; Big Heal is Lesser Heal from level 1, then Heal, then Greater Heal.
+- Every spec: Priest Rotation, Shield, Renew, Flash Heal, Big Heal, Fortitude, Dispel, Cure, Smite, Mind Blast, SW: Pain, SW: Death, Fear Ward, Shackle, Rez, Wand. Smite targets the nearest enemy if you have none; Big Heal is Lesser Heal from level 1, then Heal, then Greater Heal.
 - Discipline: Penance, Power Infusion, Focus Heal, Holy Fire.
 - Holy: Mending, Group Heal, Holy Fire.
 - Shadow: Shadowform, Silence, Vamp Embrace, Mind Flay.
 
 **Shaman**
 
-- Every spec: Lightning Bolt, Heal, Quick Heal, Chain Heal, Interrupt, Flame Shock, Frost Shock, Purge, Cure, Totems, Recall, Shield, Ghost Wolf, Rez.
+- Every spec: Shaman Rotation, Lightning Bolt, Heal, Quick Heal, Chain Heal, Interrupt, Flame Shock, Frost Shock, Purge, Cure, Totems, Recall, Shield, Ghost Wolf, Rez.
 - Elemental: Mastery Bolt, Chain Lightning.
 - Enhancement: Stormstrike, Farseer.
 - Restoration: Riptide, Swift Heal.
@@ -105,7 +115,7 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 
 **Warlock**
 
-- Every spec: Shadow Bolt, Pet Attack, Corruption, Agony, Curse, Immolate, Fear, Banish, Drain, Death Coil, Wand.
+- Every spec: Lock Rotation, Shadow Bolt, Pet Attack, Corruption, Agony, Curse, Immolate, Fear, Banish, Drain, Death Coil, Wand.
 - Affliction: Siphon Life, Exhaustion, Big Agony, Wrack.
 - Demonology: Quick Demon, Sacrifice, Soul Link.
 - Destruction: Conflagrate, Shadowburn, Havoc, Incinerate.
@@ -126,7 +136,9 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 | Show or hide your missing buffs | `/macrokit buffs` |
 | Move the missing-buffs row to the next spot on screen | `/macrokit buffs move` (`/macrokit buffs reset`: back to the first) |
 | See the macros and whether you have them, in chat | `/macrokit list` |
-| Grey out buttons whose macro has nothing to cast (Missing Buff while you are fully buffed), on or off. Also in **Options** | `/macrokit dim` |
+| Grey out buttons whose macro has nothing to cast, on or off. Also in **Options** | `/macrokit dim` |
+| Hide "Spell is not ready yet" messages (on to start with; covers every button), on or off. Also in **Options** | `/macrokit quiet` |
+| Record a rotation test log, to report a rotation that misbehaves (saved when you /reload); `/macrokit log clear` empties it | `/macrokit log` |
 | Paladins: was Seal of the Crusader judged in your last fights, and if not, why | `/macrokit seals` (`/macrokit seals chat`: the after-fight line off or on; the line comes only with the Ret Rotation macro). The after-fight line is also in **Options** |
 | Show or hide the minimap button | `/macrokit button` |
 | Explain MacroKit's macros in action button tooltips, on or off | `/macrokit tooltips` |
@@ -134,7 +146,8 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 | See what the game reports about your talents | `/macrokit talents` |
 | Delete the macros MacroKit added for a spec you are no longer | `/macrokit clear` |
 | Delete the macros MacroKit added | `/macrokit remove` (macros you made yourself stay) |
-| Add new macros by themselves, or stop (they are announced instead) | `/macrokit auto on`, `/macrokit auto off` |
+| Add new macros by themselves, or stop (they are announced instead) | `/macrokit auto on`, `/macrokit auto off` (`/macrokit auto` switches) |
+| See the Lua errors MacroKit noted, for a bug report | `/macrokit errors` (`/macrokit errors copy`: ready to copy) |
 | Version and key facts, for a bug report | `/macrokit debug`, then paste it in an [issue](https://github.com/bizzal70/MacroKit/issues) |
 
 ## Good to know
