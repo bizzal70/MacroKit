@@ -73,23 +73,24 @@ local warrior = Find("WARRIOR", "Warrior Rotation").rotation
 local WARRIOR_19 = Knows("Heroic Strike", "Charge", "Rend", "Overpower", "Revenge", "Sunder Armor", "Battle Stance",
     "Defensive Stance", "Bloodrage", "Thunder Clap", "Shield Block", "Hamstring")
 b = ns.RotationBody(warrior, WARRIOR_19, 71)
-print(b)
-check(Has(b, "/cast [nostance:1] Battle Stance; [nocombat] Charge") and Has(b, "/castsequence [harm] reset=combat Rend, Heroic Strike, Heroic Strike, Heroic Strike")
-    and Has(b, "/cast Overpower") and not Has(b, "Revenge") and not Has(b, "Sunder") and not Has(b, "null") and not Has(b, "Defensive"),
-    "Arms: Battle Stance, Charge, Overpower, Rend then Heroic Strikes, no stop")
-check(b:find("Overpower\n/castsequence", 1, true) ~= nil, "Arms: the sequence comes after the ready-when-ready spells")
+check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n/cast [nostance:1] Battle Stance; [nocombat] Charge\n"
+    .. "/castsequence [harm] reset=combat Rend, Heroic Strike, Heroic Strike\n/cast Overpower",
+    "Arms at 19: the sequence first, Overpower after it: " .. b)
 b = ns.RotationBody(warrior, WARRIOR_19, 73)
-print(b)
-check(b == "#showtooltip Revenge\n/targetenemy [noharm][dead]\n"
+check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n"
     .. "/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [nostance:2] Defensive Stance\n"
-    .. "/cast [combat] Bloodrage\n/cast Revenge\n/cast Thunder Clap\n/cast [harm] Sunder Armor",
-    "Protection at 19 (Bizzshan): Charge from Battle Stance, Defensive in the fight, Revenge, Thunder Clap, Sunder Armor")
-check(not Has(b, "Rend") and not Has(b, "Heroic Strike") and not Has(b, "Overpower"), "Protection: no Rend, Heroic Strike or Overpower")
-b = ns.RotationBody(warrior, Knows("Heroic Strike", "Charge", "Rend", "Overpower", "Revenge", "Sunder Armor", "Battle Stance",
-    "Defensive Stance", "Bloodrage", "Thunder Clap", "Shield Slam", "Victory Rush"), 73)
-check(#b <= 255 and Has(b, "/cast Revenge\n/cast Shield Slam\n/cast Thunder Clap"), "Protection with Shield Slam still fits: " .. #b)
-b = ns.RotationBody(warrior, Knows("Revenge", "Sunder Armor", "Battle Stance", "Defensive Stance", "Charge", "Victory Rush"), 73)
-check(Has(b, "/cast Victory Rush\n/cast Revenge"), "Victory Rush stays while there's room")
+    .. "/castsequence [combat,harm] reset=combat Shield Block, Revenge, Sunder Armor\n/cast [combat] Bloodrage",
+    "Protection at 19 (Bizzshan): one sequence, Shield Block, Revenge, Sunder Armor; Bloodrage after: " .. b)
+-- 0.32.2's mistake: a /cast that can fail (Revenge, Overpower, Bloodrage)
+-- in front of the sequence stops it in Forever.
+local seqAt = b:find("/castsequence", 1, true)
+check(not b:sub(1, seqAt):find("Revenge", 1, true) and not b:sub(1, seqAt):find("Bloodrage", 1, true), "nothing that can fail comes before the sequence")
+check(not Has(b, "Thunder Clap") and not Has(b, "null"), "Thunder Clap on its own button; no stop")
+b = ns.RotationBody(warrior, Knows("Charge", "Revenge", "Sunder Armor", "Battle Stance", "Defensive Stance", "Bloodrage",
+    "Shield Block", "Shield Slam"), 73)
+check(#b <= 255 and Has(b, "Shield Block, Revenge, Shield Slam, Sunder Armor"), "Protection at 40 adds Shield Slam and fits: " .. #b)
+b = ns.RotationBody(warrior, Knows("Charge", "Sunder Armor", "Battle Stance", "Defensive Stance"), 73)
+check(Has(b, "/cast [combat,harm] Sunder Armor"), "before Revenge and Shield Block: just Sunder Armor")
 b = ns.RotationBody(warrior, Knows("Heroic Strike", "Battle Stance"), nil)
 check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n/cast [nostance:1] Battle Stance\n/cast [harm] Heroic Strike", "level 1 warrior: " .. b)
 b = ns.RotationBody(warrior, function() return true end, nil, true)

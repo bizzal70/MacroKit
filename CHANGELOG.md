@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.32.3
+
+Warrior Rotation fixed for Forever: a spell that fails (Revenge not lit up or cooling down) stopped the rest of the macro, so Sunder Armor never went off. Protection now goes round Shield Block, Revenge and Sunder Armor (Shield Slam at 40), one spell a press, with Bloodrage after; the button shows the next spell. Arms and Fury: Rend and Heroic Strike first, Overpower, Mortal Strike or Bloodthirst and Victory Rush after.
+
 ## 0.32.2
 
 Warrior Rotation rewritten. Protection: Battle Stance and Charge to pull, then Defensive Stance, Bloodrage, Revenge, Shield Slam, Thunder Clap and Sunder Armor; the button shows Revenge. Arms, Fury and before talents: Battle Stance, Charge, Victory Rush, Bloodrage, Overpower, Mortal Strike or Bloodthirst, then Rend and Heroic Strike over and over. No more red question mark or one Rend and then nothing.

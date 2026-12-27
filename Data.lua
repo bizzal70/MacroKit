@@ -819,27 +819,31 @@ ns.SETS.DRUID = {
 ns.SETS.WARRIOR = {
     shared = {
         Rot("Warrior Rotation", "Your whole levelling rotation: keep pressing it",
-          "Press it again and again through the fight. Before a pull it takes Battle Stance and Charges the nearest enemy. Then Victory Rush, Overpower and Mortal Strike or Bloodthirst whenever they're ready, Rend every few swings and Heroic Strike between. Protection: once the fight starts it takes Defensive Stance, uses Bloodrage, then Revenge, Shield Slam and Thunder Clap whenever they're ready, with Sunder Armor between. It only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          "Press it again and again through the fight. Before a pull it takes Battle Stance and Charges the nearest enemy. Then it goes round Rend and Heroic Strike, with Mortal Strike or Bloodthirst, Overpower and Victory Rush whenever they're ready. Protection: once the fight starts it takes Defensive Stance and goes round Shield Block, Revenge (the block lights it up) and Sunder Armor, with Bloodrage when it's ready. The button shows the spell it will use next. It only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Heroic Strike" }, {
+            -- 0.32.3: in Forever a /cast that fails with an error (Revenge
+            -- cooling down or not lit up, Overpower without a dodge) stops
+            -- the rest of the macro: Bizzshan's 0.32.2 macro, with Bloodrage
+            -- and Revenge in front, never cast Sunder Armor or Thunder Clap
+            -- (26 Dec 2026). So each press tries one spell of a sequence,
+            -- like Ret Rotation, and the others come after it.
             head = { "/targetenemy [noharm][dead]", "/startattack [harm]",
-                "/cast [nostance:1] Battle Stance; [nocombat] Charge",
-                { "/cast Victory Rush", optional = true }, "/cast [combat] Bloodrage", "/cast Overpower",
-                "/cast Mortal Strike; Bloodthirst" },
+                "/cast [nostance:1] Battle Stance; [nocombat] Charge" },
             -- Rend, then Heroic Strike on the next swings (off the global
-            -- cooldown, so it never holds up the lines above), then Rend
-            -- again as it runs out.
-            opener = { "Rend" }, filler = "Heroic Strike", repeats = 3, cond = "harm",
+            -- cooldown, so the lines after it still get their turn).
+            opener = { "Rend" }, filler = "Heroic Strike", repeats = 2, cond = "harm",
+            after = { "/cast Mortal Strike; Bloodthirst", "/cast Overpower", "/cast Victory Rush" },
             bySpec = { [73] = {
-                tooltip = "Revenge",
                 -- Battle Stance and Charge to pull, Defensive Stance once in
-                -- the fight (stances are off the global cooldown in Forever).
-                -- No /startattack: Charge, Revenge, Thunder Clap and Sunder
-                -- Armor all start it, and the room goes to Shield Slam.
-                head = { "/targetenemy [noharm][dead]",
-                    "/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [nostance:2] Defensive Stance",
-                    { "/cast Victory Rush", optional = true }, "/cast [combat] Bloodrage", "/cast Revenge",
-                    "/cast Shield Slam", "/cast Thunder Clap" },
-                filler = "Sunder Armor", cond = "harm",
+                -- the fight (stances are off the global cooldown in Forever),
+                -- then Shield Block so a block lights up Revenge, Revenge,
+                -- Shield Slam (40) and Sunder Armor. Thunder Clap stays on
+                -- its own button for groups.
+                head = { "/targetenemy [noharm][dead]", "/startattack [harm]",
+                    "/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [nostance:2] Defensive Stance" },
+                opener = { "Shield Block", "Revenge", "Shield Slam" }, filler = "Sunder Armor", repeats = 1,
+                cond = "combat,harm",
+                after = { "/cast [combat] Bloodrage" },
             } },
           }),
         M("Charge", "Charge; Intercept in Berserker Stance",
