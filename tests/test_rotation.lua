@@ -81,26 +81,27 @@ b = ns.RotationBody(warrior, Knows("Heroic Strike", "Charge", "Rend", "Battle St
 check(b:find("Heroic Strike\n/cast Mortal Strike$") ~= nil and not Has(b, "Overpower") and not Has(b, "Victory Rush"),
     "Arms at 40: Mortal Strike after the sequence, nothing after it that a failure would stop: " .. b)
 b = ns.RotationBody(warrior, WARRIOR_19, 73)
--- 0.32.7: 0.32.5/0.32.6 gave Shield Block and Slam lines of their own, and
--- in Forever a spell cooling down stops the macro there: Sunder Armor was
--- never tried. Only Revenge (passed over until lit) has its own line.
-check(b == "#showtooltip\n/targetenemy [noharm][dead]\n"
+check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n"
     .. "/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [nostance:2] Defensive Stance\n"
-    .. "/stopmacro [nostance:2]\n/castsequence Revenge\n/castsequence [harm] Shield Block, Sunder Armor, Sunder Armor, Sunder Armor",
-    "Protection at 20 (Bizzshan, 0.32.7): Revenge, then one loop of Shield Block and Sunder Armor: " .. b)
-check(not Has(b, "Slam") and not Has(b, "Thunder Clap") and not Has(b, "null") and #b <= 255, "no cooldown spell outside the loop; no stop; fits: " .. #b)
-local lines = {}
-for line in b:gmatch("[^\n]+") do lines[#lines + 1] = line end
-check(lines[#lines]:find("^/castsequence %[harm%] Shield Block") ~= nil and lines[#lines - 1] == "/castsequence Revenge",
-    "the loop is the last line, Revenge just before it")
+    .. "/castsequence [combat,harm] reset=combat Shield Block, Revenge, Sunder Armor\n/cast [combat] Bloodrage",
+    "Protection at 19 (Bizzshan): one sequence, Shield Block, Revenge, Sunder Armor; Bloodrage after: " .. b)
+-- 0.32.2's mistake: a /cast that can fail (Revenge, Overpower, Bloodrage)
+-- in front of the sequence stops it in Forever.
+local seqAt = b:find("/castsequence", 1, true)
+check(not b:sub(1, seqAt):find("Revenge", 1, true) and not b:sub(1, seqAt):find("Bloodrage", 1, true), "nothing that can fail comes before the sequence")
+check(not Has(b, "Thunder Clap") and not Has(b, "null"), "Thunder Clap on its own button; no stop")
 b = ns.RotationBody(warrior, Knows("Charge", "Revenge", "Sunder Armor", "Battle Stance", "Defensive Stance", "Bloodrage",
-    "Shield Block", "Shield Slam", "Slam"), 73)
-check(#b <= 255 and Has(b, "/castsequence Revenge\n/castsequence [harm] Shield Block, Shield Slam, Sunder Armor"),
-    "Protection at 40 adds Shield Slam to the loop and fits: " .. #b .. " " .. b)
+    "Shield Block", "Shield Slam"), 73)
+check(#b <= 255 and Has(b, "Shield Block, Revenge, Shield Slam, Sunder Armor"), "Protection at 40 adds Shield Slam and fits: " .. #b)
 b = ns.RotationBody(warrior, Knows("Charge", "Sunder Armor", "Battle Stance", "Defensive Stance"), 73)
-check(b:find("/stopmacro %[nostance:2%]\n/cast %[harm%] Sunder Armor$") ~= nil, "before Revenge and Shield Block: just Sunder Armor: " .. b)
-b = ns.RotationBody(warrior, Knows("Charge", "Sunder Armor", "Battle Stance"), 73)
-check(b:find("/stopmacro %[nocombat%]\n/cast %[harm%] Sunder Armor$") ~= nil, "no Defensive Stance yet: Sunder Armor in any fight: " .. b)
+check(Has(b, "/cast [combat,harm] Sunder Armor"), "before Revenge and Shield Block: just Sunder Armor")
+-- 0.32.8: Protection is back on 0.32.4's loop, the one that played best.
+-- Tank Group (0.32.7): one sequence, so the Shout doesn't go off on every press.
+local tankGroup
+for _, m in ipairs(ns.SETS.WARRIOR.specs[73]) do if m.name == "Tank Group" then tankGroup = m end end
+check(tankGroup and #tankGroup.body <= 255 and select(2, tankGroup.body:gsub("Thunder Clap", "")) == 6
+    and select(2, tankGroup.body:gsub("Demoralizing Shout", "")) == 1 and not tankGroup.body:find("\n/cast ", 1, true),
+    "Tank Group: Thunder Clap, the Shout once, five more Thunder Claps, all in one sequence")
 b = ns.RotationBody(warrior, Knows("Heroic Strike", "Battle Stance"), nil)
 check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n/cast [nocombat,nostance:1] Battle Stance\n/cast [harm] Heroic Strike", "level 1 warrior: " .. b)
 b = ns.RotationBody(warrior, function() return true end, nil, true)

@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.32.8
+
+Protection Warrior Rotation is back to the 0.32.4 loop that played best: Shield Block, Revenge, Sunder Armor, with Bloodrage after. Tank Group stays.
+
 ## 0.32.7
 
 Fixed the Protection Warrior Rotation: in Forever a spell cooling down stops the rest of a macro, so 0.32.5 and 0.32.6 stopped at Shield Block and never used Sunder Armor or Slam. Now Revenge has its own line (passed over until it lights up) and the rest is one loop of Shield Block and Sunder Armor. Slam is back on its own button. New: Tank Group (Protection), Thunder Clap and Demoralizing Shout for two or more enemies; the plain Thunder Clap macro is now offered only.
