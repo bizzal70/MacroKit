@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.32.2
+
+Warrior Rotation rewritten. Protection: Battle Stance and Charge to pull, then Defensive Stance, Bloodrage, Revenge, Shield Slam, Thunder Clap and Sunder Armor; the button shows Revenge. Arms, Fury and before talents: Battle Stance, Charge, Victory Rush, Bloodrage, Overpower, Mortal Strike or Bloodthirst, then Rend and Heroic Strike over and over. No more red question mark or one Rend and then nothing.
+
 ## 0.32.1
 
 - Rotation macros no longer go dead mid-fight: with a wand on, the wand can start again many times (it used to stop for good after three, showing a question mark). MacroKit looks at your ranged slot and writes the macro again when you put a wand on or take it off.

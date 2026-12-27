@@ -26,7 +26,7 @@ for class, set in pairs(ns.SETS) do
             for _, spec in ipairs(set.order or {}) do
                 local body = ns.RotationBody(macro.rotation, function() return true end, spec)
                 check(#body <= 255, class .. " " .. macro.name .. " fits in spec " .. spec .. " (" .. #body .. ")")
-                check(not body:find("%s$") and body:find("^#showtooltip\n"), macro.name .. " is a clean macro")
+                check(not body:find("%s$") and body:find("^#showtooltip[ \n]"), macro.name .. " is a clean macro")
             end
         end
     end
@@ -70,12 +70,32 @@ check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm,nodead
 
 -- The warrior: Protection gets its own spells.
 local warrior = Find("WARRIOR", "Warrior Rotation").rotation
-b = ns.RotationBody(warrior, Knows("Heroic Strike", "Charge", "Rend", "Victory Rush", "Overpower", "Revenge", "Sunder Armor"), 71)
-check(Has(b, "/cast [nocombat,harm,stance:1] Charge") and Has(b, "/castsequence [harm,nodead] reset=combat Rend, null") and Has(b, "/cast Overpower")
-    and b:find("/cast Heroic Strike$") and not Has(b, "Revenge") and not Has(b, "Sunder"), "Arms: Charge, Rend, Overpower, Heroic Strike last")
-b = ns.RotationBody(warrior, Knows("Heroic Strike", "Charge", "Rend", "Victory Rush", "Overpower", "Revenge", "Sunder Armor"), 73)
-check(Has(b, "/cast Revenge") and Has(b, "/cast Sunder Armor") and not Has(b, "Overpower") and not Has(b, "Heroic Strike"),
-    "Protection: Revenge and Sunder Armor, no Overpower or Heroic Strike")
+local WARRIOR_19 = Knows("Heroic Strike", "Charge", "Rend", "Overpower", "Revenge", "Sunder Armor", "Battle Stance",
+    "Defensive Stance", "Bloodrage", "Thunder Clap", "Shield Block", "Hamstring")
+b = ns.RotationBody(warrior, WARRIOR_19, 71)
+print(b)
+check(Has(b, "/cast [nostance:1] Battle Stance; [nocombat] Charge") and Has(b, "/castsequence [harm] reset=combat Rend, Heroic Strike, Heroic Strike, Heroic Strike")
+    and Has(b, "/cast Overpower") and not Has(b, "Revenge") and not Has(b, "Sunder") and not Has(b, "null") and not Has(b, "Defensive"),
+    "Arms: Battle Stance, Charge, Overpower, Rend then Heroic Strikes, no stop")
+check(b:find("Overpower\n/castsequence", 1, true) ~= nil, "Arms: the sequence comes after the ready-when-ready spells")
+b = ns.RotationBody(warrior, WARRIOR_19, 73)
+print(b)
+check(b == "#showtooltip Revenge\n/targetenemy [noharm][dead]\n"
+    .. "/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [nostance:2] Defensive Stance\n"
+    .. "/cast [combat] Bloodrage\n/cast Revenge\n/cast Thunder Clap\n/cast [harm] Sunder Armor",
+    "Protection at 19 (Bizzshan): Charge from Battle Stance, Defensive in the fight, Revenge, Thunder Clap, Sunder Armor")
+check(not Has(b, "Rend") and not Has(b, "Heroic Strike") and not Has(b, "Overpower"), "Protection: no Rend, Heroic Strike or Overpower")
+b = ns.RotationBody(warrior, Knows("Heroic Strike", "Charge", "Rend", "Overpower", "Revenge", "Sunder Armor", "Battle Stance",
+    "Defensive Stance", "Bloodrage", "Thunder Clap", "Shield Slam", "Victory Rush"), 73)
+check(#b <= 255 and Has(b, "/cast Revenge\n/cast Shield Slam\n/cast Thunder Clap"), "Protection with Shield Slam still fits: " .. #b)
+b = ns.RotationBody(warrior, Knows("Revenge", "Sunder Armor", "Battle Stance", "Defensive Stance", "Charge", "Victory Rush"), 73)
+check(Has(b, "/cast Victory Rush\n/cast Revenge"), "Victory Rush stays while there's room")
+b = ns.RotationBody(warrior, Knows("Heroic Strike", "Battle Stance"), nil)
+check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n/cast [nostance:1] Battle Stance\n/cast [harm] Heroic Strike", "level 1 warrior: " .. b)
+b = ns.RotationBody(warrior, function() return true end, nil, true)
+check(#b <= 255, "static warrior body fits: " .. #b)
+b = ns.RotationBody(warrior, function() return true end, 73, true)
+check(#b <= 255, "everything-known Protection body fits: " .. #b)
 
 b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock"), 263)
 check(Has(b, "/castsequence [harm,nodead] reset=combat Lightning Bolt, null\n/cast [harm,nodead] Earth Shock"), "one pull spell and a line after it: still stops after the pull")

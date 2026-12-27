@@ -819,14 +819,28 @@ ns.SETS.DRUID = {
 ns.SETS.WARRIOR = {
     shared = {
         Rot("Warrior Rotation", "Your whole levelling rotation: keep pressing it",
-          "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking, Charging in from Battle Stance. Then Rend once, and Victory Rush, Overpower, Mortal Strike or Bloodthirst whenever they're ready, with Heroic Strike on your next swing (Protection: Revenge, Shield Slam and Sunder Armor instead). It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          "Press it again and again through the fight. Before a pull it takes Battle Stance and Charges the nearest enemy. Then Victory Rush, Overpower and Mortal Strike or Bloodthirst whenever they're ready, Rend every few swings and Heroic Strike between. Protection: once the fight starts it takes Defensive Stance, uses Bloodrage, then Revenge, Shield Slam and Thunder Clap whenever they're ready, with Sunder Armor between. It only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Heroic Strike" }, {
-            head = { "/targetenemy [noharm][dead]", "/startattack [harm,nodead]", "/cast [nocombat,harm,stance:1] Charge" },
-            opener = { "Rend" }, stall = true,
-            after = { "/cast Victory Rush", { "/cast Overpower", notspec = 73 }, { "/cast Mortal Strike", notspec = 73 },
-                { "/cast Bloodthirst", notspec = 73 }, { "/cast Shield Slam", spec = 73 }, { "/cast Revenge", spec = 73 },
-                { "/cast Sunder Armor", spec = 73 },
-                { "/cast Heroic Strike", notspec = 73 } },
+            head = { "/targetenemy [noharm][dead]", "/startattack [harm]",
+                "/cast [nostance:1] Battle Stance; [nocombat] Charge",
+                { "/cast Victory Rush", optional = true }, "/cast [combat] Bloodrage", "/cast Overpower",
+                "/cast Mortal Strike; Bloodthirst" },
+            -- Rend, then Heroic Strike on the next swings (off the global
+            -- cooldown, so it never holds up the lines above), then Rend
+            -- again as it runs out.
+            opener = { "Rend" }, filler = "Heroic Strike", repeats = 3, cond = "harm",
+            bySpec = { [73] = {
+                tooltip = "Revenge",
+                -- Battle Stance and Charge to pull, Defensive Stance once in
+                -- the fight (stances are off the global cooldown in Forever).
+                -- No /startattack: Charge, Revenge, Thunder Clap and Sunder
+                -- Armor all start it, and the room goes to Shield Slam.
+                head = { "/targetenemy [noharm][dead]",
+                    "/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [nostance:2] Defensive Stance",
+                    { "/cast Victory Rush", optional = true }, "/cast [combat] Bloodrage", "/cast Revenge",
+                    "/cast Shield Slam", "/cast Thunder Clap" },
+                filler = "Sunder Armor", cond = "harm",
+            } },
           }),
         M("Charge", "Charge; Intercept in Berserker Stance",
           "Charges your target in Battle Stance, or uses Intercept in Berserker Stance (level 30). In any other stance it switches you to Battle Stance first, so a second press charges. Charge cannot be used once you are in combat.",

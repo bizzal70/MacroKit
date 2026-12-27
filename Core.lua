@@ -480,10 +480,25 @@ end
 -- The macro's text for spells known by learned(name), in spec specID.
 function ns.RotationBody(recipe, learned, specID, base, hasWand)
     learned = learned or ns.Learned
-    local lines = { "#showtooltip" }
-    for _, line in ipairs(recipe.head or {}) do
+    -- bySpec: a spec with a recipe of its own (0.32.2: Protection warriors
+    -- stay in Defensive Stance and fight with Revenge, not Battle Stance's
+    -- Rend and Heroic Strike).
+    if recipe.bySpec and specID and recipe.bySpec[specID] then recipe = recipe.bySpec[specID] end
+    -- tooltip: the spell the button shows, once learned (else the game
+    -- shows the first line it would cast, often a stance).
+    local tip = recipe.tooltip and FirstLearned(recipe.tooltip, learned, base)
+    local lines = { tip and ("#showtooltip " .. tip) or "#showtooltip" }
+    -- A head line can be { line, optional = true }: left out, last first,
+    -- when the macro would be too long (Protection's Victory Rush once
+    -- Shield Slam comes at 40).
+    local optional = {}
+    for _, entry in ipairs(recipe.head or {}) do
+        local line = type(entry) == "table" and entry[1] or entry
         local kept = LearnedLine(line, learned)
-        if kept then lines[#lines + 1] = kept end
+        if kept then
+            lines[#lines + 1] = kept
+            if type(entry) == "table" and entry.optional then optional[#optional + 1] = #lines end
+        end
     end
     local steps = {}
     for _, entry in ipairs(recipe.opener or {}) do
@@ -551,8 +566,12 @@ function ns.RotationBody(recipe, learned, specID, base, hasWand)
         n = n - 1
         body = Build(n)
     end
-    -- Still too long (never with today's recipes): the lines after the
-    -- sequence go, last first.
+    -- Still too long: optional head lines go, last first, then the lines
+    -- after the sequence.
+    while #body > MAX_BODY and #optional > 0 do
+        table.remove(lines, table.remove(optional))
+        body = Build(n)
+    end
     while #body > MAX_BODY and #afterLines > 0 do
         afterLines[#afterLines] = nil
         body = Build(n)
