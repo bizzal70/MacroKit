@@ -56,7 +56,7 @@ for class, set in pairs(ns.SETS) do
     Each(set.shared)
     for _, list in pairs(set.specs or {}) do Each(list) end
 end
-check(count == 102, "102 attack macros start auto-attack (" .. count .. ")")
+check(count == 103, "103 attack macros start auto-attack (" .. count .. ")")
 -- 0.30.0: Melee works at any distance and sends the pet in (it took in
 -- 0.29.0's Shot or Stab, which only copied it).
 local melee = Find("HUNTER", "Melee")

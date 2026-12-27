@@ -54,7 +54,7 @@ Playing with a controller, or on a handheld like the Legion Go or Steam Deck? Th
 
 One button per class that you press again and again through a fight: **Priest**, **Lock** (Warlock), **Shaman**, **Warrior** and **Rogue Rotation**, plus **Ret** and **Prot Rotation** (paladin) and **Hunter Rotation**.
 
-- **Each press uses one spell of a round**, the way a rotation goes: for example Shadow Word: Pain, Mind Blast, then your wand. The round starts over after each fight. The button shows the spell it will use next. A Protection warrior's works the other way: each press uses the best spell that's ready (Revenge, then Shield Block, then Slam, else Sunder Armor), so it never waits on Revenge.
+- **Each press uses one spell of a round**, the way a rotation goes: for example Shadow Word: Pain, Mind Blast, then your wand. The round starts over after each fight. The button shows the spell it will use next. A Protection warrior's uses Revenge whenever it lights up, and goes round Shield Block and Sunder Armor the rest of the time, so it never waits on Revenge.
 - **Only the spells you know, for your spec.** The Priest, Lock, Shaman, Warrior and Rogue Rotation are written for your level, spec and gear: Protection warriors get Defensive Stance and Revenge, Enhancement shamans Stormstrike once their talents give it, and priests and warlocks wearing a wand finish with it (Smite or Shadow Bolt without one). MacroKit writes them again by itself when you level, train, respec or change your wand, and says so in chat. Ret, Prot and Hunter Rotation have a fixed text; spells you don't know yet are skipped.
 - **Changed one yourself?** Then MacroKit leaves it alone and tells you once that it no longer follows your level. To get the updates again, delete it in `/macro` and add it again in the MacroKit window.
 - **Spells that only light up now and then stay on their own buttons:** Overpower and Victory Rush (warrior), Thunder Clap for groups. In Forever a spell in a macro that fails (one that isn't lit up, or is cooling down) stops the rest of the macro, so these would hold up the whole button.
@@ -69,7 +69,7 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 - Every spec: Warrior Rotation, Charge, Victory Rush, Strike, Hamstring, Interrupt, Overpower, Execute, Taunt, Shout. Offered, added only when you ask: Rend.
 - Arms: Mortal Strike, Sweeping, Spearing.
 - Fury: Bloodthirst, Death Wish, Whirlwind.
-- Protection: Shield Slam, Thunder Clap, Revenge, Charge Revenge (Charge, then Defensive Stance and Revenge, on one button), Charge Rage (the same with Bloodrage), Tank Fill (Sunder Armor for the gaps between Revenges), Shield Block, Last Stand.
+- Protection: Shield Slam, Thunder Clap (offered only), Tank Group (Thunder Clap and Demoralizing Shout for two or more enemies), Revenge, Charge Revenge (Charge, then Defensive Stance and Revenge, on one button), Charge Rage (the same with Bloodrage), Tank Fill (Sunder Armor for the gaps between Revenges), Shield Block, Last Stand.
 
 **Paladin**
 

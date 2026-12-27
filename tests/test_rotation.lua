@@ -81,28 +81,26 @@ b = ns.RotationBody(warrior, Knows("Heroic Strike", "Charge", "Rend", "Battle St
 check(b:find("Heroic Strike\n/cast Mortal Strike$") ~= nil and not Has(b, "Overpower") and not Has(b, "Victory Rush"),
     "Arms at 40: Mortal Strike after the sequence, nothing after it that a failure would stop: " .. b)
 b = ns.RotationBody(warrior, WARRIOR_19, 73)
--- With Slam (0.32.6) /startattack makes way: Charge and melee spells start
--- auto-attack by themselves.
+-- 0.32.7: 0.32.5/0.32.6 gave Shield Block and Slam lines of their own, and
+-- in Forever a spell cooling down stops the macro there: Sunder Armor was
+-- never tried. Only Revenge (passed over until lit) has its own line.
 check(b == "#showtooltip\n/targetenemy [noharm][dead]\n"
     .. "/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [nostance:2] Defensive Stance\n"
-    .. "/stopmacro [nostance:2]\n/castsequence Revenge\n/castsequence Shield Block\n/castsequence Slam\n/cast Sunder Armor",
-    "Protection at 20 (Bizzshan, 0.32.6): nothing before Defensive Stance, then Revenge, Shield Block, Slam, else Sunder Armor: " .. b)
--- 0.32.2's mistake: a /cast that can fail (Revenge, Overpower, Bloodrage)
--- stops the lines after it in Forever; only the last line may be a /cast.
-local castLines = 0
-for line in b:gmatch("[^\n]+") do
-    if line:find("^/cast ") and (Has(line, "Revenge") or Has(line, "Shield Block")) then castLines = castLines + 1 end
-end
-check(castLines == 0 and b:find("/cast Sunder Armor$") ~= nil, "Protection: only the last spell is a plain /cast")
-check(not Has(b, "Thunder Clap") and not Has(b, "null") and #b <= 255, "Thunder Clap on its own button; no stop; fits: " .. #b)
+    .. "/stopmacro [nostance:2]\n/castsequence Revenge\n/castsequence [harm] Shield Block, Sunder Armor, Sunder Armor, Sunder Armor",
+    "Protection at 20 (Bizzshan, 0.32.7): Revenge, then one loop of Shield Block and Sunder Armor: " .. b)
+check(not Has(b, "Slam") and not Has(b, "Thunder Clap") and not Has(b, "null") and #b <= 255, "no cooldown spell outside the loop; no stop; fits: " .. #b)
+local lines = {}
+for line in b:gmatch("[^\n]+") do lines[#lines + 1] = line end
+check(lines[#lines]:find("^/castsequence %[harm%] Shield Block") ~= nil and lines[#lines - 1] == "/castsequence Revenge",
+    "the loop is the last line, Revenge just before it")
 b = ns.RotationBody(warrior, Knows("Charge", "Revenge", "Sunder Armor", "Battle Stance", "Defensive Stance", "Bloodrage",
     "Shield Block", "Shield Slam", "Slam"), 73)
-check(#b <= 255 and Has(b, "/castsequence Revenge\n/castsequence Shield Slam\n/castsequence Shield Block\n/cast Sunder Armor"),
-    "Protection at 40 adds Shield Slam after Revenge and fits; Slam makes way: " .. #b .. " " .. b)
+check(#b <= 255 and Has(b, "/castsequence Revenge\n/castsequence [harm] Shield Block, Shield Slam, Sunder Armor"),
+    "Protection at 40 adds Shield Slam to the loop and fits: " .. #b .. " " .. b)
 b = ns.RotationBody(warrior, Knows("Charge", "Sunder Armor", "Battle Stance", "Defensive Stance"), 73)
-check(b:find("/stopmacro %[nostance:2%]\n/cast Sunder Armor$") ~= nil, "before Revenge and Shield Block: just Sunder Armor: " .. b)
+check(b:find("/stopmacro %[nostance:2%]\n/cast %[harm%] Sunder Armor$") ~= nil, "before Revenge and Shield Block: just Sunder Armor: " .. b)
 b = ns.RotationBody(warrior, Knows("Charge", "Sunder Armor", "Battle Stance"), 73)
-check(b:find("/stopmacro %[nocombat%]\n/cast Sunder Armor$") ~= nil, "no Defensive Stance yet: Sunder Armor in any fight: " .. b)
+check(b:find("/stopmacro %[nocombat%]\n/cast %[harm%] Sunder Armor$") ~= nil, "no Defensive Stance yet: Sunder Armor in any fight: " .. b)
 b = ns.RotationBody(warrior, Knows("Heroic Strike", "Battle Stance"), nil)
 check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n/cast [nocombat,nostance:1] Battle Stance\n/cast [harm] Heroic Strike", "level 1 warrior: " .. b)
 b = ns.RotationBody(warrior, function() return true end, nil, true)

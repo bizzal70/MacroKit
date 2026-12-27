@@ -827,7 +827,7 @@ ns.SETS.DRUID = {
 ns.SETS.WARRIOR = {
     shared = {
         Rot("Warrior Rotation", "Your whole levelling rotation: keep pressing it",
-          "Press it again and again through the fight. Before a pull it takes Battle Stance and Charges the nearest enemy. Then it goes round Rend and two Heroic Strikes, one spell a press, with Mortal Strike or Bloodthirst whenever it's ready (Overpower and Victory Rush stay on their own buttons: they only light up now and then). Protection: once the fight starts it takes Defensive Stance, then each press uses the best spell that's ready: Revenge when a block, dodge or parry lights it up, Shield Slam from level 40, Shield Block (you need a shield), Slam (stand still while it casts), else Sunder Armor. Bloodrage and Thunder Clap stay on their own buttons. The button shows the spell it will use next. It only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          "Press it again and again through the fight. Before a pull it takes Battle Stance and Charges the nearest enemy. Then it goes round Rend and two Heroic Strikes, one spell a press, with Mortal Strike or Bloodthirst whenever it's ready (Overpower and Victory Rush stay on their own buttons: they only light up now and then). Protection: once the fight starts it takes Defensive Stance, then each press uses Revenge when a block, dodge or parry lights it up, and otherwise goes round Shield Block (you need a shield), Shield Slam from level 40, and Sunder Armor. Bloodrage, Slam and Thunder Clap stay on their own buttons: in Forever a spell cooling down stops the rest of a macro. The button shows the spell it will use next. It only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Heroic Strike" }, {
             -- 0.32.3: in Forever a /cast that fails with an error (Revenge
             -- cooling down or not lit up, Overpower without a dodge) stops
@@ -853,20 +853,23 @@ ns.SETS.WARRIOR = {
                 -- then Shield Block so a block lights up Revenge, Revenge,
                 -- Shield Slam (40) and Sunder Armor. Thunder Clap stays on
                 -- its own button for groups.
-                -- 0.32.5: a priority list, not a loop. 0.32.4's loop
-                -- (Shield Block, Revenge, Sunder Armor) waited on Revenge
-                -- until a block, dodge or parry (19 seconds once), and its
-                -- first press after Charge failed with "Must be in Defensive
-                -- Stance" in all 20 fights (Bizzshan, 26 Dec 2026). Melee
-                -- spells start auto-attack, so /startattack goes first when
-                -- Shield Slam needs the room.
-                head = { "/targetenemy [noharm][dead]", { "/startattack [harm]", optional = true },
+                -- 0.32.4's loop (Shield Block, Revenge, Sunder Armor) waited
+                -- on Revenge until a block, dodge or parry (19 seconds once),
+                -- and its first press after Charge failed with "Must be in
+                -- Defensive Stance" in all 20 fights (Bizzshan, 26 Dec 2026):
+                -- hence the gate and Revenge on a line of its own. No
+                -- /startattack: Charge and melee spells start auto-attack.
+                head = { "/targetenemy [noharm][dead]",
                     "/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [nostance:2] Defensive Stance" },
                 gate = { "Defensive Stance", "/stopmacro [nostance:2]" }, gateElse = "/stopmacro [nocombat]",
-                -- 0.32.6: Slam (Forever: 15 rage, 1.5 s cast, 15 s cooldown, weapon
-                -- damage + 32, any stance; Wowhead Forever, 26 Dec 2026) before
-                -- Sunder Armor: spare rage goes into damage.
-                each = { "Revenge", "Shield Slam", "Shield Block", "Slam", "Sunder Armor" },
+                -- 0.32.7: Revenge on its own line (passed over quietly
+                -- until a block, dodge or parry lights it up), then one
+                -- loop that never stops on a cooldown: Shield Block, Shield
+                -- Slam (40), Sunder Armors. Slam (15 s cooldown) can't be in
+                -- it: it would hold the loop like Shield Block held 0.32.6.
+                pre = { "Revenge" },
+                opener = { "Shield Block", "Shield Slam" }, filler = "Sunder Armor", repeats = 3,
+                cond = "harm", reset = false,
             } },
           }),
         M("Charge", "Charge; Intercept in Berserker Stance",
@@ -1053,12 +1056,26 @@ ns.SETS.WARRIOR = {
               { "Last Stand" }, [[
 #showtooltip Last Stand
 /cast Last Stand]]),
-            M("Thunder Clap", "Thunder Clap",
+            -- Offered only since 0.32.7: Tank Group does all it does.
+            Manual(M("Thunder Clap", "Thunder Clap",
           "Uses Thunder Clap: hits and slows every enemy near you, so they all stay on you. In Forever it works in Defensive Stance too.",
           { "Thunder Clap" }, [[
 #showtooltip Thunder Clap
 /startattack [harm,nodead]
-/cast Thunder Clap]]),
+/cast Thunder Clap]])),
+            -- 0.32.7: for two or more enemies, next to Warrior Rotation.
+            -- Forever (Wowhead, 26 Dec 2026): Thunder Clap 20 rage, 6 s
+            -- cooldown, up to 4 enemies, slows their attacks 20% for 10 s;
+            -- Demoralizing Shout 10 rage, no cooldown, -49 attack power for
+            -- 45 s. One sequence: the Thunder Clap steps wait out its
+            -- cooldown, so the Shout comes back about every 36 s, before
+            -- it wears off, not on every press.
+            M("Tank Group", "Thunder Clap and Demoralizing Shout for groups",
+              "For two or more enemies: press it a few times at the start of a pull, then go back to Warrior Rotation. It uses Thunder Clap (hits up to 4 enemies near you and slows their attacks), then Demoralizing Shout (they all hit softer for 45 seconds), then Thunder Clap each time it's ready, and the Shout again before it wears off. It starts over after each fight.",
+              { "Thunder Clap", "Demoralizing Shout" }, [[
+#showtooltip
+/startattack [harm,nodead]
+/castsequence reset=combat Thunder Clap, Demoralizing Shout, Thunder Clap, Thunder Clap, Thunder Clap, Thunder Clap, Thunder Clap]]),
             M("Sunder", "Sunder Armor on mouseover or target",
               "Starts attacking and uses Sunder Armor (level 10) on the enemy under your mouse, else your target: it lowers their armor and builds a lot of threat, so it is a tank's main button for holding an enemy.",
               { "Sunder Armor" }, [[
