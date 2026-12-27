@@ -500,6 +500,42 @@ function ns.RotationBody(recipe, learned, specID, base, hasWand)
             if type(entry) == "table" and entry.optional then optional[#optional + 1] = #lines end
         end
     end
+    -- each: a priority list, one line a spell (0.32.5, Protection). In
+    -- Forever a failed /castsequence step doesn't stop the lines after it
+    -- (Bizzshan's 0.32.4 fights: Bloodrage after a sequence stuck on Revenge
+    -- still went off), but a failed /cast does. So every spell but the last
+    -- is a one-step /castsequence: Revenge when it's lit, else Shield Block,
+    -- else Sunder Armor, all in one press, and nothing waits on Revenge (a
+    -- 19 second gap in one fight). gate: a /stopmacro line once its spell
+    -- is known (no Revenge or Shield Block before Defensive Stance is up,
+    -- which failed on every pull), else gateElse.
+    if recipe.each then
+        local gateLine = recipe.gate and learned(recipe.gate[1]) and recipe.gate[2] or recipe.gateElse
+        local spells = {}
+        for _, entry in ipairs(recipe.each) do
+            local spell = FirstLearned(entry, learned, base)
+            if spell then spells[#spells + 1] = spell end
+        end
+        local function BuildEach()
+            local out = {}
+            for _, l in ipairs(lines) do out[#out + 1] = l end
+            if #spells > 0 and gateLine then out[#out + 1] = gateLine end
+            for i, s in ipairs(spells) do
+                out[#out + 1] = (i == #spells and "/cast " or "/castsequence ") .. s
+            end
+            return table.concat(out, "\n")
+        end
+        local body = BuildEach()
+        while #body > MAX_BODY and #optional > 0 do
+            table.remove(lines, table.remove(optional))
+            body = BuildEach()
+        end
+        while #body > MAX_BODY and #spells > 1 do
+            table.remove(spells, #spells - 1)
+            body = BuildEach()
+        end
+        return body
+    end
     local steps = {}
     for _, entry in ipairs(recipe.opener or {}) do
         local spell = FirstLearned(entry, learned, base)

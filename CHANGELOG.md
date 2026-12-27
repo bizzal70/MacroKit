@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.32.5
+
+Warrior Rotation (Protection) now picks the best spell each press: Revenge when lit, Shield Block, else Sunder Armor, so it never waits on Revenge. It waits for Defensive Stance first, so no more "Must be in Defensive Stance" after Charge.
+
 ## 0.32.4
 
 Rotation audit. Shaman Rotation: one round (Flame Shock, Stormstrike, two Lightning Bolts, Earth Shock, two more) with no dead stop or red question mark. Warrior Rotation (Arms and Fury): Battle Stance only before a pull, so Fury keeps Berserker Stance; Overpower and Victory Rush back on their own buttons (Victory Rush is added by itself again). Rogue Rotation: no more Ghostly Strike or Mutilate as the spam spell. Paladin Prot Rotation: Judgement before Holy Shield. Chat: says which rotation it rewrote, and tells you once when you changed one yourself. README: a Rotation macros section, every rotation in the class lists, /macrokit quiet, log and errors.

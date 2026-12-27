@@ -83,18 +83,24 @@ check(b:find("Heroic Strike\n/cast Mortal Strike$") ~= nil and not Has(b, "Overp
 b = ns.RotationBody(warrior, WARRIOR_19, 73)
 check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n"
     .. "/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [nostance:2] Defensive Stance\n"
-    .. "/castsequence [combat,harm] reset=combat Shield Block, Revenge, Sunder Armor\n/cast [combat] Bloodrage",
-    "Protection at 19 (Bizzshan): one sequence, Shield Block, Revenge, Sunder Armor; Bloodrage after: " .. b)
+    .. "/stopmacro [nostance:2]\n/castsequence Revenge\n/castsequence Shield Block\n/cast Sunder Armor",
+    "Protection at 19 (Bizzshan, 0.32.5): nothing before Defensive Stance, then Revenge, Shield Block, else Sunder Armor: " .. b)
 -- 0.32.2's mistake: a /cast that can fail (Revenge, Overpower, Bloodrage)
--- in front of the sequence stops it in Forever.
-local seqAt = b:find("/castsequence", 1, true)
-check(not b:sub(1, seqAt):find("Revenge", 1, true) and not b:sub(1, seqAt):find("Bloodrage", 1, true), "nothing that can fail comes before the sequence")
-check(not Has(b, "Thunder Clap") and not Has(b, "null"), "Thunder Clap on its own button; no stop")
+-- stops the lines after it in Forever; only the last line may be a /cast.
+local castLines = 0
+for line in b:gmatch("[^\n]+") do
+    if line:find("^/cast ") and (Has(line, "Revenge") or Has(line, "Shield Block")) then castLines = castLines + 1 end
+end
+check(castLines == 0 and b:find("/cast Sunder Armor$") ~= nil, "Protection: only the last spell is a plain /cast")
+check(not Has(b, "Thunder Clap") and not Has(b, "null") and #b <= 255, "Thunder Clap on its own button; no stop; fits: " .. #b)
 b = ns.RotationBody(warrior, Knows("Charge", "Revenge", "Sunder Armor", "Battle Stance", "Defensive Stance", "Bloodrage",
     "Shield Block", "Shield Slam"), 73)
-check(#b <= 255 and Has(b, "Shield Block, Revenge, Shield Slam, Sunder Armor"), "Protection at 40 adds Shield Slam and fits: " .. #b)
+check(#b <= 255 and Has(b, "/castsequence Revenge\n/castsequence Shield Slam\n/castsequence Shield Block\n/cast Sunder Armor"),
+    "Protection at 40 adds Shield Slam after Revenge and fits: " .. #b .. " " .. b)
 b = ns.RotationBody(warrior, Knows("Charge", "Sunder Armor", "Battle Stance", "Defensive Stance"), 73)
-check(Has(b, "/cast [combat,harm] Sunder Armor"), "before Revenge and Shield Block: just Sunder Armor")
+check(b:find("/stopmacro %[nostance:2%]\n/cast Sunder Armor$") ~= nil, "before Revenge and Shield Block: just Sunder Armor: " .. b)
+b = ns.RotationBody(warrior, Knows("Charge", "Sunder Armor", "Battle Stance"), 73)
+check(b:find("/stopmacro %[nocombat%]\n/cast Sunder Armor$") ~= nil, "no Defensive Stance yet: Sunder Armor in any fight: " .. b)
 b = ns.RotationBody(warrior, Knows("Heroic Strike", "Battle Stance"), nil)
 check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n/cast [nocombat,nostance:1] Battle Stance\n/cast [harm] Heroic Strike", "level 1 warrior: " .. b)
 b = ns.RotationBody(warrior, function() return true end, nil, true)

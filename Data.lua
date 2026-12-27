@@ -827,7 +827,7 @@ ns.SETS.DRUID = {
 ns.SETS.WARRIOR = {
     shared = {
         Rot("Warrior Rotation", "Your whole levelling rotation: keep pressing it",
-          "Press it again and again through the fight. Before a pull it takes Battle Stance and Charges the nearest enemy. Then it goes round Rend and two Heroic Strikes, one spell a press, with Mortal Strike or Bloodthirst whenever it's ready (Overpower and Victory Rush stay on their own buttons: they only light up now and then). Protection: once the fight starts it takes Defensive Stance and goes round Shield Block, Revenge (the block lights it up; you need a shield) and Sunder Armor, with Shield Slam from level 40 and Bloodrage while there's room. The button shows the spell it will use next. It only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          "Press it again and again through the fight. Before a pull it takes Battle Stance and Charges the nearest enemy. Then it goes round Rend and two Heroic Strikes, one spell a press, with Mortal Strike or Bloodthirst whenever it's ready (Overpower and Victory Rush stay on their own buttons: they only light up now and then). Protection: once the fight starts it takes Defensive Stance, then each press uses the best spell that's ready: Revenge when a block, dodge or parry lights it up, Shield Slam from level 40, Shield Block (you need a shield), else Sunder Armor. Bloodrage and Thunder Clap stay on their own buttons. The button shows the spell it will use next. It only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Heroic Strike" }, {
             -- 0.32.3: in Forever a /cast that fails with an error (Revenge
             -- cooling down or not lit up, Overpower without a dodge) stops
@@ -853,11 +853,17 @@ ns.SETS.WARRIOR = {
                 -- then Shield Block so a block lights up Revenge, Revenge,
                 -- Shield Slam (40) and Sunder Armor. Thunder Clap stays on
                 -- its own button for groups.
-                head = { "/targetenemy [noharm][dead]", "/startattack [harm]",
+                -- 0.32.5: a priority list, not a loop. 0.32.4's loop
+                -- (Shield Block, Revenge, Sunder Armor) waited on Revenge
+                -- until a block, dodge or parry (19 seconds once), and its
+                -- first press after Charge failed with "Must be in Defensive
+                -- Stance" in all 20 fights (Bizzshan, 26 Dec 2026). Melee
+                -- spells start auto-attack, so /startattack goes first when
+                -- Shield Slam needs the room.
+                head = { "/targetenemy [noharm][dead]", { "/startattack [harm]", optional = true },
                     "/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [nostance:2] Defensive Stance" },
-                opener = { "Shield Block", "Revenge", "Shield Slam" }, filler = "Sunder Armor", repeats = 1,
-                cond = "combat,harm",
-                after = { "/cast [combat] Bloodrage" },
+                gate = { "Defensive Stance", "/stopmacro [nostance:2]" }, gateElse = "/stopmacro [nocombat]",
+                each = { "Revenge", "Shield Slam", "Shield Block", "Sunder Armor" },
             } },
           }),
         M("Charge", "Charge; Intercept in Berserker Stance",
