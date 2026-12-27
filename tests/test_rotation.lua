@@ -38,10 +38,13 @@ local b = ns.RotationBody(priest, Knows("Smite"))
 check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/cast [harm] Smite", "level 1: just Smite (" .. b .. ")")
 b = ns.RotationBody(priest, Knows("Smite", "Shadow Word: Pain"))
 check(Has(b, "/castsequence [harm] reset=combat Shadow Word: Pain, Smite, Smite"), "with SW: Pain: Pain first, then Smite")
-b = ns.RotationBody(priest, Knows("Smite", "Shadow Word: Pain", "Mind Blast", "Shoot"))
-check(Has(b, "/castsequence [harm,equipped:Wands] reset=combat Shadow Word: Pain, Mind Blast, !Shoot, !Shoot") and b:find("!Shoot, null\n")
-    and Has(b, "/castsequence [harm,noequipped:Wands] reset=combat Shadow Word: Pain, Mind Blast, Smite"),
-    "level 16 with a wand: Pain, Mind Blast, then the wand; Smite without one")
+b = ns.RotationBody(priest, Knows("Smite", "Shadow Word: Pain", "Mind Blast", "Shoot"), nil, nil, true)
+local _, shoots = b:gsub("!Shoot", "")
+check(Has(b, "/castsequence [harm] reset=combat Shadow Word: Pain, Mind Blast, !Shoot, !Shoot") and shoots >= 10
+    and not Has(b, "null") and not Has(b, "Smite"),
+    "level 16 with a wand: Pain, Mind Blast, then the wand, which can start again many times, and no dead stop (" .. shoots .. ")")
+local noWand = ns.RotationBody(priest, Knows("Smite", "Shadow Word: Pain", "Mind Blast", "Shoot"), nil, nil, false)
+check(Has(noWand, "reset=combat Shadow Word: Pain, Mind Blast, Smite") and not Has(noWand, "Shoot"), "without a wand on: Smite")
 check(not b:find("\n/cast%s") and not b:find("/cast [^\n]*Shoot"), "the wand is a step of the sequence, never a line that would cut a cast short")
 check(#b <= 255, "and it fits (" .. #b .. ")")
 
@@ -49,8 +52,8 @@ check(#b <= 255, "and it fits (" .. #b .. ")")
 local lock = Find("WARLOCK", "Lock Rotation").rotation
 b = ns.RotationBody(lock, Knows("Shadow Bolt", "Immolate"))
 check(Has(b, "reset=combat Immolate, Shadow Bolt") and Has(b, "/petattack [harm,nodead]"), "low level: Immolate, then Shadow Bolt, pet sent in")
-b = ns.RotationBody(lock, Knows("Shadow Bolt", "Immolate", "Corruption", "Bane of Agony", "Shoot"))
-check(Has(b, "reset=combat Corruption, Bane of Agony, !Shoot, null") and not Has(b, "Immolate"), "Corruption takes Immolate's place, then Agony and the wand, which pressing on leaves be")
+b = ns.RotationBody(lock, Knows("Shadow Bolt", "Immolate", "Corruption", "Bane of Agony", "Shoot"), nil, nil, true)
+check(Has(b, "reset=combat Corruption, Bane of Agony, !Shoot, !Shoot") and not Has(b, "Immolate"), "Corruption takes Immolate's place, then Agony and the wand, which pressing on leaves be")
 
 -- The shaman: pull, then melee spells; the sequence stops after the pull.
 local shaman = Find("SHAMAN", "Shaman Rotation").rotation
@@ -85,6 +88,16 @@ check(Has(b, "reset=combat Sinister Strike, Sinister Strike, Sinister Strike, Si
 b = ns.RotationBody(rogue, Knows("Sinister Strike", "Eviscerate", "Hemorrhage", "Cheap Shot"))
 check(Has(b, "Hemorrhage, Hemorrhage") and not Has(b, "Sinister") and Has(b, "/cast [stealth,harm,nodead] Cheap Shot"), "Hemorrhage takes Sinister Strike's place")
 
+-- A wand in the ranged slot, as the game says.
+local WAND_ON = true
+GetInventoryItemID = function(_, slot) return (slot == 18 and WAND_ON) and 5240 or nil end
+C_Item = C_Item or {}
+C_Item.GetItemInfoInstant = function(id) return id, "Weapon", "Wands", "INVTYPE_RANGEDRIGHT", 1, 2, 19 end
+check(ns.WandEquipped(), "a wand in the ranged slot is seen")
+WAND_ON = false
+check(not ns.WandEquipped(), "and an empty slot isn't a wand")
+WAND_ON = true
+
 -- In the game: Shannin's macro is written again as she learns Mind Blast.
 CLASS, SPEC = "PRIEST", nil
 Learn("Smite", "Shadow Word: Pain")
@@ -106,3 +119,11 @@ Learn("Shoot")
 ns.ForgetSpellbook()
 ns.UpgradeMacros(true)
 check(MACROS[GetMacroIndexByName("Priest Rotation")].body == "/cast Smite\n/say mine", "a rotation you changed yourself is left alone")
+-- Taking the wand off rewrites it with Smite (once the game says the slot changed).
+local w = ns.BodyFor(macro)
+MACROS[GetMacroIndexByName("Priest Rotation")].body = w
+ns.char.written["Priest Rotation"] = w
+check(Has(w, "!Shoot"), "with the wand on: the wand")
+WAND_ON = false
+ns.UpgradeMacros()
+check(Has(MACROS[GetMacroIndexByName("Priest Rotation")].body, "Mind Blast, Smite"), "wand off: Smite, written by itself")

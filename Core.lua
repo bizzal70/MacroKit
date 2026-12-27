@@ -406,7 +406,7 @@ function ns.BodyFor(macro)
     local body = macro.body or ""
     if macro.rotation then
         local _, specID = ns.ClassAndSpec()
-        body = ns.RotationBody(macro.rotation, ns.Learned, specID)
+        body = ns.RotationBody(macro.rotation, ns.Learned, specID, nil, ns.WandEquipped())
     end
     -- A spell that takes another's place once learned (Ret Rotation's
     -- Seal of Command); UpgradeMacros then rewrites a macro MacroKit added.
@@ -446,6 +446,16 @@ end
 -- line with them when none is left).
 ---------------------------------------------------------------------------
 
+-- Whether a wand is in the ranged slot.
+function ns.WandEquipped()
+    local okID, id = pcall(GetInventoryItemID, "player", 18)
+    if not okID or type(id) ~= "number" then return false end
+    local info = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    if type(info) ~= "function" then return false end
+    local ok, _, _, _, _, _, classID, subclassID = pcall(info, id)
+    return ok and classID == 2 and subclassID == 19
+end
+
 local function FirstLearned(entry, learned, base)
     if type(entry) == "string" then return learned(entry) and entry or nil end
     if base then return entry[#entry] end     -- the plain one (Sinister Strike)
@@ -468,7 +478,7 @@ local function LearnedLine(line, learned)
 end
 
 -- The macro's text for spells known by learned(name), in spec specID.
-function ns.RotationBody(recipe, learned, specID, base)
+function ns.RotationBody(recipe, learned, specID, base, hasWand)
     learned = learned or ns.Learned
     local lines = { "#showtooltip" }
     for _, line in ipairs(recipe.head or {}) do
@@ -515,14 +525,18 @@ function ns.RotationBody(recipe, learned, specID, base)
     local function Build(n)
         local out = {}
         for _, l in ipairs(lines) do out[#out + 1] = l end
-        if recipe.wand and learned("Shoot") then
-            -- A wand starts and keeps shooting (!Shoot doesn't stop it), so
-            -- it's the filler when one is equipped; else the filler spell.
-            -- (Starting the wand cuts short a spell being cast, so it is a
-            -- step of the sequence, never a line of its own after it.)
-            out[#out + 1] = Sequence(cond .. ",equipped:Wands", "!Shoot", n, #steps > 0)
-            local other = Sequence(cond .. ",noequipped:Wands", filler, n)
-            if other then out[#out + 1] = other end
+        if recipe.wand and hasWand and learned("Shoot") then
+            -- With a wand on (0.32.1: MacroKit looks, and writes the macro
+            -- again when the wand changes), the wand is the filler. Starting
+            -- it cuts short a spell being cast, so it is a step of the
+            -- sequence, never a line of its own. A step is used up each time
+            -- the wand starts (moving or a fleeing enemy stops it), so there
+            -- are many: Shannin's 0.32.0 macro, three wand steps then a stop
+            -- ("null"), went dead mid-fight once the wand had stopped three
+            -- times, and the stop showed as a question mark (26 Dec 2026).
+            -- After the last one it starts over with the opener.
+            local seq = Sequence(cond, "!Shoot", n)
+            if seq then out[#out + 1] = seq end
         else
             local seq = Sequence(cond, filler, n, not filler and recipe.stall and #afterLines > 0)
             if seq then out[#out + 1] = seq end
@@ -530,7 +544,7 @@ function ns.RotationBody(recipe, learned, specID, base)
         for _, l in ipairs(afterLines) do out[#out + 1] = l end
         return table.concat(out, "\n")
     end
-    local most = recipe.repeats or 4
+    local most = recipe.repeats or ((recipe.wand and hasWand) and 12 or 4)
     local body = Build(most)
     local n = most
     while #body > MAX_BODY and n > 1 do
@@ -1058,8 +1072,15 @@ function ns.BuffMacroBody(wanted)
         body = '/run print("MacroKit: Missing Buff needs the missing-buffs row on (/macrokit buffs)")'
     else
         local first = (wanted or (ns.MissingBuffs and ns.MissingBuffs()) or {})[1]
+        -- 0.32.1: with nothing missing it casts the buff that runs out
+        -- first, not a "no buffs missing" line. A macro can't be changed in
+        -- a fight, so one that drops mid-fight (Shannin's Inner Fire, 26
+        -- Dec 2026) used to get the line, and the press did nothing.
+        local soonest = not (first and first.spell) and ns.SoonestBuff and ns.SoonestBuff()
         if first and first.spell then
             body = "#showtooltip\n/cast [@player] " .. first.spell
+        elseif soonest then
+            body = "#showtooltip\n/cast [@player] " .. soonest
         else
             body = '/run print("MacroKit: no buffs missing")'
         end
@@ -1709,7 +1730,7 @@ frame:SetScript("OnEvent", function(self, event, arg)
                 "PLAYER_TALENT_UPDATE", "TRAIT_CONFIG_UPDATED", "ACTIVE_TALENT_GROUP_CHANGED",
                 "CONFIRM_TALENT_WIPE", "TALENT_GROUP_ROLE_CHANGED", "TRAIT_NODE_CHANGED",
                 "TRAIT_TREE_CURRENCY_INFO_UPDATED", "ACTIVE_COMBAT_CONFIG_CHANGED",
-                "ACTIVE_PLAYER_SPECIALIZATION_CHANGED" }) do
+                "ACTIVE_PLAYER_SPECIALIZATION_CHANGED", "PLAYER_EQUIPMENT_CHANGED" }) do
             pcall(self.RegisterEvent, self, name)
         end
     elseif event == "PLAYER_ENTERING_WORLD" then
@@ -1738,6 +1759,9 @@ frame:SetScript("OnEvent", function(self, event, arg)
         ns.RefreshWindow()
     elseif event == "PLAYER_SPECIALIZATION_CHANGED" and arg and arg ~= "player" then
         return
+    elseif event == "PLAYER_EQUIPMENT_CHANGED" then
+        -- Only the ranged slot matters (a wand on or off: the rotations).
+        if arg == 18 then ns.ScheduleCheck() end
     else
         -- A spell or a new rank learned: the macros are saved again so the
         -- game uses it straight away, no /reload (in a fight: once it ends).

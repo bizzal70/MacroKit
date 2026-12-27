@@ -183,6 +183,25 @@ function ns.MissingBuffs()
     return wanted
 end
 
+-- The class buff you have that runs out first (one that never runs out
+-- last), for Missing Buff to cast when nothing is missing: in a fight the
+-- macro can't be changed, so it is ready for the one most likely to drop.
+function ns.SoonestBuff()
+    local _, class = UnitClass("player")
+    local best, bestLeft
+    for _, buff in ipairs(ns.BUFFS[class] or {}) do
+        local spell = FirstLearned(buff.cast)
+        if spell and not buff.weapon then
+            local has, left = FindBuff(buff.any)
+            if has == true then
+                local l = left or math.huge
+                if not bestLeft or l < bestLeft then best, bestLeft = spell, l end
+            end
+        end
+    end
+    return best
+end
+
 ---------------------------------------------------------------------------
 -- The row of icons
 ---------------------------------------------------------------------------

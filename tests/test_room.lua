@@ -87,7 +87,15 @@ ns.RefreshBuffs()
 check(Body("Missing Buff"):find("Inner Fire", 1, true), "never rewritten in combat")
 IN_COMBAT = false
 ns.RefreshBuffs()
-check(Body("Missing Buff") == '/run print("MacroKit: no buffs missing")', "with every buff up, it says so")
+check(Body("Missing Buff") == "#showtooltip\n/cast [@player] Power Word: Fortitude", "with every buff up, it casts the one that runs out first (0.32.1): " .. Body("Missing Buff"))
+AURAS["Inner Fire"] = { expirationTime = 600, duration = 600 }
+ns.RefreshBuffs()
+check(Body("Missing Buff") == "#showtooltip\n/cast [@player] Inner Fire", "Inner Fire, when it runs out before Fortitude")
+AURAS = {}
+ns.RefreshBuffs()
+AURAS["Power Word: Fortitude"] = { expirationTime = 9999, duration = 1800 }
+AURAS["Inner Fire"] = { expirationTime = 9999, duration = 600 }
+ns.RefreshBuffs()
 
 -- To bar.
 ns.ToggleWindow()

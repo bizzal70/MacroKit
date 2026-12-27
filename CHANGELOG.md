@@ -1,5 +1,10 @@
 # MacroKit
 
+## 0.32.1
+
+- Rotation macros no longer go dead mid-fight: with a wand on, the wand can start again many times (it used to stop for good after three, showing a question mark). MacroKit looks at your ranged slot and writes the macro again when you put a wand on or take it off.
+- Missing Buff no longer says "no buffs missing" in a fight: with nothing missing it casts the buff that runs out first, so a buff that drops mid-fight is one press away (a macro can't be changed in a fight).
+
 ## 0.32.0
 
 - One button for your whole rotation, for more classes: Priest, Lock, Shaman, Warrior and Rogue Rotation join Ret, Prot and Hunter Rotation. Each is written with only the spells you know, for your spec, with your wand as the finisher when you wear one, and written again by itself as you level, train or respec.

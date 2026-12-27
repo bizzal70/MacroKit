@@ -284,7 +284,7 @@ do
     AURAS["Find Herbs"] = { expirationTime = 0, duration = 0 }
     AURAS["Find Minerals"] = { expirationTime = 0, duration = 0 }
     ns.UpdateBuffMacro(ns.MissingBuffs())
-    check(m.icon == "Spell_Holy_WordFortitude" and m.body:find("^/run"), "with nothing missing it shows a buff icon, not a question mark: " .. tostring(m.icon) .. " " .. m.body .. " | " .. Names())
+    check(m.body == "#showtooltip\n/cast [@player] Power Word: Fortitude", "with nothing missing it casts a buff you have, ready in case one drops in a fight (0.32.1): " .. m.body .. " | " .. Names())
     AURAS = {}
     ns.UpdateBuffMacro(ns.MissingBuffs())
     check(m.icon == 134400, "and the question mark again once something is missing")
