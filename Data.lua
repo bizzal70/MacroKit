@@ -38,6 +38,13 @@ local function M(name, desc, how, spells, body, icon)
     return { name = name, desc = desc, how = how, spells = spells, body = body, icon = icon }
 end
 
+-- A rotation macro built from a recipe (Core.lua, ns.RotationBody): written
+-- with only the spells this character knows, for its spec, and written
+-- again as it levels, trains or respecs (0.32.0).
+local function Rot(name, desc, how, spells, recipe)
+    return { name = name, desc = desc, how = how, spells = spells, rotation = recipe }
+end
+
 -- A macro only added when asked, from the window (never by itself).
 local function Manual(macro)
     macro.manual = true
@@ -318,6 +325,16 @@ ns.SETS.PALADIN = {
 -- Priest: trees Discipline, Holy, Shadow (talent tabs in that order).
 ns.SETS.PRIEST = {
     shared = {
+        -- 0.32.0: the pull Shannin's plan settled on (SecondOpinion, 26 Dec
+        -- 2026: 15 of 15 fights SW: Pain, Mind Blast, then the wand, 0
+        -- deaths). Smite stands in for the wand when none is equipped.
+        Rot("Priest Rotation", "Your whole levelling rotation: keep pressing it",
+          "Press it again and again through the fight. It targets the nearest enemy if you have none. Then: Shadow Word: Pain, Mind Blast, and your wand to finish the enemy off, which saves mana (with no wand equipped, Smite instead). Pressing it while the wand shoots doesn't stop the wand. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          { "Smite" }, {
+            head = { "/targetenemy [noharm][dead]" },
+            opener = { "Shadow Word: Pain", "Mind Blast" },
+            filler = "Smite", wand = true, cond = "harm",
+          }),
         M("Shield", "Power Word: Shield on a mouseover friend, target or you",
           "Casts Power Word: Shield on the friend under your mouse, else your friendly target, else you. The target then gets Weakened Soul for 15 seconds, and in Forever the shield has a 4 second cooldown.",
           { "Power Word: Shield" }, [[
@@ -363,18 +380,20 @@ ns.SETS.PRIEST = {
 /targetenemy [noharm][dead]
 /startattack [harm,nodead]
 /cast [@mouseover,harm,nodead][] Smite]]),
-        M("Mind Blast", "Mind Blast on mouseover or target",
+        Manual(M("Mind Blast", "Mind Blast on mouseover or target",
           "Casts Mind Blast, the priest's hardest-hitting shadow spell, on the enemy under your mouse, else your target. It has an 8 second cooldown. It also starts your auto-attack.",
           { "Mind Blast" }, [[
 #showtooltip Mind Blast
 /startattack [harm,nodead]
-/cast [@mouseover,harm,nodead][] Mind Blast]]),
-        M("SW: Pain", "Shadow Word: Pain on mouseover or target",
+/cast [@mouseover,harm,nodead][] Mind Blast]])),
+        -- SW: Pain and Mind Blast: offered, not added by itself since 0.32.0
+        -- (Priest Rotation casts both, and Discipline has 18 already).
+        Manual(M("SW: Pain", "Shadow Word: Pain on mouseover or target",
           "Casts Shadow Word: Pain on the enemy under your mouse, else your target, so you can put it on several enemies without changing target.",
           { "Shadow Word: Pain" }, [[
 #showtooltip Shadow Word: Pain
 /startattack [harm,nodead]
-/cast [@mouseover,harm,nodead][] Shadow Word: Pain]]),
+/cast [@mouseover,harm,nodead][] Shadow Word: Pain]])),
         M("SW: Death", "Shadow Word: Death on mouseover or target",
           "Casts Shadow Word: Death, new in Forever, on the enemy under your mouse, else your target. If the target survives you take damage equal to 30% of your health, so save it to finish enemies off.",
           { "Shadow Word: Death" }, [[
@@ -490,6 +509,14 @@ ns.SETS.PRIEST = {
 -- Shaman: trees Elemental, Enhancement, Restoration.
 ns.SETS.SHAMAN = {
     shared = {
+        Rot("Shaman Rotation", "Your whole levelling rotation: keep pressing it",
+          "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. It pulls with Lightning Bolt, then Flame Shock, then uses Stormstrike and Earth Shock whenever they're ready while you fight in melee (Elemental: Lightning Bolt between them). It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          { "Lightning Bolt" }, {
+            head = { "/targetenemy [noharm][dead]", "/startattack [harm,nodead]" },
+            opener = { "Lightning Bolt", "Flame Shock" }, stall = true,
+            after = { "/cast [harm,nodead] Stormstrike", "/cast [harm,nodead] Earth Shock",
+                { "/cast [harm,nodead] Lightning Bolt", spec = 262 } },
+          }),
         M("Lightning Bolt", "Lightning Bolt on mouseover or target",
           "Casts Lightning Bolt, the shaman's first attack spell, on the enemy under your mouse, else your target. If you have no enemy targeted, it targets the nearest one first, so one button starts a fight (handy on a controller).",
           { "Lightning Bolt" }, [[
@@ -518,12 +545,14 @@ ns.SETS.SHAMAN = {
 #showtooltip Earth Shock
 /startattack [harm,nodead]
 /cast [@mouseover,harm,nodead][] Earth Shock]]),
-        M("Flame Shock", "Flame Shock on mouseover or target",
+        -- Offered, not added by itself since 0.32.0 (Shaman Rotation casts
+        -- it, and Elemental has 18 already).
+        Manual(M("Flame Shock", "Flame Shock on mouseover or target",
           "Casts Flame Shock on the enemy under your mouse, else your target, so you can put it on several enemies.",
           { "Flame Shock" }, [[
 #showtooltip Flame Shock
 /startattack [harm,nodead]
-/cast [@mouseover,harm,nodead][] Flame Shock]]),
+/cast [@mouseover,harm,nodead][] Flame Shock]])),
         M("Frost Shock", "Frost Shock on mouseover or target",
           "Casts Frost Shock on the enemy under your mouse, else your target, slowing them.",
           { "Frost Shock" }, [[
@@ -789,18 +818,30 @@ ns.SETS.DRUID = {
 -- Warrior: trees Arms, Fury, Protection. Stances: 1 Battle, 2 Defensive, 3 Berserker.
 ns.SETS.WARRIOR = {
     shared = {
+        Rot("Warrior Rotation", "Your whole levelling rotation: keep pressing it",
+          "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking, Charging in from Battle Stance. Then Rend once, and Victory Rush, Overpower, Mortal Strike or Bloodthirst whenever they're ready, with Heroic Strike on your next swing (Protection: Revenge, Shield Slam and Sunder Armor instead). It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          { "Heroic Strike" }, {
+            head = { "/targetenemy [noharm][dead]", "/startattack [harm,nodead]", "/cast [nocombat,harm,stance:1] Charge" },
+            opener = { "Rend" }, stall = true,
+            after = { "/cast Victory Rush", { "/cast Overpower", notspec = 73 }, { "/cast Mortal Strike", notspec = 73 },
+                { "/cast Bloodthirst", notspec = 73 }, { "/cast Shield Slam", spec = 73 }, { "/cast Revenge", spec = 73 },
+                { "/cast Sunder Armor", spec = 73 },
+                { "/cast Heroic Strike", notspec = 73 } },
+          }),
         M("Charge", "Charge; Intercept in Berserker Stance",
           "Charges your target in Battle Stance, or uses Intercept in Berserker Stance (level 30). In any other stance it switches you to Battle Stance first, so a second press charges. Charge cannot be used once you are in combat.",
           { "Charge", "Battle Stance" }, [[
 #showtooltip
 /startattack [harm,nodead]
 /cast [stance:1] Charge; [stance:3] Intercept; Battle Stance]]),
-        M("Victory Rush", "Victory Rush after a kill",
+        -- Victory Rush and Rend: offered, not added by itself since 0.32.0
+        -- (Warrior Rotation uses both, and Protection has 18 already).
+        Manual(M("Victory Rush", "Victory Rush after a kill",
           "Uses Victory Rush, new in Forever: after you kill an enemy worth experience you have 20 seconds to use it for damage and a 10% heal. It needs no stance and no Rage.",
           { "Victory Rush" }, [[
 #showtooltip Victory Rush
 /startattack [harm,nodead]
-/cast Victory Rush]]),
+/cast Victory Rush]])),
         M("Strike", "Heroic Strike; Shift for Cleave",
           "Your first attack button, from level 1: with no enemy targeted it targets the nearest one, starts your auto-attack and queues Heroic Strike on your next swing. Hold Shift for Cleave instead (level 20), which hits two enemies.",
           { "Heroic Strike" }, [[
@@ -808,12 +849,12 @@ ns.SETS.WARRIOR = {
 /targetenemy [noharm][dead]
 /startattack [harm,nodead]
 /cast [mod:shift] Cleave; Heroic Strike]]),
-        M("Rend", "Rend on mouseover or target",
+        Manual(M("Rend", "Rend on mouseover or target",
           "Uses Rend, a bleed, on the enemy under your mouse, else your target. Battle or Defensive Stance.",
           { "Rend" }, [[
 #showtooltip Rend
 /startattack [harm,nodead]
-/cast [@mouseover,harm,nodead][] Rend]]),
+/cast [@mouseover,harm,nodead][] Rend]])),
         M("Hamstring", "Hamstring on mouseover or target",
           "Uses Hamstring on the enemy under your mouse, else your target, slowing them. Battle or Berserker Stance.",
           { "Hamstring" }, [[
@@ -989,13 +1030,22 @@ ns.SETS.WARRIOR = {
 -- Rogue: trees Assassination, Combat, Subtlety.
 ns.SETS.ROGUE = {
     shared = {
-        M("Opener", "Ambush from stealth, else Sinister Strike",
+        Rot("Rogue Rotation", "Your whole levelling rotation: keep pressing it",
+          "Press it again and again through the fight. It targets the nearest enemy if you have none. From Stealth it opens with Cheap Shot; then four Sinister Strikes (Mutilate, Hemorrhage or Ghostly Strike once your talents give them) build combo points and Eviscerate spends them. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          { "Sinister Strike" }, {
+            head = { "/targetenemy [noharm][dead]", "/startattack [nostealth,harm,nodead]", "/cast [stealth,harm,nodead] Cheap Shot" },
+            filler = { "Mutilate", "Hemorrhage", "Ghostly Strike", "Sinister Strike" }, repeats = 4, finish = "Eviscerate",
+            cond = "nostealth,harm,nodead",
+          }),
+        -- Offered, not added by itself since 0.32.0 (Rogue Rotation opens and
+        -- strikes, and Subtlety has 18 already).
+        Manual(M("Opener", "Ambush from stealth, else Sinister Strike",
           "Your first attack button, from level 1: with no enemy targeted it targets the nearest one. Uses Ambush while you are in stealth (level 18, from behind, with a dagger), otherwise Sinister Strike, so one button opens and then keeps building combo points.",
           { "Sinister Strike" }, [[
 #showtooltip
 /targetenemy [noharm][dead]
 /startattack [nostealth,harm,nodead]
-/cast [stealth] Ambush; Sinister Strike]]),
+/cast [stealth] Ambush; Sinister Strike]])),
         M("Stun", "Cheap Shot from stealth, else Kidney Shot",
           "Uses Cheap Shot while you are in stealth, otherwise Kidney Shot (a finisher, level 30).",
           { "Cheap Shot" }, [[
@@ -1516,6 +1566,13 @@ ns.SETS.MAGE = {
 -- Warlock: trees Affliction, Demonology, Destruction.
 ns.SETS.WARLOCK = {
     shared = {
+        Rot("Lock Rotation", "Your whole levelling rotation: keep pressing it",
+          "Press it again and again through the fight. It targets the nearest enemy if you have none and sends your pet in. Then: Corruption (Immolate before you learn it) and Bane of Agony, then your wand to finish the enemy off while they tick, which saves mana (with no wand equipped, Shadow Bolt instead). Pressing it while the wand shoots doesn't stop the wand. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          { "Shadow Bolt" }, {
+            head = { "/targetenemy [noharm][dead]", "/petattack [harm,nodead]" },
+            opener = { { "Corruption", "Immolate" }, "Bane of Agony" },
+            filler = "Shadow Bolt", wand = true, cond = "harm",
+          }),
         M("Shadow Bolt", "Shadow Bolt on mouseover or target; sends your demon",
           "Casts Shadow Bolt, the warlock's first attack spell, on the enemy under your mouse, else your target, and sends your demon in. If you have no enemy targeted, it targets the nearest one first, so one button starts a fight (handy on a controller).",
           { "Shadow Bolt" }, [[
@@ -1537,12 +1594,14 @@ ns.SETS.WARLOCK = {
 /target [@mouseover,harm,nodead]
 /targetenemy [noharm][dead]
 /petattack]], "Ability_GhoulFrenzy")),
-        M("Corruption", "Corruption on mouseover or target",
+        -- Offered, not added by itself since 0.32.0 (Lock Rotation casts it,
+        -- and Destruction has 18 already).
+        Manual(M("Corruption", "Corruption on mouseover or target",
           "Casts Corruption on the enemy under your mouse, else your target, so you can spread it without changing target.",
           { "Corruption" }, [[
 #showtooltip Corruption
 /startattack [harm,nodead]
-/cast [@mouseover,harm,nodead][] Corruption]]),
+/cast [@mouseover,harm,nodead][] Corruption]])),
         M("Agony", "Bane of Agony on mouseover or target",
           "Casts Bane of Agony (Forever's new name for Curse of Agony) on the enemy under your mouse, else your target. In Forever you can keep one Bane and one Curse on the same target.",
           { "Bane of Agony" }, [[

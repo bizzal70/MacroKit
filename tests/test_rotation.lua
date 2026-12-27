@@ -1,0 +1,108 @@
+-- 0.32.0: rotation macros built from a recipe, with only the spells the
+-- character knows, for its spec, written again as it levels and trains.
+MAX_ACCOUNT_MACROS = 0
+EditMacro = function(index, name, icon, body)
+    assert(not IN_COMBAT, "EditMacro in combat")
+    if name then MACROS[index].name = name end
+    if body then MACROS[index].body = body end
+end
+local ns = LoadAddon(ADDON_DIR, "MacroKit")
+local function check(cond, what) if not cond then error("CHECK FAILED: " .. what, 2) end; io.write("pass  ", what, "\n") end
+local function Find(class, name)
+    local set = ns.SETS[class]
+    for _, macro in ipairs(set.shared) do if macro.name == name then return macro end end
+end
+local function Knows(...)
+    local set = {}
+    for _, s in ipairs({ ... }) do set[s] = true end
+    return function(name) return set[name] == true end
+end
+local function Has(body, text) return body:find(text, 1, true) ~= nil end
+
+-- Every rotation, with everything learned in every spec, fits the game.
+for class, set in pairs(ns.SETS) do
+    for _, macro in ipairs(set.shared) do
+        if macro.rotation then
+            for _, spec in ipairs(set.order or {}) do
+                local body = ns.RotationBody(macro.rotation, function() return true end, spec)
+                check(#body <= 255, class .. " " .. macro.name .. " fits in spec " .. spec .. " (" .. #body .. ")")
+                check(not body:find("%s$") and body:find("^#showtooltip\n"), macro.name .. " is a clean macro")
+            end
+        end
+    end
+end
+
+-- The priest, as Shannin levels.
+local priest = Find("PRIEST", "Priest Rotation").rotation
+local b = ns.RotationBody(priest, Knows("Smite"))
+check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/cast [harm] Smite", "level 1: just Smite (" .. b .. ")")
+b = ns.RotationBody(priest, Knows("Smite", "Shadow Word: Pain"))
+check(Has(b, "/castsequence [harm] reset=combat Shadow Word: Pain, Smite, Smite"), "with SW: Pain: Pain first, then Smite")
+b = ns.RotationBody(priest, Knows("Smite", "Shadow Word: Pain", "Mind Blast", "Shoot"))
+check(Has(b, "/castsequence [harm,equipped:Wands] reset=combat Shadow Word: Pain, Mind Blast, !Shoot, !Shoot") and b:find("!Shoot, null\n")
+    and Has(b, "/castsequence [harm,noequipped:Wands] reset=combat Shadow Word: Pain, Mind Blast, Smite"),
+    "level 16 with a wand: Pain, Mind Blast, then the wand; Smite without one")
+check(not b:find("\n/cast%s") and not b:find("/cast [^\n]*Shoot"), "the wand is a step of the sequence, never a line that would cut a cast short")
+check(#b <= 255, "and it fits (" .. #b .. ")")
+
+-- The warlock: Immolate until Corruption is learned.
+local lock = Find("WARLOCK", "Lock Rotation").rotation
+b = ns.RotationBody(lock, Knows("Shadow Bolt", "Immolate"))
+check(Has(b, "reset=combat Immolate, Shadow Bolt") and Has(b, "/petattack [harm,nodead]"), "low level: Immolate, then Shadow Bolt, pet sent in")
+b = ns.RotationBody(lock, Knows("Shadow Bolt", "Immolate", "Corruption", "Bane of Agony", "Shoot"))
+check(Has(b, "reset=combat Corruption, Bane of Agony, !Shoot, null") and not Has(b, "Immolate"), "Corruption takes Immolate's place, then Agony and the wand, which pressing on leaves be")
+
+-- The shaman: pull, then melee spells; the sequence stops after the pull.
+local shaman = Find("SHAMAN", "Shaman Rotation").rotation
+b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock"), 263)
+check(Has(b, "reset=combat Lightning Bolt, Flame Shock, null") and Has(b, "/cast [harm,nodead] Earth Shock")
+    and not Has(b, "Stormstrike") and not b:find("Earth Shock\n/cast [harm,nodead] Lightning Bolt", 1, true),
+    "level 10 Enhancement: Bolt, Flame Shock, then Earth Shock; no Stormstrike before the talent")
+b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock", "Stormstrike"), 263)
+check(Has(b, "/cast [harm,nodead] Stormstrike\n/cast [harm,nodead] Earth Shock"), "with the talent, Stormstrike comes first")
+b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock"), 262)
+check(b:find("/cast %[harm,nodead%] Lightning Bolt$") ~= nil, "Elemental casts Lightning Bolt between shocks")
+b = ns.RotationBody(shaman, Knows("Lightning Bolt"), nil)
+check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm,nodead]\n/cast [harm,nodead] Lightning Bolt", "level 1: just Lightning Bolt (" .. b .. ")")
+
+-- The warrior: Protection gets its own spells.
+local warrior = Find("WARRIOR", "Warrior Rotation").rotation
+b = ns.RotationBody(warrior, Knows("Heroic Strike", "Charge", "Rend", "Victory Rush", "Overpower", "Revenge", "Sunder Armor"), 71)
+check(Has(b, "/cast [nocombat,harm,stance:1] Charge") and Has(b, "/castsequence [harm,nodead] reset=combat Rend, null") and Has(b, "/cast Overpower")
+    and b:find("/cast Heroic Strike$") and not Has(b, "Revenge") and not Has(b, "Sunder"), "Arms: Charge, Rend, Overpower, Heroic Strike last")
+b = ns.RotationBody(warrior, Knows("Heroic Strike", "Charge", "Rend", "Victory Rush", "Overpower", "Revenge", "Sunder Armor"), 73)
+check(Has(b, "/cast Revenge") and Has(b, "/cast Sunder Armor") and not Has(b, "Overpower") and not Has(b, "Heroic Strike"),
+    "Protection: Revenge and Sunder Armor, no Overpower or Heroic Strike")
+
+b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock"), 263)
+check(Has(b, "/castsequence [harm,nodead] reset=combat Lightning Bolt, null\n/cast [harm,nodead] Earth Shock"), "one pull spell and a line after it: still stops after the pull")
+
+-- The rogue: talents swap the builder.
+local rogue = Find("ROGUE", "Rogue Rotation").rotation
+b = ns.RotationBody(rogue, Knows("Sinister Strike", "Eviscerate"))
+check(Has(b, "reset=combat Sinister Strike, Sinister Strike, Sinister Strike, Sinister Strike, Eviscerate") and not Has(b, "Cheap Shot"),
+    "level 7: four Sinister Strikes, then Eviscerate; no Cheap Shot before it's learned")
+b = ns.RotationBody(rogue, Knows("Sinister Strike", "Eviscerate", "Hemorrhage", "Cheap Shot"))
+check(Has(b, "Hemorrhage, Hemorrhage") and not Has(b, "Sinister") and Has(b, "/cast [stealth,harm,nodead] Cheap Shot"), "Hemorrhage takes Sinister Strike's place")
+
+-- In the game: Shannin's macro is written again as she learns Mind Blast.
+CLASS, SPEC = "PRIEST", nil
+Learn("Smite", "Shadow Word: Pain")
+ns.ForgetSpellbook()
+Fire("ADDON_LOADED", "MacroKit")
+local macro = Find("PRIEST", "Priest Rotation")
+local first = ns.BodyFor(macro)
+MACROS[#MACROS + 1] = { name = "Priest Rotation", icon = 1, body = first, perCharacter = true }
+ns.char.made["Priest Rotation"], ns.char.written["Priest Rotation"] = true, first
+Fire("PLAYER_LOGIN")
+Learn("Mind Blast")
+ns.ForgetSpellbook()
+ns.UpgradeMacros(true)
+local now = MACROS[GetMacroIndexByName("Priest Rotation")].body
+check(Has(now, "Shadow Word: Pain, Mind Blast"), "learning Mind Blast writes it into the rotation: " .. now)
+-- One the player changed is left alone.
+MACROS[GetMacroIndexByName("Priest Rotation")].body = "/cast Smite\n/say mine"
+Learn("Shoot")
+ns.ForgetSpellbook()
+ns.UpgradeMacros(true)
+check(MACROS[GetMacroIndexByName("Priest Rotation")].body == "/cast Smite\n/say mine", "a rotation you changed yourself is left alone")

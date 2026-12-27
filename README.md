@@ -7,6 +7,7 @@ Adds ready-made macros for your class and talent spec to your macro list, and ke
 MacroKit adds macros to your character's own macro list (`/macro`, the character tab) as soon as your character knows the spells they use.
 
 - **It leaves room for your own macros.** Adding by itself always keeps 3 of your 18 character macro slots free, for macros you make and other addons' (such as GamepadMacros' heal macros), and says once which macros it held back. Add those from the window if you want them.
+- **One button for your whole rotation** (Priest, Warlock, Shaman, Warrior and Rogue Rotation, with Ret, Prot and Hunter Rotation): press it again and again through a fight. It's written with only the spells you know, for your spec (Stormstrike once your talents give it, Revenge for Protection), with your wand as the finisher when you wear one, and written again by itself each time you level, train or respec.
 - **One button for all your buffs:** the **Missing Buff** macro casts whatever the missing-buffs row would cast first; press it again for the next. Offered in every class's list, added only when you ask.
 
 - **It keeps up as you level.** When you level up, train at a trainer or learn a talent, it looks again straight away: macros you can now use are added (or, with automatic adding off, announced once in chat), the window updates, and a red badge on the minimap button counts what is new since you last opened the window. New macros are marked New in the window.

@@ -74,7 +74,7 @@ function ns.RotationPressed(slot)
     local ok, kind = pcall(GetActionInfo, slot)
     if not ok or kind ~= "macro" then return end
     local okName, name = pcall(GetActionText, slot)
-    if okName and MACROS[name] then
+    if okName and (MACROS[name] or (type(name) == "string" and name:find(" Rotation$"))) then
         lastPress = GetTime()
         Check()
     end

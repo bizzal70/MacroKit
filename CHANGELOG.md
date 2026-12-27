@@ -1,5 +1,11 @@
 # MacroKit
 
+## 0.32.0
+
+- One button for your whole rotation, for more classes: Priest, Lock, Shaman, Warrior and Rogue Rotation join Ret, Prot and Hunter Rotation. Each is written with only the spells you know, for your spec, with your wand as the finisher when you wear one, and written again by itself as you level, train or respec.
+- SW: Pain, Mind Blast, Flame Shock, Corruption, Victory Rush, Rend and the rogue Opener are now offered rather than added by themselves (the rotations cast them, and each spec has to fit in 18 macros). Ones you already have stay.
+- Not-ready messages are hidden for every rotation macro.
+
 ## 0.31.1
 
 - Hunter Rotation no longer casts Hunter's Mark twice. Its first press picks your target, and that reset the sequence straight after the Mark; it now only starts over when a fight ends.

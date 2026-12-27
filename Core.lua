@@ -404,6 +404,10 @@ end
 -- spellbook names it.
 function ns.BodyFor(macro)
     local body = macro.body or ""
+    if macro.rotation then
+        local _, specID = ns.ClassAndSpec()
+        body = ns.RotationBody(macro.rotation, ns.Learned, specID)
+    end
     -- A spell that takes another's place once learned (Ret Rotation's
     -- Seal of Command); UpgradeMacros then rewrites a macro MacroKit added.
     for _, swap in ipairs(macro.upgrade or {}) do
@@ -418,6 +422,140 @@ function ns.BodyFor(macro)
         end
     end
     return ns.NameTooltip(body)
+end
+
+---------------------------------------------------------------------------
+-- Rotation macros built from a recipe (0.32.0). A /castsequence with a
+-- spell you haven't learned stops on it for good, so a rotation written
+-- for level 20 does nothing useful at level 8. A recipe names every spell
+-- the rotation can use; the macro is written with only the ones this
+-- character knows, for its spec, and written again as it levels, trains or
+-- respecs (UpgradeMacros already runs then).
+--
+-- recipe = {
+--   head   = { lines },         -- each line kept only when its spells are learned
+--   opener = { spell or {first learned of these}, ... },  -- the sequence's steps
+--   filler = spell or { first learned of these },       -- repeated after them
+--   repeats = n,                -- how many fillers (default: as many as fit, up to 4)
+--   finish = spell,             -- one step after the fillers (a rogue's Eviscerate)
+--   stall = true,               -- no filler: the sequence stops after the opener
+--   wand = true,                -- with a wand equipped, the wand is the filler
+--   after = { line or { line, spec = id } or { line, notspec = id } },
+-- }
+-- A line's /cast clauses whose spell isn't learned are left out (and the
+-- line with them when none is left).
+---------------------------------------------------------------------------
+
+local function FirstLearned(entry, learned, base)
+    if type(entry) == "string" then return learned(entry) and entry or nil end
+    if base then return entry[#entry] end     -- the plain one (Sinister Strike)
+    for _, spell in ipairs(entry or {}) do
+        if learned(spell) then return spell end
+    end
+end
+
+-- A /cast line with only its learned clauses, or nil.
+local function LearnedLine(line, learned)
+    local verb, rest = line:match("^(/cast)%s+(.+)$")
+    if not verb then return line end
+    local keep = {}
+    for clause in (rest .. ";"):gmatch("([^;]*);") do
+        local spell = clause:gsub("%b[]", ""):match("^%s*!?(.-)%s*$")
+        if spell == "" or learned(spell) then keep[#keep + 1] = clause:match("^%s*(.-)%s*$") end
+    end
+    if #keep == 0 then return nil end
+    return verb .. " " .. table.concat(keep, "; ")
+end
+
+-- The macro's text for spells known by learned(name), in spec specID.
+function ns.RotationBody(recipe, learned, specID, base)
+    learned = learned or ns.Learned
+    local lines = { "#showtooltip" }
+    for _, line in ipairs(recipe.head or {}) do
+        local kept = LearnedLine(line, learned)
+        if kept then lines[#lines + 1] = kept end
+    end
+    local steps = {}
+    for _, entry in ipairs(recipe.opener or {}) do
+        local spell = FirstLearned(entry, learned, base)
+        if spell then steps[#steps + 1] = spell end
+    end
+    local filler = recipe.filler and FirstLearned(recipe.filler, learned, base)
+    local finish = recipe.finish and FirstLearned(recipe.finish, learned, base)
+    local cond = recipe.cond or "harm,nodead"
+    local afterLines = {}
+    for _, entry in ipairs(recipe.after or {}) do
+        local line, ok = entry, true
+        if type(entry) == "table" then
+            line = entry[1]
+            if entry.spec and entry.spec ~= specID then ok = false end
+            if entry.notspec and entry.notspec == specID then ok = false end
+        end
+        local kept = ok and LearnedLine(line, learned)
+        if kept then afterLines[#afterLines + 1] = kept end
+    end
+    -- One sequence line: the opener, then n fillers (and the finisher).
+    -- stall: the sequence stops on a name that is no spell ("null"), so
+    -- further presses leave it be: after a pull, for the lines after it
+    -- (only when there are some: a level 1 shaman just casts Lightning
+    -- Bolt), and after the wand, so pressing on doesn't put the opener up
+    -- again over the wand.
+    local function Sequence(conds, fill, n, stall)
+        local list = {}
+        for _, s in ipairs(steps) do list[#list + 1] = s end
+        -- Nothing before or after the filler: just the filler.
+        if fill and #steps == 0 and not finish then n = 1 end
+        if fill then for _ = 1, n do list[#list + 1] = fill end end
+        if finish and fill then list[#list + 1] = finish end
+        if #list == 0 then return nil end
+        if stall then list[#list + 1] = "null" end
+        if #list == 1 then return "/cast [" .. conds .. "] " .. list[1] end
+        return "/castsequence [" .. conds .. "] reset=combat " .. table.concat(list, ", ")
+    end
+    local function Build(n)
+        local out = {}
+        for _, l in ipairs(lines) do out[#out + 1] = l end
+        if recipe.wand and learned("Shoot") then
+            -- A wand starts and keeps shooting (!Shoot doesn't stop it), so
+            -- it's the filler when one is equipped; else the filler spell.
+            -- (Starting the wand cuts short a spell being cast, so it is a
+            -- step of the sequence, never a line of its own after it.)
+            out[#out + 1] = Sequence(cond .. ",equipped:Wands", "!Shoot", n, #steps > 0)
+            local other = Sequence(cond .. ",noequipped:Wands", filler, n)
+            if other then out[#out + 1] = other end
+        else
+            local seq = Sequence(cond, filler, n, not filler and recipe.stall and #afterLines > 0)
+            if seq then out[#out + 1] = seq end
+        end
+        for _, l in ipairs(afterLines) do out[#out + 1] = l end
+        return table.concat(out, "\n")
+    end
+    local most = recipe.repeats or 4
+    local body = Build(most)
+    local n = most
+    while #body > MAX_BODY and n > 1 do
+        n = n - 1
+        body = Build(n)
+    end
+    -- Still too long (never with today's recipes): the lines after the
+    -- sequence go, last first.
+    while #body > MAX_BODY and #afterLines > 0 do
+        afterLines[#afterLines] = nil
+        body = Build(n)
+    end
+    return body
+end
+
+-- Every rotation macro's text with all its spells known (the plain one of
+-- each choice): what the tests read before a character is looked at.
+for _, set in pairs(ns.SETS or {}) do
+    local function Fill(list)
+        for _, macro in ipairs(list or {}) do
+            if macro.rotation then macro.body = ns.RotationBody(macro.rotation, function() return true end, nil, true) end
+        end
+    end
+    Fill(set.shared)
+    for _, list in pairs(set.specs or {}) do Fill(list) end
 end
 
 -- The spell a /cast line casts first: conditions and a leading ! left out,
@@ -1630,6 +1768,7 @@ function MacroKit_Offers()
             out[#out + 1] = { name = macro.name, desc = macro.desc, spells = spells,
                 status = okStatus and status or nil, needs = okStatus and missing or nil,
                 manual = macro.manual and true or nil,
+                rotation = (macro.rotation or tostring(macro.name):find(" Rotation$")) and true or nil,
                 skipped = ns.char.skipped and ns.char.skipped[macro.name] and true or nil,
                 body = okBody and body or macro.body }
         end
