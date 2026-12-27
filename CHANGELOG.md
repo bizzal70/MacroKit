@@ -1,5 +1,9 @@
 # MacroKit
 
+## 0.32.6
+
+Warrior Rotation (Protection) uses Slam (Forever: 15 rage, 1.5 s cast, 15 s cooldown) after Shield Block and before Sunder Armor. Shield Slam takes its place at 40.
+
 ## 0.32.5
 
 Warrior Rotation (Protection) now picks the best spell each press: Revenge when lit, Shield Block, else Sunder Armor, so it never waits on Revenge. It waits for Defensive Stance first, so no more "Must be in Defensive Stance" after Charge.

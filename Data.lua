@@ -827,7 +827,7 @@ ns.SETS.DRUID = {
 ns.SETS.WARRIOR = {
     shared = {
         Rot("Warrior Rotation", "Your whole levelling rotation: keep pressing it",
-          "Press it again and again through the fight. Before a pull it takes Battle Stance and Charges the nearest enemy. Then it goes round Rend and two Heroic Strikes, one spell a press, with Mortal Strike or Bloodthirst whenever it's ready (Overpower and Victory Rush stay on their own buttons: they only light up now and then). Protection: once the fight starts it takes Defensive Stance, then each press uses the best spell that's ready: Revenge when a block, dodge or parry lights it up, Shield Slam from level 40, Shield Block (you need a shield), else Sunder Armor. Bloodrage and Thunder Clap stay on their own buttons. The button shows the spell it will use next. It only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          "Press it again and again through the fight. Before a pull it takes Battle Stance and Charges the nearest enemy. Then it goes round Rend and two Heroic Strikes, one spell a press, with Mortal Strike or Bloodthirst whenever it's ready (Overpower and Victory Rush stay on their own buttons: they only light up now and then). Protection: once the fight starts it takes Defensive Stance, then each press uses the best spell that's ready: Revenge when a block, dodge or parry lights it up, Shield Slam from level 40, Shield Block (you need a shield), Slam (stand still while it casts), else Sunder Armor. Bloodrage and Thunder Clap stay on their own buttons. The button shows the spell it will use next. It only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Heroic Strike" }, {
             -- 0.32.3: in Forever a /cast that fails with an error (Revenge
             -- cooling down or not lit up, Overpower without a dodge) stops
@@ -863,7 +863,10 @@ ns.SETS.WARRIOR = {
                 head = { "/targetenemy [noharm][dead]", { "/startattack [harm]", optional = true },
                     "/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [nostance:2] Defensive Stance" },
                 gate = { "Defensive Stance", "/stopmacro [nostance:2]" }, gateElse = "/stopmacro [nocombat]",
-                each = { "Revenge", "Shield Slam", "Shield Block", "Sunder Armor" },
+                -- 0.32.6: Slam (Forever: 15 rage, 1.5 s cast, 15 s cooldown, weapon
+                -- damage + 32, any stance; Wowhead Forever, 26 Dec 2026) before
+                -- Sunder Armor: spare rage goes into damage.
+                each = { "Revenge", "Shield Slam", "Shield Block", "Slam", "Sunder Armor" },
             } },
           }),
         M("Charge", "Charge; Intercept in Berserker Stance",

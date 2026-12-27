@@ -72,7 +72,7 @@ check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm,nodead
 -- The warrior: Protection gets its own spells.
 local warrior = Find("WARRIOR", "Warrior Rotation").rotation
 local WARRIOR_19 = Knows("Heroic Strike", "Charge", "Rend", "Overpower", "Revenge", "Sunder Armor", "Battle Stance",
-    "Defensive Stance", "Bloodrage", "Thunder Clap", "Shield Block", "Hamstring")
+    "Defensive Stance", "Bloodrage", "Thunder Clap", "Shield Block", "Hamstring", "Slam")
 b = ns.RotationBody(warrior, WARRIOR_19, 71)
 check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge\n"
     .. "/castsequence [harm] reset=combat Rend, Heroic Strike, Heroic Strike",
@@ -81,10 +81,12 @@ b = ns.RotationBody(warrior, Knows("Heroic Strike", "Charge", "Rend", "Battle St
 check(b:find("Heroic Strike\n/cast Mortal Strike$") ~= nil and not Has(b, "Overpower") and not Has(b, "Victory Rush"),
     "Arms at 40: Mortal Strike after the sequence, nothing after it that a failure would stop: " .. b)
 b = ns.RotationBody(warrior, WARRIOR_19, 73)
-check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n"
+-- With Slam (0.32.6) /startattack makes way: Charge and melee spells start
+-- auto-attack by themselves.
+check(b == "#showtooltip\n/targetenemy [noharm][dead]\n"
     .. "/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [nostance:2] Defensive Stance\n"
-    .. "/stopmacro [nostance:2]\n/castsequence Revenge\n/castsequence Shield Block\n/cast Sunder Armor",
-    "Protection at 19 (Bizzshan, 0.32.5): nothing before Defensive Stance, then Revenge, Shield Block, else Sunder Armor: " .. b)
+    .. "/stopmacro [nostance:2]\n/castsequence Revenge\n/castsequence Shield Block\n/castsequence Slam\n/cast Sunder Armor",
+    "Protection at 20 (Bizzshan, 0.32.6): nothing before Defensive Stance, then Revenge, Shield Block, Slam, else Sunder Armor: " .. b)
 -- 0.32.2's mistake: a /cast that can fail (Revenge, Overpower, Bloodrage)
 -- stops the lines after it in Forever; only the last line may be a /cast.
 local castLines = 0
@@ -94,9 +96,9 @@ end
 check(castLines == 0 and b:find("/cast Sunder Armor$") ~= nil, "Protection: only the last spell is a plain /cast")
 check(not Has(b, "Thunder Clap") and not Has(b, "null") and #b <= 255, "Thunder Clap on its own button; no stop; fits: " .. #b)
 b = ns.RotationBody(warrior, Knows("Charge", "Revenge", "Sunder Armor", "Battle Stance", "Defensive Stance", "Bloodrage",
-    "Shield Block", "Shield Slam"), 73)
+    "Shield Block", "Shield Slam", "Slam"), 73)
 check(#b <= 255 and Has(b, "/castsequence Revenge\n/castsequence Shield Slam\n/castsequence Shield Block\n/cast Sunder Armor"),
-    "Protection at 40 adds Shield Slam after Revenge and fits: " .. #b .. " " .. b)
+    "Protection at 40 adds Shield Slam after Revenge and fits; Slam makes way: " .. #b .. " " .. b)
 b = ns.RotationBody(warrior, Knows("Charge", "Sunder Armor", "Battle Stance", "Defensive Stance"), 73)
 check(b:find("/stopmacro %[nostance:2%]\n/cast Sunder Armor$") ~= nil, "before Revenge and Shield Block: just Sunder Armor: " .. b)
 b = ns.RotationBody(warrior, Knows("Charge", "Sunder Armor", "Battle Stance"), 73)
