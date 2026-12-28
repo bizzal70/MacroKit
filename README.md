@@ -157,6 +157,8 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 
 ## Controller
 
+With the game's controller menus on, a line under the window says what each button does right now, with pictures that match your controller (Xbox, PlayStation or Nintendo).
+
 With a game controller, the **B** button closes the MacroKit window, like the X and Escape do. While a window is open, B closes it; once it is closed, B goes back to whatever you have it set to. When a fight starts, B goes straight back to its usual job, even with the window open.
 
 ## Other languages

@@ -1,5 +1,10 @@
 # MacroKit
 
+## 0.33.0
+
+- **With a controller, a line under the window says what each button does right now,** and changes as you move. The pictures match your controller: Cross and Circle on PlayStation, A and B on Xbox, Nintendo's own letters. They only show while the game's controller cursor is on the window.
+- New file: needs a full restart of the game (not just /reload).
+
 ## 0.32.9
 
 Fixed: a rotation macro could get stuck on an older version of itself. The game sometimes puts back an earlier copy of a macro when you log in, and MacroKit took that for a change of yours and stopped updating it. It now knows its own earlier text and brings the macro up to date. Macros you changed yourself are still left alone. Shaman Rotation shows the Lightning Bolt icon instead of a red question mark when you have no target.
