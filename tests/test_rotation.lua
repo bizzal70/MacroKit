@@ -58,7 +58,7 @@ check(Has(b, "reset=combat Corruption, Bane of Agony, !Shoot, !Shoot") and not H
 -- The shaman: one round, Lightning Bolt to pull, shocks far apart, no stop.
 local shaman = Find("SHAMAN", "Shaman Rotation").rotation
 b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock"), 263)
-check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm,nodead]\n"
+check(b == "#showtooltip Lightning Bolt\n/targetenemy [noharm][dead]\n/startattack [harm,nodead]\n"
     .. "/castsequence [harm,nodead] reset=combat Lightning Bolt, Lightning Bolt, Earth Shock, Lightning Bolt, Lightning Bolt",
     "level 10 (Bizzol): Lightning Bolts, then Earth Shock, one sequence: " .. b)
 b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock"), 263)
@@ -67,7 +67,7 @@ check(Has(b, "reset=combat Flame Shock, Lightning Bolt, Lightning Bolt, Earth Sh
 b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock", "Stormstrike"), 263)
 check(Has(b, "Flame Shock, Stormstrike, Lightning Bolt") and #b <= 255, "Stormstrike joins the round")
 b = ns.RotationBody(shaman, Knows("Lightning Bolt"), nil)
-check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm,nodead]\n/cast [harm,nodead] Lightning Bolt", "level 1: just Lightning Bolt (" .. b .. ")")
+check(b == "#showtooltip Lightning Bolt\n/targetenemy [noharm][dead]\n/startattack [harm,nodead]\n/cast [harm,nodead] Lightning Bolt", "level 1: just Lightning Bolt (" .. b .. ")")
 
 -- The warrior: Protection gets its own spells.
 local warrior = Find("WARRIOR", "Warrior Rotation").rotation

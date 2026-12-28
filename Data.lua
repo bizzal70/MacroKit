@@ -523,6 +523,9 @@ ns.SETS.SHAMAN = {
             -- Flame Shock isn't one cast after it (the shocks share a
             -- cooldown).
             opener = { "Flame Shock", "Stormstrike" },
+            -- 0.32.9: the button keeps Lightning Bolt's icon. Left to itself
+            -- it was a red question mark whenever there was no target.
+            tooltip = { "Lightning Bolt" },
             filler = "Lightning Bolt", repeats = 2, finish = "Earth Shock", tail = 2,
           }),
         M("Lightning Bolt", "Lightning Bolt on mouseover or target",

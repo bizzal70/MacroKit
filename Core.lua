@@ -219,6 +219,8 @@ local defaults = {
     done = {},     -- spec ID (or "any") -> true once it has been offered
     made = {},     -- macro name -> true for each macro MacroKit added
     written = {},  -- macro name -> the text MacroKit last gave it
+    past = {},     -- macro name -> texts MacroKit gave it before that one, oldest first
+    pastLooked = {}, -- macro name -> true once its text was compared with what the recipe would write
     skipped = {},  -- macro name -> true once removed in the window: not added back by itself
     renamed = {},  -- spell name in Data.lua -> the name this character's spellbook gives it
 }
@@ -1359,6 +1361,57 @@ function ns.TidyRetired()
     return found
 end
 
+-- 0.32.9: the game can put back an older copy of a macro at login (Bizzall,
+-- 27 Dec 2026: Shaman Rotation went back to its level 3 text, and MacroKit
+-- took that for the player's own change and stopped updating it). So the
+-- texts MacroKit gave a macro before are kept, and known again.
+local PAST_KEPT = 20
+local function KeepPast(name, text)
+    if type(text) ~= "string" then return end
+    local char = ns.char
+    char.past = char.past or {}
+    local list = char.past[name] or {}
+    for _, old in ipairs(list) do if old == Clean(text) then return end end
+    list[#list + 1] = Clean(text)
+    while #list > PAST_KEPT do table.remove(list, 1) end
+    char.past[name] = list
+end
+
+local function IsPast(name, current)
+    for _, old in ipairs(ns.char.past and ns.char.past[name] or {}) do
+        if old == Clean(current) then return true end
+    end
+    return false
+end
+
+-- Whether a rotation's text is what its recipe writes for someone who knows
+-- only the spells it names: MacroKit's own, from a lower level. (The
+-- #showtooltip line isn't compared.)
+function ns.IsEarlierRotation(macro, current)
+    if not macro.rotation or type(current) ~= "string" then return false end
+    local function NoTip(text) return (Clean(text):gsub("^#showtooltip[^\n]*\n", "")) end
+    local text = NoTip(current)
+    local function Named(spell)
+        return text:find(ns.GameName(spell) or spell, 1, true) ~= nil or text:find(spell, 1, true) ~= nil
+    end
+    local set = ns.SETS[(ns.ClassAndSpec())]
+    local specs = { false }
+    for _, id in ipairs(set and set.order or {}) do specs[#specs + 1] = id end
+    for _, id in ipairs(specs) do
+        for _, wand in ipairs({ false, true }) do
+            local body = ns.RotationBody(macro.rotation, Named, id or nil, nil, wand)
+            for _, spell in ipairs(macro.spells or {}) do
+                local actual = ns.GameName(spell)
+                if actual and actual ~= spell then
+                    body = body:gsub(spell:gsub("%p", "%%%0"), (actual:gsub("%%", "%%%%")))
+                end
+            end
+            if NoTip(body) == text then return true end
+        end
+    end
+    return false
+end
+
 -- Brings the macros MacroKit added up to date with this version's Data.lua,
 -- so an improvement in a later version reaches macros added before it.
 -- Runs when you log in and after levelling, training or a respec. A macro
@@ -1417,6 +1470,10 @@ function ns.UpgradeMacros(refresh)
             -- Already current: remembered as what MacroKit wrote (macros
             -- added before 0.11.8 have no record until now).
             ns.char.written[macro.name] = body
+            if macro.rotation then
+                ns.char.pastLooked = ns.char.pastLooked or {}
+                ns.char.pastLooked[macro.name] = true
+            end
             if refresh and pcall(EditMacro, index, nil, nil, current) then ns.refreshed = ns.refreshed + 1 end
             return
         end
@@ -1431,8 +1488,19 @@ function ns.UpgradeMacros(refresh)
         -- from the auto-attack lines MacroKit adds (0.7.0, or 0.8.0 with a
         -- hunter's !Auto Shot): bring it up to date.
         local untouched = (written and Clean(current) == Clean(written)) or Before080(current) == Before080(wanted)
+        -- An older text of MacroKit's own, put back by the game. The recipe
+        -- is only asked once per macro, for texts from before they were
+        -- kept: after that, a spell you take out of it stays out.
+        ns.char.pastLooked = ns.char.pastLooked or {}
+        local restored = not untouched and (IsPast(macro.name, current)
+            or (not ns.char.pastLooked[macro.name] and ns.IsEarlierRotation(macro, current)))
+        untouched = untouched or restored
+        ns.char.pastLooked[macro.name] = true
         if untouched and pcall(EditMacro, index, nil, nil, body) then
+            KeepPast(macro.name, current)
+            if written and Clean(written) ~= wanted then KeepPast(macro.name, written) end
             ns.char.written[macro.name] = body
+            if ns.char.editedNoted then ns.char.editedNoted[macro.name] = nil end
             if macro.rotation then rewritten[#rewritten + 1] = macro.name else updated[#updated + 1] = macro.name end
         elseif untouched and not (InCombatLockdown and InCombatLockdown()) then
             ns.Print("Couldn't rewrite " .. macro.name .. " just now. MacroKit tries again after your next level, training or /reload.")
