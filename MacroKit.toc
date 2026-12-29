@@ -2,6 +2,7 @@
 ## Title: MacroKit
 ## Notes: Ready-made macros for every class and talent spec, kept up to date as you level and respec. Type /macrokit.
 ## Author: bizzal70
+## Category: Bizzal's Forever Toolkit
 ## Version: 0.34.0
 ## SavedVariables: MacroKitDB
 ## SavedVariablesPerCharacter: MacroKitCharDB
