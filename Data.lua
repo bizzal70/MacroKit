@@ -325,7 +325,7 @@ ns.SETS.PALADIN = {
 -- Priest: trees Discipline, Holy, Shadow (talent tabs in that order).
 ns.SETS.PRIEST = {
     shared = {
-        -- 0.32.0: the pull Shannin's plan settled on (SecondOpinion, 26 Dec
+        -- 0.32.0: the pull a priest's plan settled on (SecondOpinion, 26 Dec
         -- 2026: 15 of 15 fights SW: Pain, Mind Blast, then the wand, 0
         -- deaths). Smite stands in for the wand when none is equipped.
         Rot("Priest Rotation", "Your whole levelling rotation: keep pressing it",
@@ -515,7 +515,7 @@ ns.SETS.SHAMAN = {
             -- 0.32.4: one sequence, no stop. 0.32.0's "Lightning Bolt, Flame
             -- Shock, null" then Earth Shock showed a red question mark after
             -- the pull, and in Forever a /cast that fails (Earth Shock
-            -- cooling down) stops the rest of the macro. Bizzol's own
+            -- cooling down) stops the rest of the macro. A shaman's own
             -- presses at level 10 were Lightning Bolt, Lightning Bolt, Earth
             -- Shock (26 Dec 2026): the same round.
             head = { "/targetenemy [noharm][dead]", "/startattack [harm,nodead]" },
@@ -834,7 +834,7 @@ ns.SETS.WARRIOR = {
           { "Heroic Strike" }, {
             -- 0.32.3: in Forever a /cast that fails with an error (Revenge
             -- cooling down or not lit up, Overpower without a dodge) stops
-            -- the rest of the macro: Bizzshan's 0.32.2 macro, with Bloodrage
+            -- the rest of the macro: a warrior's 0.32.2 macro, with Bloodrage
             -- and Revenge in front, never cast Sunder Armor or Thunder Clap
             -- (26 Dec 2026). So each press tries one spell of a sequence,
             -- like Ret Rotation, and the others come after it.
@@ -1240,7 +1240,7 @@ ns.SETS.HUNTER = {
         -- 0.31.0: the whole levelling rotation on one button, for a
         -- controller. Each press sends the pet in; Auto Shot only starts once
         -- the fight has begun ([combat]), so the pet gets there first (pet
-        -- first raised Shannizz's damage by 31%, SecondOpinion, 25 Dec 2026).
+        -- first raised a hunter's damage by 31%, SecondOpinion, 25 Dec 2026).
         -- The sequence marks, stings, then uses Arcane Shot whenever it's
         -- ready; a step that's cooling down just waits, and Raptor Strike
         -- lands when an enemy reaches you (at range it's harmlessly out of

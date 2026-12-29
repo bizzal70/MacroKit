@@ -511,7 +511,7 @@ function ns.RotationBody(recipe, learned, specID, base, hasWand)
     -- cooling down stops the macro there, /cast or /castsequence alike
     -- (0.32.5/0.32.6 put Shield Block and Slam on lines of their own: every
     -- press stopped at Shield Block's cooldown, and Sunder Armor and Slam
-    -- were never cast; Bizzshan, 26 Dec 2026). So only Revenge goes there.
+    -- were never cast; a warrior, 26 Dec 2026). So only Revenge goes there.
     local gateLine = recipe.gate and (learned(recipe.gate[1]) and recipe.gate[2] or recipe.gateElse)
     if gateLine then lines[#lines + 1] = gateLine end
     for _, entry in ipairs(recipe.pre or {}) do
@@ -574,7 +574,7 @@ function ns.RotationBody(recipe, learned, specID, base, hasWand)
             -- it cuts short a spell being cast, so it is a step of the
             -- sequence, never a line of its own. A step is used up each time
             -- the wand starts (moving or a fleeing enemy stops it), so there
-            -- are many: Shannin's 0.32.0 macro, three wand steps then a stop
+            -- are many: a priest's 0.32.0 macro, three wand steps then a stop
             -- ("null"), went dead mid-fight once the wand had stopped three
             -- times, and the stop showed as a question mark (26 Dec 2026).
             -- After the last one it starts over with the opener.
@@ -1121,7 +1121,7 @@ function ns.BuffMacroBody(wanted)
         local first = (wanted or (ns.MissingBuffs and ns.MissingBuffs()) or {})[1]
         -- 0.32.1: with nothing missing it casts the buff that runs out
         -- first, not a "no buffs missing" line. A macro can't be changed in
-        -- a fight, so one that drops mid-fight (Shannin's Inner Fire, 26
+        -- a fight, so one that drops mid-fight (a priest's Inner Fire, 26
         -- Dec 2026) used to get the line, and the press did nothing.
         local soonest = not (first and first.spell) and ns.SoonestBuff and ns.SoonestBuff()
         if first and first.spell then
@@ -1361,7 +1361,7 @@ function ns.TidyRetired()
     return found
 end
 
--- 0.32.9: the game can put back an older copy of a macro at login (Bizzall,
+-- 0.32.9: the game can put back an older copy of a macro at login (a shaman,
 -- 27 Dec 2026: Shaman Rotation went back to its level 3 text, and MacroKit
 -- took that for the player's own change and stopped updating it). So the
 -- texts MacroKit gave a macro before are kept, and known again.

@@ -32,7 +32,7 @@ for class, set in pairs(ns.SETS) do
     end
 end
 
--- The priest, as Shannin levels.
+-- The priest, leveling.
 local priest = Find("PRIEST", "Priest Rotation").rotation
 local b = ns.RotationBody(priest, Knows("Smite"))
 check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/cast [harm] Smite", "level 1: just Smite (" .. b .. ")")
@@ -60,7 +60,7 @@ local shaman = Find("SHAMAN", "Shaman Rotation").rotation
 b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock"), 263)
 check(b == "#showtooltip Lightning Bolt\n/targetenemy [noharm][dead]\n/startattack [harm,nodead]\n"
     .. "/castsequence [harm,nodead] reset=combat Lightning Bolt, Lightning Bolt, Earth Shock, Lightning Bolt, Lightning Bolt",
-    "level 10 (Bizzol): Lightning Bolts, then Earth Shock, one sequence: " .. b)
+    "level 10: Lightning Bolts, then Earth Shock, one sequence: " .. b)
 b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock"), 263)
 check(Has(b, "reset=combat Flame Shock, Lightning Bolt, Lightning Bolt, Earth Shock, Lightning Bolt, Lightning Bolt") and not Has(b, "null")
     and not b:find("\n/cast "), "with Flame Shock: the two shocks two Bolts apart, nothing after the sequence")
@@ -84,7 +84,7 @@ b = ns.RotationBody(warrior, WARRIOR_19, 73)
 check(b == "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm]\n"
     .. "/cast [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [nostance:2] Defensive Stance\n"
     .. "/castsequence [combat,harm] reset=combat Shield Block, Revenge, Sunder Armor\n/cast [combat] Bloodrage",
-    "Protection at 19 (Bizzshan): one sequence, Shield Block, Revenge, Sunder Armor; Bloodrage after: " .. b)
+    "Protection at 19: one sequence, Shield Block, Revenge, Sunder Armor; Bloodrage after: " .. b)
 -- 0.32.2's mistake: a /cast that can fail (Revenge, Overpower, Bloodrage)
 -- in front of the sequence stops it in Forever.
 local seqAt = b:find("/castsequence", 1, true)
@@ -138,7 +138,7 @@ WAND_ON = false
 check(not ns.WandEquipped(), "and an empty slot isn't a wand")
 WAND_ON = true
 
--- In the game: Shannin's macro is written again as she learns Mind Blast.
+-- In the game: the priest's macro is written again as she learns Mind Blast.
 CLASS, SPEC = "PRIEST", nil
 Learn("Smite", "Shadow Word: Pain")
 ns.ForgetSpellbook()

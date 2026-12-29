@@ -25,7 +25,7 @@ check(Find("Pet Back") and Find("Pet Back").body == "#showtooltip\n/petfollow" a
 check(Find("Pet Stay") and Find("Wing Clip") and Find("Cheetah") and Find("Monkey"), "the hunter's other controller versions have plain names too")
 check(not Find("Pet Attack 2") and not Find("Melee 2"), "no numbered names left for the hunter")
 
--- A character as Shannizz was: Pet Attack 2 on a bar (made by MacroKit),
+-- A hunter as seen in the game: Pet Attack 2 on a bar (made by MacroKit),
 -- an old Shot or Stab on no bar, another old one still on a bar, and a
 -- macro of the player's own with an old name.
 local petBody = "#showtooltip\n/petfollow [][@pettarget,harm,nodead]\n/stopmacro [][@pettarget,harm,nodead]\n/cast [nopet] Call Pet\n/target [@mouseover,harm,nodead]\n/targetenemy [noharm][dead]\n/petattack"
