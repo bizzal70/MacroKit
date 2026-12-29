@@ -479,7 +479,7 @@ local function BuildOptions()
     Half(ticks.button, 1)
     -- These two were slash commands only before 0.25.0. Both apply at once:
     -- dim greys or lights up the buttons straight away.
-    ticks.dim = L.Tick(options, "Grey out buttons with nothing to cast", nil,
+    ticks.dim = L.Tick(options, "Gray out buttons with nothing to cast", nil,
         function() SlashCmdList.MACROKIT("dim"); ns.RefreshWindow() end)
     Half(ticks.dim, 2)
     ticks.seals = L.Tick(options, "Chat line when the Crusader wasn't judged", nil,
@@ -512,6 +512,14 @@ local function CreateWindow()
         if menu:IsShown() then CloseMenu() else OpenMenu() end
     end, nil, 150, 30)
     specButton:SetPoint("RIGHT", optionsButton, "LEFT", -8, 0)
+    local how = L.Button(window.head, "How to use", function()
+        -- Closing the window clears the New marks: not for this.
+        local fresh = ns.char.fresh
+        ns.ShowHowTo(window)
+        ns.char.fresh = fresh
+    end, nil, 104, 30)
+    how:SetPoint("RIGHT", specButton, "LEFT", -8, 0)
+    window.how = how
     menu = CreateFrame("Frame", addonName .. "SpecMenu", window)
     menu:SetWidth(220)
     menu:SetPoint("TOPRIGHT", specButton, "BOTTOMRIGHT", 0, -4)
@@ -572,7 +580,7 @@ function ns.ToggleWindow()
     if not window then CreateWindow() end
     if window:IsShown() then
         window:Hide()
-    else
+    elseif not ns.HowToFirst(window) then
         Refresh()
         window:Show()
         if ns.UpdateBadge then ns.UpdateBadge() end
@@ -580,6 +588,43 @@ function ns.ToggleWindow()
         C_Timer.After(0, function() if window:IsShown() then Refresh() end end)
     end
 end
+
+-- The steps "How to use" shows (HowTo.lua). They follow what is switched on,
+-- and name the rotation macro of this character's class when it has one.
+ns.HOWTO = {
+    title = "How to use MacroKit",
+    back = "To see this again: How to use, at the top of MacroKit's window.",
+    toggle = "ToggleWindow",
+    shown = function() return ns.WindowShown() end,
+    steps = function()
+        local steps = {}
+        local function Step(icon, head, text)
+            steps[#steps + 1] = { icon = "Interface\\Icons\\" .. icon, head = head, text = text }
+        end
+        local all = ns.PadHints.PadUI() and ns.PadHints.Fill("{Y} Add all ready", 18) or "Add all ready"
+        Step("INV_Misc_Note_01", ns.char.auto and "Your macros add themselves" or "Add your macros", ns.char.auto
+            and "MacroKit adds the ones for your class by itself, as you learn their spells."
+            or "They're ready-made for your class. Press Add next to one, or " .. all .. " for all of them.")
+        Step("INV_Misc_Bag_08", "Put them on your bars", "Press To bar next to a macro. It goes on your first empty button.")
+        local ok, list = pcall(ns.Wanted)
+        for _, macro in ipairs(ok and type(list) == "table" and list or {}) do
+            local known, state = pcall(ns.Status, macro)
+            -- Only one that can be used now, not one still to be learned.
+            if known and state ~= "needs" and type(macro.name) == "string" and macro.name:find("Rotation$") then
+                Step("INV_Sword_04", "One button for a whole fight",
+                    "Put " .. macro.name .. " on a button and press it again and again. It picks your next spell.")
+                break
+            end
+        end
+        if ns.db.buffReminder ~= false then
+            Step("Spell_Holy_PowerWordShield", "Missing a buff?",
+                "Its icon shows on screen: press it to cast the buff. Or add the Missing Buff macro and use a button.")
+        end
+        Step("INV_Misc_Book_09", "Leveled up, or changed talents?",
+            "MacroKit keeps its macros up to date. A number on its minimap button means there are new ones.")
+        return steps
+    end,
+}
 
 function ns.WindowShown()
     return window ~= nil and window:IsShown()

@@ -35,7 +35,7 @@ C_SpellBook = {
 ns.ForgetSpellbook()
 check(ns.Knows("Ghost Wolf") and ns.Knows("Rage of the Farseer"), "Ghost Wolf and Rage of the Farseer in the spellbook are known")
 check(ns.Learned("Ghost Wolf"), "and count as learned, for working out the spec")
-check(not ns.Knows("Chain Lightning"), "a spell still to come (greyed out in the spellbook) is not known")
+check(not ns.Knows("Chain Lightning"), "a spell still to come (grayed out in the spellbook) is not known")
 check(not ns.Knows("Lava Burst"), "nor is a spell the client has no ID for and the spellbook lists only for another spec")
 
 -- The macros that use them are offered.

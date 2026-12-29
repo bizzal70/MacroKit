@@ -1,5 +1,12 @@
 # MacroKit
 
+## 0.34.0
+
+- **New: How to use.** One short page with pictures: adding macros, putting them on your bars, your class's rotation button when you can use one, and missing buffs. New players see it once, the first time they open the window. Everyone can open it with **How to use** at the top of the window, or `/macrokit how`.
+- **Your controller's own button names everywhere:** PlayStation and Nintendo controllers get their own button names in MacroKit's texts.
+- American spelling throughout.
+- New file: needs a full restart of the game (not just /reload).
+
 ## 0.33.0
 
 - **With a controller, a line under the window says what each button does right now,** and changes as you move. The pictures match your controller: Cross and Circle on PlayStation, A and B on Xbox, Nintendo's own letters. They only show while the game's controller cursor is on the window.
@@ -55,7 +62,7 @@ Warrior Rotation rewritten. Protection: Battle Stance and Charge to pull, then D
 ## 0.31.0
 
 - MacroKit looks after its macros by itself. Macros it made whose record was lost (an older save, another PC) are known by their text and brought up to date again; macros you wrote are never touched. Its own old macros it no longer offers are removed when they are on none of your bars or keys (one still on a bar gets a chat line).
-- Hunters: Hunter Rotation, the whole levelling rotation on one button: sends the pet in, then Hunter's Mark, Serpent Sting and Arcane Shot whenever it is ready, Auto Shot once the fight has begun (so the pet gets there first) and Raptor Strike up close. Mark, Sting and Arcane Shot are now only added when you ask, which keeps slots free.
+- Hunters: Hunter Rotation, the whole leveling rotation on one button: sends the pet in, then Hunter's Mark, Serpent Sting and Arcane Shot whenever it is ready, Auto Shot once the fight has begun (so the pet gets there first) and Raptor Strike up close. Mark, Sting and Arcane Shot are now only added when you ask, which keeps slots free.
 - Controller versions have plain names: Pet Back and Pet Stay (Pet Back only calls the pet back), Wing Clip, Cheetah, Monkey, Frost Trap and Explosive Trap, instead of Pet Attack 2 and so on. Ones you already have are renamed in place on your bars.
 
 ## 0.30.1
@@ -120,7 +127,7 @@ Warrior Rotation rewritten. Protection: Battle Stance and Charge to pull, then D
 ## 0.25.3
 
 - Macros left from another class are spotted, with a button to clear them. Make a new character with a deleted one's name and the game gives it the old one's macros: a new warrior had fourteen paladin macros filling its slots. Only macros named like MacroKit's, casting only another class's spells, are offered.
-- When your character macro slots are full, the window says so and Add is greyed out.
+- When your character macro slots are full, the window says so and Add is grayed out.
 
 ## 0.25.2
 
@@ -142,10 +149,10 @@ Warrior Rotation rewritten. Protection: Battle Stance and Charge to pull, then D
 
 ## 0.25.0
 
-- **Two new switches in Options:** "Grey out buttons with nothing to cast" (was only `/macrokit dim`) and, for paladins, "Chat line when the Crusader wasn't judged" (was only `/macrokit seals chat`). Both take effect as soon as you tick them. The short switches now sit two to a line.
-- **Greyed-out buttons on the controller layout:** turning your controller on or off now finds its round buttons again, so Missing Buff greys there too without a reload.
-- **Smoother on a handheld:** greying out now reads your macros once each time they change instead of on every button redraw, and no longer searches every frame at each loading screen.
-- **With GamepadMacros too:** each addon only lights up the buttons it greyed, so one no longer undoes the other's grey.
+- **Two new switches in Options:** "Gray out buttons with nothing to cast" (was only `/macrokit dim`) and, for paladins, "Chat line when the Crusader wasn't judged" (was only `/macrokit seals chat`). Both take effect as soon as you tick them. The short switches now sit two to a line.
+- **Grayed-out buttons on the controller layout:** turning your controller on or off now finds its round buttons again, so Missing Buff grays there too without a reload.
+- **Smoother on a handheld:** graying out now reads your macros once each time they change instead of on every button redraw, and no longer searches every frame at each loading screen.
+- **With GamepadMacros too:** each addon only lights up the buttons it grayed, so one no longer undoes the other's gray.
 
 ## 0.24.1
 
@@ -159,7 +166,7 @@ Warrior Rotation rewritten. Protection: Battle Stance and Charge to pull, then D
 
 ## 0.23.0
 
-- **Buttons with nothing to cast are greyed out.** Missing Buff's button goes grey and faded while you have every buff up, and lights up again when one is missing. Works on the standard bars and the controller layout's buttons. `/macrokit dim` turns it off or on.
+- **Buttons with nothing to cast are grayed out.** Missing Buff's button goes gray and faded while you have every buff up, and lights up again when one is missing. Works on the standard bars and the controller layout's buttons. `/macrokit dim` turns it off or on.
 
 ## 0.22.1
 
@@ -204,7 +211,7 @@ Warrior Rotation rewritten. Protection: Battle Stance and Charge to pull, then D
 
 ## 0.20.5
 
-- **"Spell is not ready yet" is really gone now.** 0.20.4 missed it: in Forever a macro button doesn't say which macro it holds the way MacroKit asked, so the rotation buttons were never recognised. It now goes by the button's name, and the message is hidden from every button, not only the rotation ones.
+- **"Spell is not ready yet" is really gone now.** 0.20.4 missed it: in Forever a macro button doesn't say which macro it holds the way MacroKit asked, so the rotation buttons were never recognized. It now goes by the button's name, and the message is hidden from every button, not only the rotation ones.
 - **New option: Hide "Spell is not ready yet" messages** (in MacroKit's Options, or `/macrokit quiet`). On by default. Untick it to see them again; they then stay hidden only for Ret Rotation and Prot Rotation. Other errors, like out of range, always show.
 
 ## 0.20.4
@@ -247,7 +254,7 @@ Hunter, checked against Forever's spellbook:
 
 ## 0.19.1
 
-- **The controller's Y:** a greyed-out button no longer takes the Y (pressing it did nothing, and the game took the press for its own), and the game's yellow pointer is put away if it stays on screen after a window closes (it held the stick and D-pad until the screen was tapped).
+- **The controller's Y:** a grayed-out button no longer takes the Y (pressing it did nothing, and the game took the press for its own), and the game's yellow pointer is put away if it stays on screen after a window closes (it held the stick and D-pad until the screen was tapped).
 
 ## 0.19.0
 
@@ -260,11 +267,11 @@ Hunter, checked against Forever's spellbook:
 
 ## 0.17.0
 
-- **Spell names corrected for you, behind the scenes:** if your spellbook has one of MacroKit's spells under a different name (Forever renamed it, or it differs only in capitals, punctuation or a rank), MacroKit now recognises it, offers the macro, and writes the macro with your spellbook's name so it casts. It matches by the spell's ID first, then by name, and guesses from a near spelling only when the game has never heard of the original name and exactly one spell in your spellbook is that close (never one of MacroKit's other spells). Macros MacroKit added that you haven't changed are corrected quietly; ones you've edited are left alone. `/macrokit spells` lists any names it matched, should you ever want to report one.
+- **Spell names corrected for you, behind the scenes:** if your spellbook has one of MacroKit's spells under a different name (Forever renamed it, or it differs only in capitals, punctuation or a rank), MacroKit now recognizes it, offers the macro, and writes the macro with your spellbook's name so it casts. It matches by the spell's ID first, then by name, and guesses from a near spelling only when the game has never heard of the original name and exactly one spell in your spellbook is that close (never one of MacroKit's other spells). Macros MacroKit added that you haven't changed are corrected quietly; ones you've edited are left alone. `/macrokit spells` lists any names it matched, should you ever want to report one.
 
 ## 0.16.2
 
-- **Spells you've learned are seen more reliably:** on an Enhancement shaman, MacroKit didn't see Ghost Wolf or Rage of the Farseer as learned, so it never offered their macros (thanks, Turnpulse). Forever can give a spell's name a different ID from the one in your spellbook, and MacroKit asked the game only one way. Now it asks every way the game offers, and if those all say no, it looks the spell up in your spellbook by name (learned spells only, not the greyed-out ones still to come or another spec's). This can help any class whose spells were missed the same way.
+- **Spells you've learned are seen more reliably:** on an Enhancement shaman, MacroKit didn't see Ghost Wolf or Rage of the Farseer as learned, so it never offered their macros (thanks, Turnpulse). Forever can give a spell's name a different ID from the one in your spellbook, and MacroKit asked the game only one way. Now it asks every way the game offers, and if those all say no, it looks the spell up in your spellbook by name (learned spells only, not the grayed-out ones still to come or another spec's). This can help any class whose spells were missed the same way.
 
 ## 0.16.1
 
@@ -320,19 +327,19 @@ Hunter, checked against Forever's spellbook:
 
 ## 0.11.8
 
-- MacroKit now remembers the exact text it gave each macro it added, so any later improvement to a macro reaches yours: when you log in (and after levelling, training or a respec), each one still exactly as MacroKit last wrote it is brought up to date, and chat says which. A macro you have changed yourself is still left alone. Before, only the 0.8.0 auto-attack change could be carried over this way.
+- MacroKit now remembers the exact text it gave each macro it added, so any later improvement to a macro reaches yours: when you log in (and after leveling, training or a respec), each one still exactly as MacroKit last wrote it is brought up to date, and chat says which. A macro you have changed yourself is still left alone. Before, only the 0.8.0 auto-attack change could be carried over this way.
 
 ## 0.11.7
 
-- The missing-buffs icons now show the cooldown sweep in combat too. In combat the game hides cooldowns from addons, so MacroKit hands them straight to the sweep, which can still draw them. Greying out and ignoring taps stay out of combat only: the game does not allow either in combat.
+- The missing-buffs icons now show the cooldown sweep in combat too. In combat the game hides cooldowns from addons, so MacroKit hands them straight to the sweep, which can still draw them. Graying out and ignoring taps stay out of combat only: the game does not allow either in combat.
 
 ## 0.11.6
 
-- Fixed: the missing-buffs icons did not grey out or show the cooldown sweep. Forever does not report the global cooldown on its own (spell 61304 does not exist there), so each icon now reads its own buff spell's cooldown, which includes the global cooldown. A buff with a cooldown of its own also stays greyed until it is ready.
+- Fixed: the missing-buffs icons did not gray out or show the cooldown sweep. Forever does not report the global cooldown on its own (spell 61304 does not exist there), so each icon now reads its own buff spell's cooldown, which includes the global cooldown. A buff with a cooldown of its own also stays grayed until it is ready.
 
 ## 0.11.5
 
-- The missing-buffs icons show the global cooldown sweep, and out of combat they are greyed and ignore taps while it runs, so a tap too soon no longer makes an icon vanish with "Spell is not ready yet". In combat the game does not let addons switch them off, so only the sweep shows; wait for it before tapping. They are always switched back on as combat starts.
+- The missing-buffs icons show the global cooldown sweep, and out of combat they are grayed and ignore taps while it runs, so a tap too soon no longer makes an icon vanish with "Spell is not ready yet". In combat the game does not let addons switch them off, so only the sweep shows; wait for it before tapping. They are always switched back on as combat starts.
 
 ## 0.11.4
 
@@ -360,7 +367,7 @@ Hunter, checked against Forever's spellbook:
 
 ## 0.10.1
 
-- Fixed: the wand line cancelled spells with a cast time or a channel (Mind Blast, Smite, Holy Fire, Mind Flay, Penance, Frostfire Bolt, Arcane Blast, Pyroblast, Corruption, Immolate, Drain, Wrack, Incinerate), because starting Shoot interrupts a spell still being cast. Only instant attack macros start the wand now; the others still swing in melee when no wand is equipped. Macros already in your list are updated the next time you log in, unless you changed them.
+- Fixed: the wand line canceled spells with a cast time or a channel (Mind Blast, Smite, Holy Fire, Mind Flay, Penance, Frostfire Bolt, Arcane Blast, Pyroblast, Corruption, Immolate, Drain, Wrack, Incinerate), because starting Shoot interrupts a spell still being cast. Only instant attack macros start the wand now; the others still swing in melee when no wand is equipped. Macros already in your list are updated the next time you log in, unless you changed them.
 
 ## 0.10.0
 
@@ -428,7 +435,7 @@ Hunter, checked against Forever's spellbook:
 
 ## 0.4.2
 
-- The minimap button now has a red badge with a count, on its top edge, whenever there are macros new since you last opened the window: ones MacroKit added by itself as you levelled, and ones ready to add. Before, it only counted macros waiting to be added, so with automatic adding on (the default) levelling up showed nothing, and the small number could hide under the button's ring.
+- The minimap button now has a red badge with a count, on its top edge, whenever there are macros new since you last opened the window: ones MacroKit added by itself as you leveled, and ones ready to add. Before, it only counted macros waiting to be added, so with automatic adding on (the default) leveling up showed nothing, and the small number could hide under the button's ring.
 - New macros are marked New in the window; opening it clears the badge. The button's tooltip says what the number means.
 
 ## 0.4.1

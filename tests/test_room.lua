@@ -98,6 +98,7 @@ AURAS["Inner Fire"] = { expirationTime = 9999, duration = 600 }
 ns.RefreshBuffs()
 
 -- To bar.
+ns.db.howToDue = nil      -- (test_window.lua has it)
 ns.ToggleWindow()
 local row
 for _, f in ipairs(Frames()) do

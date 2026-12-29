@@ -17,7 +17,7 @@ MacroKitDB = MacroKitDB or {}
 Fire("ADDON_LOADED", "MacroKit")
 Fire("PLAYER_LOGIN")
 RunAfters()
-check(ActionButton1.icon.__desaturated == true, "Missing Buff with nothing missing is greyed out")
+check(ActionButton1.icon.__desaturated == true, "Missing Buff with nothing missing is grayed out")
 check(not ActionButton2.icon.__desaturated, "a macro with something to cast is left alone")
 check(not ActionButton3.icon.__desaturated, "a plain spell is left alone")
 MACROS[1].body = "#showtooltip\n/cast [@player] Blessing of Might"
@@ -39,14 +39,14 @@ Fire("UPDATE_MACROS"); RunAfters()
 check(ActionButton1.icon.__desaturated == false, "and UPDATE_MACROS reads them again")
 MACROS[1].body = '/run print("MacroKit: no buffs missing")'
 Fire("UPDATE_MACROS"); RunAfters()
-check(ActionButton1.icon.__desaturated == true, "greyed again")
+check(ActionButton1.icon.__desaturated == true, "grayed again")
 
 -- Both addons loaded: a button the other addon greyed is left grey.
 BizzalDimOwners[ActionButton2] = "GamepadMacros"
 ActionButton2.icon.__desaturated = true
 Fire("ACTIONBAR_SLOT_CHANGED"); RunAfters()
-check(ActionButton2.icon.__desaturated == true, "a button GamepadMacros greyed is left for GamepadMacros to light up")
-check(BizzalDimOwners[ActionButton1] == "MacroKit", "a button this addon greyed is marked as its own")
+check(ActionButton2.icon.__desaturated == true, "a button GamepadMacros grayed is left for GamepadMacros to light up")
+check(BizzalDimOwners[ActionButton1] == "MacroKit", "a button this addon grayed is marked as its own")
 SlashCmdList.MACROKIT("dim")
 check(ActionButton1.icon.__desaturated == false and BizzalDimOwners[ActionButton1] == nil, "turning it off lights up its own button")
 check(ActionButton2.icon.__desaturated == true, "but not GamepadMacros's")
@@ -72,7 +72,7 @@ pad.action = 1
 pad.icon = CreateFrame("Frame"):CreateTexture()
 pad.IsObjectType = function(_, kind) return kind == "CheckButton" end
 Fire("GAME_PAD_ACTIVE_CHANGED", true); RunAfters()
-check(scans >= 2 and pad.icon.__desaturated == true, "turning the controller on finds its buttons and greys an idle one")
+check(scans >= 2 and pad.icon.__desaturated == true, "turning the controller on finds its buttons and grays an idle one")
 local scansBefore = scans
 Fire("GAME_PAD_ACTIVE_CHANGED", false); RunAfters()
 check(scans > scansBefore, "turning it off looks once too")

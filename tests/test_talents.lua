@@ -60,7 +60,7 @@ end
 IN_COMBAT = true
 Fire("PLAYER_REGEN_DISABLED")
 clear.__scripts.OnClick(clear)
-check(Has("Command") and clear.active == false, "in combat the Clear button is greyed out and does nothing")
+check(Has("Command") and clear.active == false, "in combat the Clear button is grayed out and does nothing")
 IN_COMBAT = false
 Fire("PLAYER_REGEN_ENABLED")
 RunAfters()

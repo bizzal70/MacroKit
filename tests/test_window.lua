@@ -68,6 +68,40 @@ RunAfters()
 check(Badge() == "4", "the minimap button shows how many macros are ready to add: " .. tostring(Badge()))
 check(MacroKitMinimapBadge.__shown, "on a red badge")
 
+-- "How to use": first, once, for a new player (HowTo.lua).
+do
+    local page
+    local function Heads() local all = {} for _, s in ipairs(page.steps) do local t = s.head:GetText() if t and t ~= "" then all[#all + 1] = t end end return table.concat(all, " / ") end
+    local function Close() page:Hide(); page.__scripts.OnHide(page) end      -- the game says so when a window closes
+    check(ns.db.howToDue == true, "how to use: due for a new install")
+    Click(MacroKitMinimapButton)
+    page = ns.howToPage
+    check(page and page:IsShown() and not MacroKitWindow:IsShown() and not ns.db.howToDue, "how to use: first, before the window")
+    check(Heads() == "Add your macros / Put them on your bars / Missing a buff? / Leveled up, or changed talents?", "how to use: no rotation yet without talents, so none is named: " .. Heads())
+    do
+        local wanted, status, state = ns.Wanted, ns.Status, "ready"
+        ns.Wanted = function() return { { name = "Seal" }, { name = "Ret Rotation" } } end
+        ns.Status = function() return state end
+        check(#ns.HOWTO.steps() == 5 and ns.HOWTO.steps()[3].text:find("Ret Rotation", 1, true), "how to use: a rotation it can add is named")
+        state = "needs"
+        check(#ns.HOWTO.steps() == 4, "how to use: not one still to be learned")
+        ns.Wanted, ns.Status = wanted, status
+    end
+    check(page.steps[1].text:GetText():find("Add all ready", 1, true), "how to use: adding by itself is off, so it says how to add")
+    Close()
+    check(MacroKitWindow:IsShown(), "how to use: Got it goes on to the window")
+    ns.char.auto, ns.db.buffReminder, ns.char.fresh = true, false, { Seal = true }
+    MacroKitWindow.how.__scripts.OnClick(MacroKitWindow.how)
+    check(page:IsShown() and not MacroKitWindow:IsShown() and page.steps[1].text:GetText():find("by itself", 1, true) and Heads():find("^Your macros add themselves") and not Heads():find("buff", 1, true),
+        "how to use: from its button, and it follows the settings")
+    check(ns.char.fresh.Seal, "how to use: the New marks stay")
+    ns.char.auto, ns.db.buffReminder, ns.char.fresh = false, true, {}
+    Close()
+    Click(MacroKitMinimapButton)
+    check(not MacroKitWindow:IsShown() and not page:IsShown(), "how to use: closed, both")
+    RunAfters()
+end
+
 -- Opening it, with no talents yet.
 Click(MacroKitMinimapButton)
 check(MacroKitWindow:IsShown(), "the minimap button opens the window")
@@ -89,7 +123,7 @@ check(strike.icon.__texture == "Interface\\Icons\\INV_Sword_04" and strike.desc.
     "each row shows an icon and what the macro does")
 local quick = RowFor("Quick Heal")
 check(quick.status.__text:find("Needs Flash of Light", 1, true) and not quick.add.__shown and quick.icon.__desaturated,
-    "one not learned yet says which spell it needs, greyed, with no button")
+    "one not learned yet says which spell it needs, grayed, with no button")
 check(AllTexts():find("ready to add", 1, true) and AllTexts():find("Character macros  1 / 18", 1, true), "the counts and the macro slots show: " .. AllTexts():sub(1, 0))
 
 -- The details: the first row is chosen; hovering or choosing another shows it.
@@ -180,7 +214,7 @@ local addAll, remove = parts.addAll, parts.remove
 check(addAll.label.__text == "Add all ready (6)", "Add all counts the macros it can add: " .. addAll.label.__text)
 IN_COMBAT = true
 Fire("PLAYER_REGEN_DISABLED")
-check(addAll.active == false and RowFor("Quick Heal").add.active == false, "in combat the buttons are greyed out")
+check(addAll.active == false and RowFor("Quick Heal").add.active == false, "in combat the buttons are grayed out")
 check(MacroKitWindowNotice.__shown and MacroKitWindowNotice.text.__text:find("In a fight", 1, true), "and a notice says why")
 Click(RowFor("Quick Heal").add)
 check(not Has("Quick Heal"), "and clicking them does nothing")
@@ -229,9 +263,9 @@ Click(parts.ticks.pad)
 check(ns.db.padVersions == false and RowFor("Seal 2") ~= nil, "unticked, one already added still shows with your macros")
 -- 0.25.0: the dim and seal chat switches, once slash commands only.
 local dimTick, sealTick = parts.ticks.dim, parts.ticks.seals
-check(dimTick.tick.__shown == true, "the grey-out tick starts on")
+check(dimTick.tick.__shown == true, "the gray-out tick starts on")
 Click(dimTick)
-check(ns.db.dimIdle == false and dimTick.tick.__shown == false, "unticking it turns the grey-out off at once")
+check(ns.db.dimIdle == false and dimTick.tick.__shown == false, "unticking it turns the gray-out off at once")
 Click(dimTick)
 check(ns.db.dimIdle == true and dimTick.tick.__shown == true, "and on again")
 check(sealTick.__shown == true and sealTick.tick.__shown == true, "a paladin sees the Crusader chat line tick, on")

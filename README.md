@@ -25,11 +25,13 @@ MacroKit adds macros to your character's own macro list (`/macro`, the character
 
 Click the MacroKit button on the minimap, or type `/macrokit`.
 
-- **Top:** your class, in its colour, and a **Spec** menu: Every spec (the macros all specs share), Holy, Protection or Retribution. It follows your talents; before you have any, pick your spec there. You can also pick another spec to look at its macros.
+New here? **How to use**, at the top of the window (or `/macrokit how`), is one short page with the few things to know. It shows by itself the first time a new player opens the window.
+
+- **Top:** your class, in its color, and a **Spec** menu: Every spec (the macros all specs share), Holy, Protection or Retribution. It follows your talents; before you have any, pick your spec there. You can also pick another spec to look at its macros.
 - **Counts** along the top: how many macros are ready to add, in your macros, on your bars and not learned yet, and how full your 18 character macro slots are.
 - **The list,** under three headings: **Ready to add** (an **Add** button on each), **In your macros** (a **To bar** button that puts it on the first empty button of your action bars; *On your bars* once it's there) and **Not learned yet** (each says which spell it waits on, and moves up by itself once you learn it, even with the window open).
 - **The details,** beside the list: the macro you chose, or the one under your mouse or controller cursor. What it does, its text, what it still needs, and its buttons (Add, To bar, Pick up, and **Remove** for one MacroKit added: press it twice). Nothing has to be hovered, so it reads the same with a mouse, a finger or a controller.
-- **At the bottom:** **Add all ready** (the controller's **Y**) and **Remove MacroKit's macros** (press it twice). **Options** (top right) has adding new macros by themselves, the missing-buffs row and where it sits, button tooltips, the minimap button, **Controller versions**, greying out buttons with nothing to cast, and (paladins) the chat line when the Crusader wasn't judged. The buttons are greyed out in combat, when the game does not allow changing macros.
+- **At the bottom:** **Add all ready** (the controller's **Y**) and **Remove MacroKit's macros** (press it twice). **Options** (top right) has adding new macros by themselves, the missing-buffs row and where it sits, button tooltips, the minimap button, **Controller versions**, graying out buttons with nothing to cast, and (paladins) the chat line when the Crusader wasn't judged. The buttons are grayed out in combat, when the game does not allow changing macros.
 
 Classes without macros yet are told so. The window remembers where you drag it and shrinks to fit a small screen. Drag the minimap button round the edge of the minimap to move it. MacroKit is also in Esc > Options > AddOns, and has a key binding to open the window (Options > Keybindings > AddOns).
 
@@ -136,7 +138,7 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 | Show or hide your missing buffs | `/macrokit buffs` |
 | Move the missing-buffs row to the next spot on screen | `/macrokit buffs move` (`/macrokit buffs reset`: back to the first) |
 | See the macros and whether you have them, in chat | `/macrokit list` |
-| Grey out buttons whose macro has nothing to cast, on or off. Also in **Options** | `/macrokit dim` |
+| Gray out buttons whose macro has nothing to cast, on or off. Also in **Options** | `/macrokit dim` |
 | Hide "Spell is not ready yet" messages (on to start with; covers every button), on or off. Also in **Options** | `/macrokit quiet` |
 | Record a rotation test log, to report a rotation that misbehaves (saved when you /reload); `/macrokit log clear` empties it | `/macrokit log` |
 | Paladins: was Seal of the Crusader judged in your last fights, and if not, why | `/macrokit seals` (`/macrokit seals chat`: the after-fight line off or on; the line comes only with the Ret Rotation macro). The after-fight line is also in **Options** |
@@ -157,13 +159,13 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 
 ## Controller
 
-With the game's controller menus on, a line under the window says what each button does right now, with pictures that match your controller (Xbox, PlayStation or Nintendo).
+With the game's controller menus on, a line under the window says what each button does right now, with pictures that match your controller (Xbox, PlayStation or Nintendo). This page uses the Xbox names: on a PlayStation controller A is Cross, B is Circle, X is Square and Y is Triangle, and on a Nintendo one A and B, and X and Y, are the other way around.
 
 With a game controller, the **B** button closes the MacroKit window, like the X and Escape do. While a window is open, B closes it; once it is closed, B goes back to whatever you have it set to. When a fight starts, B goes straight back to its usual job, even with the window open.
 
 ## Other languages
 
-MacroKit works on English game clients only for now: its macros are written with English spell names, which the game does not recognise in other languages. Support for other languages is planned. The paladin seal check (`/macrokit seals`) already works in any language: it knows the seals by their spell IDs, not their names. The missing-buffs row is English only (CooldownMate's row works in any language).
+MacroKit works on English game clients only for now: its macros are written with English spell names, which the game does not recognize in other languages. Support for other languages is planned. The paladin seal check (`/macrokit seals`) already works in any language: it knows the seals by their spell IDs, not their names. The missing-buffs row is English only (CooldownMate's row works in any language).
 
 ## Found a bug?
 
@@ -208,6 +210,6 @@ Copy this folder into `World of Warcraft\_forever_\Interface\AddOns\` as `MacroK
 
 Before each release: raise `## Version:` in `MacroKit.toc` and add the version to `CHANGELOG.md`.
 
-## Licence
+## License
 
 MIT. See `LICENSE`.

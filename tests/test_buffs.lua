@@ -119,7 +119,7 @@ end
 ns.RefreshBuffs()
 GCD = { start = NOW, duration = 1.5 }
 Fire("SPELL_UPDATE_COOLDOWN")
-check(icons[1].__enabled == false and icons[1].icon.__desaturated == true, "during the global cooldown the icon is switched off and greyed")
+check(icons[1].__enabled == false and icons[1].icon.__desaturated == true, "during the global cooldown the icon is switched off and grayed")
 check(icons[1].cd and icons[1].cd.__cooldown and icons[1].cd.__cooldown[2] == 1.5, "and shows the cooldown sweep")
 NOW = NOW + 2
 RunAfters()

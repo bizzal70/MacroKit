@@ -200,6 +200,6 @@ function ns.DimCommand()
     if not ns.db then return end
     ns.db.dimIdle = not On()
     ns.RefreshDim()
-    ns.Print(On() and "Buttons whose macro has nothing to cast are greyed out."
-        or "Buttons whose macro has nothing to cast are no longer greyed out.")
+    ns.Print(On() and "Buttons whose macro has nothing to cast are grayed out."
+        or "Buttons whose macro has nothing to cast are no longer grayed out.")
 end

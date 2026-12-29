@@ -2,7 +2,7 @@
 ## Title: MacroKit
 ## Notes: Ready-made macros for every class and talent spec, kept up to date as you level and respec. Type /macrokit.
 ## Author: bizzal70
-## Version: 0.33.0
+## Version: 0.34.0
 ## SavedVariables: MacroKitDB
 ## SavedVariablesPerCharacter: MacroKitCharDB
 ## IconTexture: Interface\Icons\INV_Misc_Note_01
@@ -13,6 +13,7 @@ ErrorLog.lua
 PadClose.lua
 PadHints.lua
 DPad.lua
+HowTo.lua
 Data.lua
 OldBodies.lua
 Core.lua

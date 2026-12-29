@@ -8,6 +8,10 @@ local function Stub()
     return setmetatable(o, { __index = function(_, k)
         if type(k) ~= "string" or not k:match("^%u") then return nil end
         if k == "SetScript" then return function(self, ev, fn) self.__scripts[ev] = fn end end
+        if k == "HookScript" then return function(self, ev, fn)
+            local old = self.__scripts[ev]
+            self.__scripts[ev] = old and function(...) old(...); fn(...) end or fn
+        end end
         if k == "RegisterEvent" then return function(self, ev)
             assert(not UNKNOWN_EVENTS or not UNKNOWN_EVENTS[ev], "no such event " .. ev)
             self.__events[ev] = true

@@ -328,7 +328,7 @@ ns.SETS.PRIEST = {
         -- 0.32.0: the pull a priest's plan settled on (SecondOpinion, 26 Dec
         -- 2026: 15 of 15 fights SW: Pain, Mind Blast, then the wand, 0
         -- deaths). Smite stands in for the wand when none is equipped.
-        Rot("Priest Rotation", "Your whole levelling rotation: keep pressing it",
+        Rot("Priest Rotation", "Your whole leveling rotation: keep pressing it",
           "Press it again and again through the fight. It targets the nearest enemy if you have none. Then: Shadow Word: Pain, Mind Blast, and your wand to finish the enemy off, which saves mana (with no wand equipped, Smite instead). Pressing it while the wand shoots doesn't stop the wand; after a dozen presses it goes round again from Shadow Word: Pain. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Smite" }, {
             head = { "/targetenemy [noharm][dead]" },
@@ -509,7 +509,7 @@ ns.SETS.PRIEST = {
 -- Shaman: trees Elemental, Enhancement, Restoration.
 ns.SETS.SHAMAN = {
     shared = {
-        Rot("Shaman Rotation", "Your whole levelling rotation: keep pressing it",
+        Rot("Shaman Rotation", "Your whole leveling rotation: keep pressing it",
           "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. It goes round Flame Shock, Stormstrike (Enhancement), two Lightning Bolts, Earth Shock and two more Lightning Bolts, one spell a press, so each shock is ready when its turn comes. Before Flame Shock it pulls with Lightning Bolt. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Lightning Bolt" }, {
             -- 0.32.4: one sequence, no stop. 0.32.0's "Lightning Bolt, Flame
@@ -829,7 +829,7 @@ ns.SETS.DRUID = {
 -- Warrior: trees Arms, Fury, Protection. Stances: 1 Battle, 2 Defensive, 3 Berserker.
 ns.SETS.WARRIOR = {
     shared = {
-        Rot("Warrior Rotation", "Your whole levelling rotation: keep pressing it",
+        Rot("Warrior Rotation", "Your whole leveling rotation: keep pressing it",
           "Press it again and again through the fight. Before a pull it takes Battle Stance and Charges the nearest enemy. Then it goes round Rend and two Heroic Strikes, one spell a press, with Mortal Strike or Bloodthirst whenever it's ready (Overpower and Victory Rush stay on their own buttons: they only light up now and then). Protection: once the fight starts it takes Defensive Stance and goes round Shield Block, Revenge (the block lights it up; you need a shield) and Sunder Armor, with Shield Slam from level 40 and Bloodrage while there's room. The button shows the spell it will use next. It only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Heroic Strike" }, {
             -- 0.32.3: in Forever a /cast that fails with an error (Revenge
@@ -1080,7 +1080,7 @@ ns.SETS.WARRIOR = {
 -- Rogue: trees Assassination, Combat, Subtlety.
 ns.SETS.ROGUE = {
     shared = {
-        Rot("Rogue Rotation", "Your whole levelling rotation: keep pressing it",
+        Rot("Rogue Rotation", "Your whole leveling rotation: keep pressing it",
           "Press it again and again through the fight. It targets the nearest enemy if you have none. From Stealth it opens with Cheap Shot; then four Sinister Strikes (Hemorrhage instead once your talents give it) build combo points and Eviscerate spends them. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Sinister Strike" }, {
             head = { "/targetenemy [noharm][dead]", "/startattack [nostealth,harm,nodead]", "/cast [stealth,harm,nodead] Cheap Shot" },
@@ -1250,7 +1250,7 @@ ns.SETS.HUNTER = {
         -- so the second press marked again (the author, 26 Dec 2026).
         -- Mark, Sting and Arcane Shot are only added when asked since this
         -- one does all three (and the 18 slots stay free for the rest).
-        M("Hunter Rotation", "Your whole levelling rotation: keep pressing it",
+        M("Hunter Rotation", "Your whole leveling rotation: keep pressing it",
           "Press it again and again through the fight. It targets the nearest enemy if you have none and sends your pet in. Then: Hunter's Mark, Serpent Sting, and Arcane Shot whenever it is ready, with Auto Shot firing in between once the fight has begun (so your pet gets there first). When an enemy reaches you it uses Raptor Strike. It starts over after each fight.",
           { "Hunter's Mark", "Serpent Sting", "Arcane Shot" }, [[
 #showtooltip
@@ -1618,7 +1618,7 @@ ns.SETS.MAGE = {
 -- Warlock: trees Affliction, Demonology, Destruction.
 ns.SETS.WARLOCK = {
     shared = {
-        Rot("Lock Rotation", "Your whole levelling rotation: keep pressing it",
+        Rot("Lock Rotation", "Your whole leveling rotation: keep pressing it",
           "Press it again and again through the fight. It targets the nearest enemy if you have none and sends your pet in. Then: Corruption (Immolate before you learn it) and Bane of Agony, then your wand to finish the enemy off while they tick, which saves mana (with no wand equipped, Shadow Bolt instead). Pressing it while the wand shoots doesn't stop the wand; after a dozen presses it goes round again from Corruption. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Shadow Bolt" }, {
             head = { "/targetenemy [noharm][dead]", "/petattack [harm,nodead]" },

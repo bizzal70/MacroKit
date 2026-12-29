@@ -1719,7 +1719,9 @@ end
 SLASH_MACROKIT1 = "/macrokit"
 SlashCmdList.MACROKIT = function(msg)
     local command, rest = (msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
-    if command == "" or command == "window" then
+    if command == "how" or command == "howto" then
+        ns.ShowHowTo(ns.WindowShown() and MacroKitWindow or nil)
+    elseif command == "" or command == "window" then
         ns.ToggleWindow()
     elseif command == "quiet" then
         ns.db.quietNotReady = not ns.QuietAll()
@@ -1797,7 +1799,7 @@ SlashCmdList.MACROKIT = function(msg)
         ns.Print("/macrokit auto on|off - add new macros by itself as you learn their spells")
         ns.Print("/macrokit button - show or hide the minimap button")
         ns.Print("/macrokit tooltips - explain MacroKit's macros in action button tooltips, on or off")
-        ns.Print("/macrokit dim - grey out buttons whose macro has nothing to cast (Missing Buff when you're buffed), on or off")
+        ns.Print("/macrokit dim - gray out buttons whose macro has nothing to cast (Missing Buff when you're buffed), on or off")
         ns.Print("/macrokit seals - paladins: was Seal of the Crusader judged in your last fights, and if not, why")
         ns.Print("/macrokit quiet - hide \"Spell is not ready yet\" messages, on or off")
         ns.Print("/macrokit buffs - show your missing self-buffs (click one to cast it), on or off")
@@ -1840,6 +1842,7 @@ frame:SetScript("OnEvent", function(self, event, arg)
         end
         if MacroKitDB.autoDefault == nil then MacroKitDB.autoDefault = not newInstall end
         ns.db = MacroKitDB
+        if newInstall then ns.db.howToDue = true end    -- "How to use", once (HowTo.lua)
         MacroKitCharDB = MacroKitCharDB or {}
         for key, value in pairs(defaults) do
             if MacroKitCharDB[key] == nil then
