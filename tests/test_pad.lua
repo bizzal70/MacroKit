@@ -384,6 +384,31 @@ do
     Pad.Arrived(options, root); Pad.Arrived(done, root)
     check(not Land(done) and put == nil, "land: a button still there keeps the cursor")
     check(Land(row) and put == done, "land: under a page, the cursor comes up onto it")
+    -- Rows of a list: hidden by the page, or only scrolled away on it.
+    row.padList = { frame = F(root, 10, 100, 300, 400, "Frame") }
+    check(Land(row) and put == done, "land: a list's row under a page doesn't keep the cursor either")
+    local away = F(page, 10, -200, 300, 40)
+    away.padList = { frame = F(page, 10, 100, 300, 400, "Frame") }
+    check(not Land(away) and put == nil, "land: a page's own row, scrolled away, does keep it")
+    row.padList = nil
+    -- A page opens: the cursor goes onto it.
+    local savedMore = { C_Timer, InputUtil, SMART_NAV_INPUT_DIRECTION, SmartNavigation_AddJumpNavigationOverride, CreateFrame }
+    local padOn, later = true, nil
+    C_Timer = { After = function(_, fn) later = fn end }
+    InputUtil = { IsGamepadUIEnabled = function() return padOn end }
+    SMART_NAV_INPUT_DIRECTION, SmartNavigation_AddJumpNavigationOverride = {}, function() end
+    local watch = {}
+    CreateFrame = function() return { SetScript = function(_, what, fn) watch[what] = fn end } end
+    Pad.Cover(root, page)
+    local function Open(first) put = nil; root.padFirst = first; watch.OnShow(); later() return put end
+    local line = F(page, 10, 400, 300, 40)
+    check(page.padCover and Open(function() return line end) == line, "into: a page opens, the cursor goes to where it starts")
+    check(Open(function() return row end) ~= row and put ~= nil, "into: never to what the page hides")
+    check(Open(nil) ~= nil, "into: with nothing said, onto its first button")
+    padOn = false
+    check(Open(nil) == nil, "into: not without a controller")
+    C_Timer, InputUtil, SMART_NAV_INPUT_DIRECTION, SmartNavigation_AddJumpNavigationOverride, CreateFrame = (unpack or table.unpack)(savedMore, 1, 5)
+    root.padFirst = nil
     shown[page] = false
     check(Land(done) and put == options, "land: the page closed, back to the button that opened it")
     shown[options] = false

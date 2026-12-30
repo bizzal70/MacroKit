@@ -58,6 +58,12 @@ MacroKit keeps a copy of your action bars by itself, once a day when you play. I
 
 Spells, macros and items are put back on every page, stance and controller bar. Flyouts, the pet's bar and a shaman's totem choices are left as they are. It keeps the last three days, two of your own copies and the one from just before, for each character. It can't be used in a fight.
 
+## Training: what to learn next
+
+Press **Training** at the top of the window. It lists what your class trainer can teach you now, what it costs and how far your money goes, with the spells on your bars and in your macros first. Under that are the next ten levels. Move onto a spell to read what it does, and press **Show me the way** for a pin on the map.
+
+The game doesn't tell addons what is left to learn, so talk to your class trainer once: MacroKit remembers their list for that character, and where they stand for all your characters of the class. Prices are the ones from your last visit. Nothing is ever bought for you.
+
 ## Rotation macros
 
 One button per class that you press again and again through a fight: **Priest**, **Lock** (Warlock), **Shaman**, **Warrior** and **Rogue Rotation**, plus **Ret** and **Prot Rotation** (paladin) and **Hunter Rotation**.

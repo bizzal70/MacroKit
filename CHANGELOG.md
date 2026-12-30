@@ -1,5 +1,21 @@
 # MacroKit
 
+## 0.36.0
+
+- **New: Training.** Press **Training** at the top of the window to see what your class trainer can teach you.
+  - **Learn now:** the spells, what each costs, and how far your money goes: "Learn now: 3 spells, 9s. You have 6s: enough for the first 2."
+  - **What to buy first:** spells on your bars or in your macros are at the top, then spells a MacroKit macro is waiting for. Each says why.
+  - **What's coming:** the next ten levels one by one with their cost, and the total for the levels after that.
+  - Move onto a spell to read what it does.
+  - **Show me the way** puts your trainer on the map.
+- **It learns from the trainer.** The game doesn't tell addons what is left to learn, so talk to your class trainer once. MacroKit then remembers the list for that character, and the place for all your characters of the class. If you have Bizzal's Forever Toolkit, a list it has already seen is used straight away.
+- **A line in chat at a level up** when that level brings new spells, with the cost and where to go. Nothing is said when there are none.
+- **Controller:** opening Training, My bars, Options or the Spec menu now puts the cursor straight onto it. Pressing Down too soon could drop the cursor onto the macros hidden behind the page.
+- Nothing is ever bought for you.
+- Your spec is no longer written twice at the top: it's on the Spec button.
+- `/macrokit training` opens the page.
+- New file: needs a full restart of the game (not just /reload).
+
 ## 0.35.0
 
 - **New: My bars.** MacroKit keeps a copy of your action bars by itself, once a day when you play. If your bars get messed up, press **My bars** at the top of the window, then **Put back** next to the copy you want.

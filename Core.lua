@@ -1723,6 +1723,9 @@ SlashCmdList.MACROKIT = function(msg)
         ns.ShowHowTo(ns.WindowShown() and MacroKitWindow or nil)
     elseif command == "" or command == "window" then
         ns.ToggleWindow()
+    elseif command == "train" or command == "training" then
+        if not ns.WindowShown() then ns.ToggleWindow() end
+        if ns.WindowShown() then ns.Training.page:Show() end
     elseif command == "bars" then
         if not ns.WindowShown() then ns.ToggleWindow() end
         if ns.WindowShown() then ns.Backup.page:Show() end

@@ -241,9 +241,12 @@ function Pad.Land(root, button)
     local open, first = {}, nil
     for _, box in ipairs(Pad.Collect(root)) do open[box.frame] = true; first = first or box.frame end
     if button:IsVisible() then
-        -- Only lost when a page lies over it; a row scrolled away is not.
-        if open[button] or button.padList or not Pad.covered then return false end
-        local box, over = Pad.Box(button), false
+        -- Only lost when a page lies over it; a row scrolled away is not: for
+        -- a row it is the list that counts.
+        if open[button] or not Pad.covered then return false end
+        local list = button.padList
+        local box, over = Pad.Box(list and list.frame or button), false
+        if list and not list.frame then return false end
         for _, cover in ipairs(Pad.covered) do
             if box and Inside(cover, box.cx, box.cy) and not Under(button, cover.frame) then over = true end
         end
@@ -262,6 +265,35 @@ function Pad.Land(root, button)
     pcall(SmartNavigation.RefreshButtonGroups, SmartNavigation, root)
     pcall(SmartNavigation.SetTargetButtonForFrame, SmartNavigation, root, to)
     return true
+end
+
+-- A page opened over the window: the cursor goes onto it at once, to where
+-- the window says it starts, else to its first button. Left where it was,
+-- Down still led to what the page now hides, and from there Up and Down went
+-- on through the hidden list (seen 30 Dec 2026).
+function Pad.Into(root, cover)
+    if not (C_Timer and C_Timer.After) then return end
+    C_Timer.After(0, function()
+        if not cover:IsVisible() or not Pad.Allowed() or not (Pad.PadUI and Pad.PadUI()) then return end
+        if not (SmartNavigation and SmartNavigation.SetTargetButtonForFrame) then return end
+        local on, first = {}, nil
+        for _, box in ipairs(Pad.Collect(root)) do
+            if box.cover and box.cover.frame == cover then on[box.frame] = true; first = first or box.frame end
+        end
+        local ok, start = pcall(root.padFirst or function() end)
+        local to = ok and start and on[start] and start or first
+        if not to then return end
+        pcall(SmartNavigation.RefreshButtonGroups, SmartNavigation, root)
+        pcall(SmartNavigation.SetTargetButtonForFrame, SmartNavigation, root, to)
+    end)
+end
+
+-- Does that each time `cover` is shown, whatever its own scripts are.
+function Pad.Cover(root, cover)
+    cover.padCover = true
+    local watch = CreateFrame("Frame", nil, cover)
+    watch:SetScript("OnShow", function() Pad.Into(root, cover) end)
+    cover.padWatch = watch
 end
 
 -- Follows the game's cursor on `root` (the add-on's window).

@@ -278,7 +278,7 @@ function Refresh()
     local r, g, b = ClassColour(class)
     local specLabel = macros and hasSpecs and (shown == "shared" and "Every spec" or ns.SpecName(class, shown)) or nil
     window.subtitle:SetText(("|cff%02x%02x%02x%s|r"):format(r * 255, g * 255, b * 255, className or "Your class")
-        .. (specLabel and ("  |cff999999-|r  " .. specLabel) or ""))
+        )     -- the spec is on the Spec button
     if macros and hasSpecs then
         specButton:SetLabel("Spec: " .. specLabel .. "  v")
         specButton:Show()
@@ -497,6 +497,7 @@ local function CreateWindow()
         CloseMenu()
         if options then options:Hide() end
         if ns.Backup.page then ns.Backup.page:Hide() end
+        if ns.Training.page then ns.Training.page:Hide() end
         hovered = nil
         ns.char.fresh = {}
         if ns.UpdateBadge then ns.UpdateBadge() end
@@ -507,6 +508,7 @@ local function CreateWindow()
     optionsButton = L.Button(window.head, "Options", function()
         CloseMenu()
         ns.Backup.page:Hide()
+        ns.Training.page:Hide()
         if options:IsShown() then options:Hide() else options:Show() end
     end, nil, 84, 30)
     optionsButton:SetPoint("RIGHT", window.close, "LEFT", -8, 0)
@@ -526,14 +528,27 @@ local function CreateWindow()
     local bars = L.Button(window.head, "My bars", function()
         CloseMenu()
         options:Hide()
+        ns.Training.page:Hide()
         local page = ns.Backup.page
         if page:IsShown() then page:Hide() else page:Show() end
     end, nil, 84, 30)
     bars:SetPoint("RIGHT", how, "LEFT", -8, 0)
     window.bars = bars
+    -- What the class trainer can teach (Training.lua).
+    local train = L.Button(window.head, "Training", function()
+        CloseMenu()
+        options:Hide()
+        ns.Backup.page:Hide()
+        local page = ns.Training.page
+        if page:IsShown() then page:Hide() else page:Show() end
+    end, nil, 84, 30)
+    train:SetPoint("RIGHT", bars, "LEFT", -8, 0)
+    window.train = train
+    window.subtitle:SetPoint("RIGHT", train, "LEFT", -8, 0)     -- cut short, never under the buttons
+    window.subtitle:SetWordWrap(false)
     -- With a controller, B shuts an open page first, then the window.
     local function OpenPage()
-        return ns.Backup.page:IsShown() and ns.Backup.page or options:IsShown() and options or nil
+        return ns.Backup.page:IsShown() and ns.Backup.page or ns.Training.page:IsShown() and ns.Training.page or options:IsShown() and options or nil
     end
     window.padHints = function() return { close = OpenPage() and "Back" or nil } end
     window.padBack = function()
@@ -547,6 +562,7 @@ local function CreateWindow()
     menu:SetFrameStrata("DIALOG")
     menu:EnableMouse(true)
     menu.padCover = true
+    if ns.DPad then ns.DPad.Cover(window, menu) end
     L.Fill(menu, 0.08, 0.08, 0.1, 0.98)
     L.Outline(menu, 0.7)
     menu:Hide()
@@ -570,6 +586,7 @@ local function CreateWindow()
     -- The controller's cursor starts on the chosen macro, else the first.
     window.padFirst = function()
         if ns.Backup.page:IsShown() then return ns.Backup.First() end
+        if ns.Training.page:IsShown() then return ns.Training.First() end
         for _, row in ipairs(list.rows) do
             if row:IsShown() and row.macro and row.macro.name == chosen then return row end
         end
@@ -582,6 +599,7 @@ local function CreateWindow()
     window.SmartNavigationOnSelect = function(self, button)
         if follow then follow(self, button) end
         local row = button and button.lookRow
+        if row and row.train then ns.Try("pad reads", ns.Training.Describe, row) end
         if row and row.macro then ns.Try("pad choose", Choose, row.macro.name) end
     end
 
@@ -605,6 +623,7 @@ local function CreateWindow()
     window.foot.hint:SetPoint("LEFT", removeButton, "RIGHT", L.GAP, 0)
     BuildOptions()
     ns.Backup.Build(window)
+    ns.Training.Build(window)
 end
 
 function ns.ToggleWindow()
@@ -614,6 +633,7 @@ function ns.ToggleWindow()
         window:Hide()
     elseif not ns.HowToFirst(window) then
         Refresh()
+        ns.Training.Refresh()      -- its lines are made now: nothing may be made in an open window
         window:Show()
         if ns.UpdateBadge then ns.UpdateBadge() end
         -- Measured again once on screen, in case a font was not ready.
@@ -653,7 +673,7 @@ ns.HOWTO = {
                 "Its icon shows on screen: press it to cast the buff. Or add the Missing Buff macro and use a button.")
         end
         Step("INV_Misc_Book_09", "Leveled up, or changed talents?",
-            "MacroKit keeps its macros up to date. A number on its minimap button means there are new ones.")
+            "MacroKit keeps its macros up to date. A number on its minimap button means there are new ones. Training shows which spells to learn, and what they cost.")
         return steps
     end,
 }
@@ -722,6 +742,7 @@ function ns.RefreshWindow()
     if window and window:IsShown() then
         Refresh()
         if ns.Backup.page:IsShown() then ns.Backup.Refresh() end
+        if ns.Training.page:IsShown() then ns.Training.Refresh() end
     end
 end
 
