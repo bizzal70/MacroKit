@@ -1736,6 +1736,9 @@ SlashCmdList.MACROKIT = function(msg)
         ns.RefreshWindow()
     elseif command == "log" then
         if ns.RotationLogCommand then ns.RotationLogCommand(rest) end
+    elseif command == "light" then
+        ns.Moment.Command()
+        ns.RefreshWindow()
     elseif command == "dim" then
         if ns.DimCommand then ns.DimCommand() end
     elseif command == "seals" or command == "seal" then
@@ -1805,6 +1808,7 @@ SlashCmdList.MACROKIT = function(msg)
         ns.Print("/macrokit auto on|off - add new macros by itself as you learn their spells")
         ns.Print("/macrokit button - show or hide the minimap button")
         ns.Print("/macrokit tooltips - explain MacroKit's macros in action button tooltips, on or off")
+        ns.Print("/macrokit light - light up a button when its spell's moment comes (Overpower, Execute and the like), on or off")
         ns.Print("/macrokit dim - gray out buttons whose macro has nothing to cast (Missing Buff when you're buffed), on or off")
         ns.Print("/macrokit seals - paladins: was Seal of the Crusader judged in your last fights, and if not, why")
         ns.Print("/macrokit quiet - hide \"Spell is not ready yet\" messages, on or off")

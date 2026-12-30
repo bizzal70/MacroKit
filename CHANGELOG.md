@@ -1,5 +1,16 @@
 # MacroKit
 
+## 0.37.0
+
+- **New: spells light up when their moment comes.** Some spells can only be used at the right time, like Overpower after a dodge or Execute on a nearly dead enemy. Their button now gets a glowing gold ring for as long as you can use them.
+  - **Warrior:** Overpower, Revenge, Execute, Victory Rush. **Paladin:** Hammer of Wrath. **Rogue:** Riposte. **Hunter:** Mongoose Bite, Counterattack.
+  - On the controller's round buttons and the ordinary bars.
+  - In a macro too: a rotation button lights up when the spell it casts next is one of these.
+  - Not while the spell is cooling down or you lack the Rage, Energy or mana for it.
+  - Where the game lights a button up itself, MacroKit leaves it alone.
+- **See it without a fight:** turn **Light up a spell when its moment comes** off and on in Options, and your buttons show it for ten seconds, also after you turn to another page of buttons. Also `/macrokit light`.
+- New file: needs a full restart of the game (not just /reload).
+
 ## 0.36.0
 
 - **New: Training.** Press **Training** at the top of the window to see what your class trainer can teach you.

@@ -45,6 +45,7 @@ local function Stub()
         if k == "CreateTexture" or k == "CreateFontString" or k == "CreateLine" then
             return function(self) local child = Stub(); child.__parent = self; regions[#regions + 1] = child; return child end
         end
+        if k == "CreateAnimationGroup" or k == "CreateAnimation" then return function() return Stub() end end
         return function() end
     end })
 end

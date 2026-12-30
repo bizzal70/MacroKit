@@ -3,7 +3,7 @@
 ## Notes: Ready-made macros for every class and talent spec, kept up to date as you level and respec. Type /macrokit.
 ## Author: bizzal70
 ## Category: Bizzal's Forever Toolkit
-## Version: 0.36.0
+## Version: 0.37.0
 ## SavedVariables: MacroKitDB
 ## SavedVariablesPerCharacter: MacroKitCharDB
 ## IconTexture: Interface\Icons\INV_Misc_Note_01
@@ -31,3 +31,4 @@ RotationLog.lua
 QuietRotation.lua
 SealCheck.lua
 Dim.lua
+Moment.lua

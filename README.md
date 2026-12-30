@@ -64,6 +64,17 @@ Press **Training** at the top of the window. It lists what your class trainer ca
 
 The game doesn't tell addons what is left to learn, so talk to your class trainer once: MacroKit remembers their list for that character, and where they stand for all your characters of the class. Prices are the ones from your last visit. Nothing is ever bought for you.
 
+## Spells that light up when their moment comes
+
+Some spells can only be used at the right time. Their button gets a glowing gold ring for as long as you can use them, on the controller's round buttons and the ordinary bars, and also when a macro casts one of them next:
+
+- **Warrior:** Overpower, Revenge, Execute, Victory Rush
+- **Paladin:** Hammer of Wrath
+- **Rogue:** Riposte
+- **Hunter:** Mongoose Bite, Counterattack
+
+Whether a spell can be used is the game's own answer. Turn it off or on in **Options** (**Light up a spell when its moment comes**); turning it on shows for ten seconds what it looks like.
+
 ## Rotation macros
 
 One button per class that you press again and again through a fight: **Priest**, **Lock** (Warlock), **Shaman**, **Warrior** and **Rogue Rotation**, plus **Ret** and **Prot Rotation** (paladin) and **Hunter Rotation**.
@@ -150,6 +161,7 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 | Show or hide your missing buffs | `/macrokit buffs` |
 | Move the missing-buffs row to the next spot on screen | `/macrokit buffs move` (`/macrokit buffs reset`: back to the first) |
 | See the macros and whether you have them, in chat | `/macrokit list` |
+| Light up a spell when its moment comes, on or off. Also in **Options** | `/macrokit light` |
 | Gray out buttons whose macro has nothing to cast, on or off. Also in **Options** | `/macrokit dim` |
 | Hide "Spell is not ready yet" messages (on to start with; covers every button), on or off. Also in **Options** | `/macrokit quiet` |
 | Record a rotation test log, to report a rotation that misbehaves (saved when you /reload); `/macrokit log clear` empties it | `/macrokit log` |

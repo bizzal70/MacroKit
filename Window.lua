@@ -417,6 +417,8 @@ function Refresh()
         ticks.dim:SetTicked(ns.db.dimIdle ~= false)
         -- The seal check is a paladin's only (Ret Rotation's opener).
         local _, class = UnitClass("player")
+        ticks.light:SetShown(ns.Moment.Mine() ~= nil)
+        ticks.light:SetTicked(ns.Moment.On())
         ticks.seals:SetShown(class == "PALADIN")
         ticks.seals:SetTicked(ns.char.sealChat ~= false)
     end
@@ -482,9 +484,15 @@ local function BuildOptions()
     ticks.dim = L.Tick(options, "Gray out buttons with nothing to cast", nil,
         function() SlashCmdList.MACROKIT("dim"); ns.RefreshWindow() end)
     Half(ticks.dim, 2)
+    -- Turning it on lights the buttons for a moment, to show what it looks like.
+    ticks.light = L.Tick(options, "Light up a spell when its moment comes", nil,
+        function() SlashCmdList.MACROKIT("light") end)
     ticks.seals = L.Tick(options, "Chat line when the Crusader wasn't judged", nil,
         function() SlashCmdList.MACROKIT("seals chat"); ns.RefreshWindow() end)
-    Half(ticks.seals, 1)
+    Half(ticks.seals, 2)
+    ticks.light:ClearAllPoints()
+    ticks.light:SetPoint("TOPLEFT", 18, y + 34)
+    ticks.light:SetPoint("RIGHT", options, "CENTER", -8, 0)
     options:SetScript("OnShow", function() ns.RefreshWindow() end)
 end
 

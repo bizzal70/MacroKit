@@ -34,6 +34,7 @@ local BARS = {
 }
 
 local buttons, seen = {}, {}
+ns.ActionButtons = buttons             -- Moment.lua lights them up
 local idleNames, anyIdle = {}, false   -- this addon's macros with nothing to do, by name
 local macrosChanged = true             -- read the macros again before the next refresh
 
@@ -53,6 +54,8 @@ local function SlotOf(button)
     slot = Plain(slot)
     return type(slot) == "number" and slot ~= 0 and slot or nil
 end
+
+ns.ActionSlot = SlotOf
 
 -- Reads every macro once: which of this addon's have only a stand-in text.
 local function ReadMacros()
