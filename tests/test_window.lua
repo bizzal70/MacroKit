@@ -336,3 +336,15 @@ C_SpellBook = nil
 before = #PRINTED
 SlashCmdList.MACROKIT("spells")
 check(table.concat(PRINTED, " | ", before + 1):find("Could not read the spellbook", 1, true), "without a spellbook API it says so instead of erroring")
+
+-- Where the controller's cursor starts, at every opening.
+do
+    local w = MacroKitWindow
+    if w:IsShown() then ns.ToggleWindow() end
+    for turn = 1, 3 do
+        ns.ToggleWindow()
+        local first = w.padFirst()
+        check(w:IsShown() and first and first.macro and first:IsShown(), "cursor: opening " .. turn .. " starts on a macro")
+        ns.ToggleWindow()
+    end
+end
