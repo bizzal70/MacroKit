@@ -1,5 +1,19 @@
 # MacroKit
 
+## 0.35.0
+
+- **New: My bars.** MacroKit keeps a copy of your action bars by itself, once a day when you play. If your bars get messed up, press **My bars** at the top of the window, then **Put back** next to the copy you want.
+  - Each copy says what would change: which spells, macros and items come back, and which go away.
+  - Every page, stance and controller bar is in it. Flyouts, the pet's bar and a shaman's totem choices are left as they are.
+  - Your bars are copied once more just before, so you can always go back.
+  - **Save my bars now** keeps a copy of your own, for example before you change your talents.
+  - Something that can't come back is named, with why: a macro you deleted, a spell you don't know now, an item you no longer have.
+  - A spell you had at its highest rank comes back at the highest rank you know now.
+  - It keeps the last three days, two copies of your own, and the one from just before. Each character has its own. It can't be used in a fight.
+- With a controller, B now closes an open page (My bars, Options) first, then the window.
+- `/macrokit bars` opens the page.
+- New file: needs a full restart of the game (not just /reload).
+
 ## 0.34.1
 
 - **With a controller, the cursor starts on your macros,** on the one you looked at last, not on Options.

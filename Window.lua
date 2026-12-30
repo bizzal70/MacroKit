@@ -496,6 +496,7 @@ local function CreateWindow()
     window:SetScript("OnHide", function()
         CloseMenu()
         if options then options:Hide() end
+        if ns.Backup.page then ns.Backup.page:Hide() end
         hovered = nil
         ns.char.fresh = {}
         if ns.UpdateBadge then ns.UpdateBadge() end
@@ -505,6 +506,7 @@ local function CreateWindow()
     -- Title bar: Options, then the Spec menu, left of the close button.
     optionsButton = L.Button(window.head, "Options", function()
         CloseMenu()
+        ns.Backup.page:Hide()
         if options:IsShown() then options:Hide() else options:Show() end
     end, nil, 84, 30)
     optionsButton:SetPoint("RIGHT", window.close, "LEFT", -8, 0)
@@ -520,6 +522,25 @@ local function CreateWindow()
     end, nil, 104, 30)
     how:SetPoint("RIGHT", specButton, "LEFT", -8, 0)
     window.how = how
+    -- Copies of the action bars (Backup.lua).
+    local bars = L.Button(window.head, "My bars", function()
+        CloseMenu()
+        options:Hide()
+        local page = ns.Backup.page
+        if page:IsShown() then page:Hide() else page:Show() end
+    end, nil, 84, 30)
+    bars:SetPoint("RIGHT", how, "LEFT", -8, 0)
+    window.bars = bars
+    -- With a controller, B shuts an open page first, then the window.
+    local function OpenPage()
+        return ns.Backup.page:IsShown() and ns.Backup.page or options:IsShown() and options or nil
+    end
+    window.padHints = function() return { close = OpenPage() and "Back" or nil } end
+    window.padBack = function()
+        local open = OpenPage()
+        if open then open:Hide() end
+        return open ~= nil
+    end
     menu = CreateFrame("Frame", addonName .. "SpecMenu", window)
     menu:SetWidth(220)
     menu:SetPoint("TOPRIGHT", specButton, "BOTTOMRIGHT", 0, -4)
@@ -548,6 +569,7 @@ local function CreateWindow()
 
     -- The controller's cursor starts on the chosen macro, else the first.
     window.padFirst = function()
+        if ns.Backup.page:IsShown() then return ns.Backup.First() end
         for _, row in ipairs(list.rows) do
             if row:IsShown() and row.macro and row.macro.name == chosen then return row end
         end
@@ -582,6 +604,7 @@ local function CreateWindow()
     window.foot.hint:SetText("Drag a row to your bars, or press To bar.\nEvery macro casts your highest rank.")
     window.foot.hint:SetPoint("LEFT", removeButton, "RIGHT", L.GAP, 0)
     BuildOptions()
+    ns.Backup.Build(window)
 end
 
 function ns.ToggleWindow()
@@ -614,7 +637,7 @@ ns.HOWTO = {
         Step("INV_Misc_Note_01", ns.char.auto and "Your macros add themselves" or "Add your macros", ns.char.auto
             and "MacroKit adds the ones for your class by itself, as you learn their spells."
             or "They're ready-made for your class. Press Add next to one, or " .. all .. " for all of them.")
-        Step("INV_Misc_Bag_08", "Put them on your bars", "Press To bar next to a macro. It goes on your first empty button.")
+        Step("INV_Misc_Bag_08", "Put them on your bars", "Press To bar next to a macro. It goes on your first empty button. Bars a mess later? My bars puts them back the way they were.")
         local ok, list = pcall(ns.Wanted)
         for _, macro in ipairs(ok and type(list) == "table" and list or {}) do
             local known, state = pcall(ns.Status, macro)
@@ -696,7 +719,10 @@ end
 -- Called whenever macros, spells, spec or combat change.
 function ns.RefreshWindow()
     ScheduleBadge()
-    if window and window:IsShown() then Refresh() end
+    if window and window:IsShown() then
+        Refresh()
+        if ns.Backup.page:IsShown() then ns.Backup.Refresh() end
+    end
 end
 
 -- For the tests: the window's parts.

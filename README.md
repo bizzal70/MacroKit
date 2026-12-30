@@ -52,6 +52,12 @@ Once a macro is on your bar, hovering its button shows the spell's tooltip as us
 
 Playing with a controller, or on a handheld like the Legion Go or Steam Deck? The gamepad macros (heal yourself, use a quest item, save and wear gear, leave a group, emotes) are in their own addon, [GamepadMacros](https://www.curseforge.com/wow/addons/gamepadmacros).
 
+## My bars: put your action bars back
+
+MacroKit keeps a copy of your action bars by itself, once a day when you play. If they get messed up, press **My bars** at the top of the window and **Put back** next to a copy. Each copy says what would come back and what would go away. Your bars are copied once more just before, so you can always go back, and **Save my bars now** keeps a copy of your own (say, before changing talents).
+
+Spells, macros and items are put back on every page, stance and controller bar. Flyouts, the pet's bar and a shaman's totem choices are left as they are. It keeps the last three days, two of your own copies and the one from just before, for each character. It can't be used in a fight.
+
 ## Rotation macros
 
 One button per class that you press again and again through a fight: **Priest**, **Lock** (Warlock), **Shaman**, **Warrior** and **Rogue Rotation**, plus **Ret** and **Prot Rotation** (paladin) and **Hunter Rotation**.

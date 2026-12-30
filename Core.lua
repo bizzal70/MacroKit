@@ -1723,6 +1723,9 @@ SlashCmdList.MACROKIT = function(msg)
         ns.ShowHowTo(ns.WindowShown() and MacroKitWindow or nil)
     elseif command == "" or command == "window" then
         ns.ToggleWindow()
+    elseif command == "bars" then
+        if not ns.WindowShown() then ns.ToggleWindow() end
+        if ns.WindowShown() then ns.Backup.page:Show() end
     elseif command == "quiet" then
         ns.db.quietNotReady = not ns.QuietAll()
         ns.Print(ns.QuietAll() and "\"Not ready yet\" messages are hidden, from every button."
