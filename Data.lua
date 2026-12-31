@@ -507,26 +507,46 @@ ns.SETS.PRIEST = {
 }
 
 -- Shaman: trees Elemental, Enhancement, Restoration.
+-- What Shaman Rotation was from 0.32.4 to 0.37.0, to know its text again.
+local SHAMAN_BEFORE = {
+    head = { "/targetenemy [noharm][dead]", "/startattack [harm,nodead]" },
+    opener = { "Flame Shock", "Stormstrike" }, tooltip = { "Lightning Bolt" },
+    filler = "Lightning Bolt", repeats = 2, finish = "Earth Shock", tail = 2,
+}
+local SHAMAN_CASTER = {
+    head = { "/targetenemy [noharm][dead]", "/startattack [harm,nodead]" },
+    opener = { "Flame Shock" }, cond = false,
+    filler = "Lightning Bolt", repeats = 2, finish = "Earth Shock", tail = 2,
+}
 ns.SETS.SHAMAN = {
     shared = {
         Rot("Shaman Rotation", "Your whole leveling rotation: keep pressing it",
-          "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. It goes round Flame Shock, Stormstrike (Enhancement), two Lightning Bolts, Earth Shock and two more Lightning Bolts, one spell a press, so each shock is ready when its turn comes. Before Flame Shock it pulls with Lightning Bolt. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. One Lightning Bolt pulls the enemy to you. Then you fight with your weapon and the button uses Earth Shock every time it's ready (Flame Shock first, and Stormstrike, once you know them). The button shows the spell that comes next, with its cooldown. All of those are instant, so you can move, nothing interrupts them, and your weapon never stops swinging. Elemental and Restoration keep casting Lightning Bolt between the shocks. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Lightning Bolt" }, {
-            -- 0.32.4: one sequence, no stop. 0.32.0's "Lightning Bolt, Flame
-            -- Shock, null" then Earth Shock showed a red question mark after
-            -- the pull, and in Forever a /cast that fails (Earth Shock
-            -- cooling down) stops the rest of the macro. A shaman's own
-            -- presses at level 10 were Lightning Bolt, Lightning Bolt, Earth
-            -- Shock (26 Dec 2026): the same round.
+            -- 0.38.0: Lightning Bolt only pulls; then the weapon and the
+            -- shocks. Before, four Bolts stood between two Earth Shocks. In
+            -- a shaman's 97 saved fights (levels 5 to 10, to 30 Dec 2026)
+            -- Earth Shock, the hardest hitter, then came every 13 to 16
+            -- seconds instead of 6, the weapon did nothing while a Bolt was
+            -- cast (0 damage in the fight with the most casting), each Bolt
+            -- took up to 4 seconds with an enemy hitting, and moving failed
+            -- the cast. A step that is cooling down just waits: pressing on
+            -- does no harm, and nothing stands after the sequence.
             head = { "/targetenemy [noharm][dead]", "/startattack [harm,nodead]" },
-            -- tail: two more Bolts after Earth Shock, so going round again
-            -- Flame Shock isn't one cast after it (the shocks share a
-            -- cooldown).
-            opener = { "Flame Shock", "Stormstrike" },
-            -- 0.32.9: the button keeps Lightning Bolt's icon. Left to itself
-            -- it was a red question mark whenever there was no target.
-            tooltip = { "Lightning Bolt" },
-            filler = "Lightning Bolt", repeats = 2, finish = "Earth Shock", tail = 2,
+            -- One Bolt: the second ended 3 to 4 seconds into the fight, with
+            -- the enemy already hitting (31 Dec 2026).
+            opener = { "Lightning Bolt", "Flame Shock", "Stormstrike", "Earth Shock", "Earth Shock",
+                "Stormstrike", "Earth Shock", "Earth Shock", "Stormstrike", "Earth Shock", "Earth Shock" },
+            -- The button shows the next spell and its cooldown. That needs a
+            -- sequence without conditions: with [harm,nodead] it was a red
+            -- question mark whenever there was no target, so 0.32.9 pinned
+            -- Lightning Bolt's icon, which then never showed when Earth Shock
+            -- was ready. Without an enemy near, a press only says so.
+            cond = false,
+            -- Casters by talent: one round with the shocks two Bolts apart
+            -- (they share a cooldown).
+            was = { SHAMAN_BEFORE },
+            bySpec = { [262] = SHAMAN_CASTER, [264] = SHAMAN_CASTER },
           }),
         M("Lightning Bolt", "Lightning Bolt on mouseover or target",
           "Casts Lightning Bolt, the shaman's first attack spell, on the enemy under your mouse, else your target. If you have no enemy targeted, it targets the nearest one first, so one button starts a fight (handy on a controller).",

@@ -1,5 +1,16 @@
 # MacroKit
 
+## 0.38.0
+
+- **Shaman Rotation plays much smoother.** One Lightning Bolt pulls the enemy to you, and then you fight with your weapon while the button uses Earth Shock every time it's ready.
+  - Before, it cast four Lightning Bolts between two Earth Shocks. Your weapon stopped for each one, enemies slowed the cast by hitting you, and moving made it fail.
+  - Now everything after the pull is instant: you can move, and it costs less mana.
+  - **The button shows the spell that comes next, with its cooldown,** so you can see when Earth Shock is ready. Before, it always showed Lightning Bolt.
+  - Flame Shock and Stormstrike join in when you learn them.
+  - **Elemental and Restoration** keep casting Lightning Bolt between the shocks.
+  - MacroKit changes the macro on your bar by itself. If you changed its text yourself, it is left alone.
+- **Fixed: the controller's yellow arrow could float outside the window** when the list was scrolled with the mouse wheel or the scroll bar. The cursor now moves along to the nearest macro you can see.
+
 ## 0.37.0
 
 - **New: spells light up when their moment comes.** Some spells can only be used at the right time, like Overpower after a dodge or Execute on a nearly dead enemy. Their button now gets a glowing gold ring for as long as you can use them.

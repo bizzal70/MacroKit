@@ -525,7 +525,9 @@ function ns.RotationBody(recipe, learned, specID, base, hasWand)
     end
     local filler = recipe.filler and FirstLearned(recipe.filler, learned, base)
     local finish = recipe.finish and FirstLearned(recipe.finish, learned, base)
-    local cond = recipe.cond or "harm,nodead"
+    -- cond = false: no conditions, so the button can show the next spell
+    -- without a target too (with one it can't, it's a red question mark).
+    local cond = recipe.cond == nil and "harm,nodead" or recipe.cond
     local afterLines = {}
     for _, entry in ipairs(recipe.after or {}) do
         local line, ok = entry, true
@@ -560,10 +562,11 @@ function ns.RotationBody(recipe, learned, specID, base, hasWand)
         for _, x in ipairs(list) do if x ~= list[1] then same = false end end
         if same and not stall then list = { list[1] } end
         if stall then list[#list + 1] = "null" end
-        if #list == 1 then return "/cast [" .. conds .. "] " .. list[1] end
+        local brackets = conds and ("[" .. conds .. "] ") or ""
+        if #list == 1 then return "/cast " .. brackets .. list[1] end
         -- reset = false: no reset=combat (room for one more filler).
         local reset = recipe.reset == false and "" or "reset=combat "
-        return "/castsequence [" .. conds .. "] " .. reset .. table.concat(list, ", ")
+        return "/castsequence " .. brackets .. reset .. table.concat(list, ", ")
     end
     local function Build(n)
         local out = {}
@@ -1397,17 +1400,22 @@ function ns.IsEarlierRotation(macro, current)
     local set = ns.SETS[(ns.ClassAndSpec())]
     local specs = { false }
     for _, id in ipairs(set and set.order or {}) do specs[#specs + 1] = id end
-    for _, id in ipairs(specs) do
-        for _, wand in ipairs({ false, true }) do
-            local body = ns.RotationBody(macro.rotation, Named, id or nil, nil, wand)
-            for _, spell in ipairs(macro.spells or {}) do
-                local actual = ns.GameName(spell)
-                if actual and actual ~= spell then
-                    body = body:gsub(spell:gsub("%p", "%%%0"), (actual:gsub("%%", "%%%%")))
-                end
-            end
-            if NoTip(body) == text then return true end
+    -- was: the recipes earlier versions had.
+    local tries = {}
+    for _, recipe in ipairs({ macro.rotation, unpack(macro.rotation.was or {}) }) do
+        for _, id in ipairs(specs) do
+            for _, wand in ipairs({ false, true }) do tries[#tries + 1] = { recipe = recipe, spec = id or nil, wand = wand } end
         end
+    end
+    for _, try in ipairs(tries) do
+        local body = ns.RotationBody(try.recipe, Named, try.spec, nil, try.wand)
+        for _, spell in ipairs(macro.spells or {}) do
+            local actual = ns.GameName(spell)
+            if actual and actual ~= spell then
+                body = body:gsub(spell:gsub("%p", "%%%0"), (actual:gsub("%%", "%%%%")))
+            end
+        end
+        if NoTip(body) == text then return true end
     end
     return false
 end

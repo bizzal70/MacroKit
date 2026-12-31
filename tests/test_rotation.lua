@@ -55,19 +55,25 @@ check(Has(b, "reset=combat Immolate, Shadow Bolt") and Has(b, "/petattack [harm,
 b = ns.RotationBody(lock, Knows("Shadow Bolt", "Immolate", "Corruption", "Bane of Agony", "Shoot"), nil, nil, true)
 check(Has(b, "reset=combat Corruption, Bane of Agony, !Shoot, !Shoot") and not Has(b, "Immolate"), "Corruption takes Immolate's place, then Agony and the wand, which pressing on leaves be")
 
--- The shaman: one round, Lightning Bolt to pull, shocks far apart, no stop.
+-- The shaman: Lightning Bolt only pulls, then instant spells and the weapon.
 local shaman = Find("SHAMAN", "Shaman Rotation").rotation
-b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock"), 263)
-check(b == "#showtooltip Lightning Bolt\n/targetenemy [noharm][dead]\n/startattack [harm,nodead]\n"
-    .. "/castsequence [harm,nodead] reset=combat Lightning Bolt, Lightning Bolt, Earth Shock, Lightning Bolt, Lightning Bolt",
-    "level 10: Lightning Bolts, then Earth Shock, one sequence: " .. b)
+local HEAD = "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm,nodead]\n"
+local SEQ = HEAD .. "/castsequence reset=combat "
+local ES = ", Earth Shock, Earth Shock"
+b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock"), nil)
+check(b == SEQ .. "Lightning Bolt" .. ES .. ES .. ES, "level 8, no talents: a Bolt, then Earth Shock each time: " .. b)
+check(b == ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock"), 263), "Enhancement the same")
 b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock"), 263)
-check(Has(b, "reset=combat Flame Shock, Lightning Bolt, Lightning Bolt, Earth Shock, Lightning Bolt, Lightning Bolt") and not Has(b, "null")
-    and not b:find("\n/cast "), "with Flame Shock: the two shocks two Bolts apart, nothing after the sequence")
+check(b == SEQ .. "Lightning Bolt, Flame Shock" .. ES .. ES .. ES, "with Flame Shock, it goes first: " .. b)
 b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock", "Stormstrike"), 263)
-check(Has(b, "Flame Shock, Stormstrike, Lightning Bolt") and #b <= 255, "Stormstrike joins the round")
+check(b == SEQ .. "Lightning Bolt, Flame Shock, Stormstrike" .. ES .. ", Stormstrike" .. ES .. ", Stormstrike" .. ES and #b <= 255,
+    "Stormstrike joins the round, " .. #b .. " letters")
+for _, spec in ipairs({ 262, 264 }) do
+    b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock"), spec)
+    check(b == SEQ .. "Flame Shock, Lightning Bolt, Lightning Bolt, Earth Shock, Lightning Bolt, Lightning Bolt", "a caster keeps casting between the shocks: " .. b)
+end
 b = ns.RotationBody(shaman, Knows("Lightning Bolt"), nil)
-check(b == "#showtooltip Lightning Bolt\n/targetenemy [noharm][dead]\n/startattack [harm,nodead]\n/cast [harm,nodead] Lightning Bolt", "level 1: just Lightning Bolt (" .. b .. ")")
+check(b == HEAD .. "/cast Lightning Bolt", "level 1: just Lightning Bolt (" .. b .. ")")
 
 -- The warrior: Protection gets its own spells.
 local warrior = Find("WARRIOR", "Warrior Rotation").rotation

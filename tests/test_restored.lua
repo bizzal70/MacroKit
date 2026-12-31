@@ -26,15 +26,15 @@ local function Said(text) return table.concat(PRINTED, " | "):find(text, 1, true
 ns.char.made[NAME], ns.char.written[NAME] = true, FULL
 ns.char.editedNoted = { [NAME] = true }
 ns.UpgradeMacros()
-check(Has("Lightning Bolt, Lightning Bolt, Earth Shock"), "the stuck rotation gets Earth Shock back: " .. Body())
-check(Body():find("^#showtooltip Lightning Bolt\n") ~= nil, "and an icon without a target")
+check(Has("Lightning Bolt, Earth Shock, Earth Shock"), "the stuck rotation gets Earth Shock back: " .. Body())
+check(Has("/castsequence reset=combat "), "and an icon without a target: no conditions on the sequence")
 check(not ns.char.editedNoted[NAME] and Said("Rewrote " .. NAME), "it's no longer called your change")
 
 -- Put back again, to either older text: known from the kept ones.
 for _, text in ipairs({ OLD, FULL }) do
     MACROS[at].body = text
     ns.UpgradeMacros()
-    check(Body():find("^#showtooltip Lightning Bolt\n") and Has("Earth Shock"), "put back again: brought up to date again")
+    check(Has("Lightning Bolt, Earth Shock, Earth Shock"), "put back again: brought up to date again")
 end
 
 -- A spell the player takes out stays out, and so does any other change.
@@ -45,6 +45,12 @@ ns.UpgradeMacros()
 ns.UpgradeMacros(true)
 check(Body() == mine, "a spell you take out stays out: " .. Body())
 check(Said("You changed " .. NAME .. " yourself"), "a change of your own is left alone, and said")
+
+-- With no record at all, 0.37.0's text is still known.
+ns.char.past, ns.char.pastLooked, ns.char.written[NAME] = nil, nil, nil
+MACROS[at].body = FULL:gsub("^#showtooltip", "#showtooltip Lightning Bolt")
+ns.UpgradeMacros()
+check(Has("Lightning Bolt, Earth Shock, Earth Shock"), "the last version's text is brought up to date without a record: " .. Body())
 
 -- With no record at all: a line of your own is never taken for MacroKit's.
 ns.char.past, ns.char.pastLooked = nil, nil
