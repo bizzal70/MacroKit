@@ -61,12 +61,19 @@ local HEAD = "#showtooltip\n/targetenemy [noharm][dead]\n/startattack [harm,node
 local SEQ = HEAD .. "/castsequence reset=combat "
 local ES = ", Earth Shock, Earth Shock"
 b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock"), nil)
-check(b == SEQ .. "Lightning Bolt" .. ES .. ES .. ES, "level 8, no talents: a Bolt, then Earth Shock each time: " .. b)
 check(b == ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock"), 263), "Enhancement the same")
-b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock"), 263)
-check(b == SEQ .. "Lightning Bolt, Flame Shock" .. ES .. ES .. ES, "with Flame Shock, it goes first: " .. b)
-b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock", "Stormstrike"), 263)
-check(b == SEQ .. "Lightning Bolt, Flame Shock, Stormstrike" .. ES .. ", Stormstrike" .. ES .. ", Stormstrike" .. ES and #b <= 255,
+check(b == SEQ .. "Lightning Bolt" .. ES .. ES .. ES, "level 5: a Bolt, then Earth Shock each time")
+local level = 10
+UnitLevel = function() return level end
+b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Lightning Shield", "Flame Shock"), 263)
+check(b == SEQ .. "Lightning Bolt, Earth Shock, Lightning Shield" .. ES .. ES .. ", Earth Shock", "level 10: Earth Shock first, then the shield: " .. b)
+level = 18
+b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Lightning Shield", "Flame Shock"), 263)
+check(b == SEQ .. "Lightning Bolt, Flame Shock, Lightning Shield" .. ES .. ES .. ", Earth Shock", "level 18: Flame Shock first: " .. b)
+b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Lightning Shield"), 263)
+check(Has(b, "Lightning Bolt, Earth Shock, Lightning Shield, Earth Shock"), "level 18 without Flame Shock: Earth Shock")
+b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock", "Lightning Shield", "Stormstrike"), 263)
+check(b == SEQ .. "Lightning Bolt, Flame Shock, Stormstrike, Lightning Shield" .. ES .. ", Stormstrike" .. ES .. ", Stormstrike, Earth Shock" and #b <= 255,
     "Stormstrike joins the round, " .. #b .. " letters")
 for _, spec in ipairs({ 262, 264 }) do
     b = ns.RotationBody(shaman, Knows("Lightning Bolt", "Earth Shock", "Flame Shock"), spec)
@@ -129,10 +136,28 @@ end
 -- The rogue: talents swap the builder.
 local rogue = Find("ROGUE", "Rogue Rotation").rotation
 b = ns.RotationBody(rogue, Knows("Sinister Strike", "Eviscerate"))
-check(Has(b, "reset=combat Sinister Strike, Sinister Strike, Sinister Strike, Sinister Strike, Eviscerate") and not Has(b, "Cheap Shot"),
-    "level 7: four Sinister Strikes, then Eviscerate; no Cheap Shot before it's learned")
+check(Has(b, "reset=target/combat Sinister Strike, Sinister Strike, Sinister Strike, Eviscerate") and not Has(b, "Cheap Shot"),
+    "level 7: three Sinister Strikes, then Eviscerate; no Cheap Shot before it's learned")
+check(b:sub(-#"\n/targetenemy [noharm][dead]") == "\n/targetenemy [noharm][dead]" and select(2, b:gsub("/targetenemy", "")) == 1,
+    "and the line that picks an enemy comes last, once: " .. b)
 b = ns.RotationBody(rogue, Knows("Sinister Strike", "Eviscerate", "Hemorrhage", "Cheap Shot"))
-check(Has(b, "Hemorrhage, Hemorrhage") and not Has(b, "Sinister") and Has(b, "/cast [stealth,harm,nodead] Cheap Shot"), "Hemorrhage takes Sinister Strike's place")
+check(Has(b, "Hemorrhage, Hemorrhage") and not Has(b, "Sinister") and Has(b, "/cast [stealth] Cheap Shot"), "Hemorrhage takes Sinister Strike's place")
+
+check(Has(b, "/castsequence [nostealth] reset=target/combat Hemorrhage") and #b <= 255, "with Cheap Shot, the sequence waits for Stealth to end")
+-- A level 3 rogue in Stealth (31 Dec 2026): both macros did nothing there.
+b = ns.RotationBody(rogue, Knows("Sinister Strike", "Eviscerate", "Stealth"))
+check(Has(b, "/castsequence reset=target/combat Sinister Strike"), "before Cheap Shot, the rotation works from Stealth too: " .. b)
+do
+    local opener = Find("ROGUE", "Opener")
+    CLASS, SPEC = "ROGUE", nil
+    Learn("Sinister Strike", "Eviscerate", "Stealth")
+    ns.ForgetSpellbook()
+    b = ns.BodyFor(opener)
+    check(Has(b, "\n/cast Sinister Strike") and not Has(b, "Ambush") and Has(b, "/targetenemy [noharm][dead]"), "before Ambush, Opener is Sinister Strike in Stealth or out: " .. b)
+    Learn("Ambush")
+    ns.ForgetSpellbook()
+    check(Has(ns.BodyFor(opener), "/cast [stealth] Ambush; Sinister Strike"), "with Ambush, it opens with it")
+end
 
 -- A wand in the ranged slot, as the game says.
 local WAND_ON = true
@@ -161,6 +186,23 @@ local now = MACROS[GetMacroIndexByName("Priest Rotation")].body
 check(Has(now, "Shadow Word: Pain, Mind Blast"), "learning Mind Blast writes it into the rotation: " .. now)
 local said = table.concat(PRINTED, " | ")
 check(said:find("Rewrote Priest Rotation for the spells you know now.", 1, true) and not said:find("up to date with this version", 1, true), "it says which rotation was rewritten, not 'brought up to date'")
+-- The Opener an earlier version made is put right, and gets Ambush later.
+do
+    local class, spec = CLASS, SPEC
+    CLASS, SPEC = "ROGUE", nil
+    local opener = Find("ROGUE", "Opener")
+    MACROS[#MACROS + 1] = { name = "Opener", icon = 1, body = opener.body, perCharacter = true }
+    ns.char.made["Opener"], ns.char.written["Opener"] = true, opener.body
+    local learned = ns.Learned
+    ns.Learned = function(name) return name == "Sinister Strike" or name == "Stealth" end
+    ns.UpgradeMacros(true)
+    check(not Has(MACROS[GetMacroIndexByName("Opener")].body, "Ambush"), "an Opener already on the bar is put right: " .. MACROS[GetMacroIndexByName("Opener")].body)
+    ns.Learned = function(name) return name == "Sinister Strike" or name == "Stealth" or name == "Ambush" end
+    ns.UpgradeMacros(true)
+    check(Has(MACROS[GetMacroIndexByName("Opener")].body, "[stealth] Ambush; Sinister Strike"), "and learning Ambush puts it in")
+    ns.Learned = learned
+    CLASS, SPEC = class, spec
+end
 -- One the player changed is left alone.
 MACROS[GetMacroIndexByName("Priest Rotation")].body = "/cast Smite\n/say mine"
 Learn("Shoot")

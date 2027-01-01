@@ -51,6 +51,12 @@ local function Manual(macro)
     return macro
 end
 
+-- Written without the spells not learned yet, and again as they're learned.
+local function LearnedOnly(macro)
+    macro.learnedOnly = true
+    return macro
+end
+
 -- Its controller versions' own names (and text), instead of "<name> 2"
 -- for the Shift choice and "<name> 3" for Ctrl.
 local function Pad(macro, pad)
@@ -513,6 +519,13 @@ local SHAMAN_BEFORE = {
     opener = { "Flame Shock", "Stormstrike" }, tooltip = { "Lightning Bolt" },
     filler = "Lightning Bolt", repeats = 2, finish = "Earth Shock", tail = 2,
 }
+-- The same for 0.38.0.
+local SHAMAN_038 = {
+    head = { "/targetenemy [noharm][dead]", "/startattack [harm,nodead]" },
+    opener = { "Lightning Bolt", "Flame Shock", "Stormstrike", "Earth Shock", "Earth Shock",
+        "Stormstrike", "Earth Shock", "Earth Shock", "Stormstrike", "Earth Shock", "Earth Shock" },
+    cond = false,
+}
 local SHAMAN_CASTER = {
     head = { "/targetenemy [noharm][dead]", "/startattack [harm,nodead]" },
     opener = { "Flame Shock" }, cond = false,
@@ -521,7 +534,7 @@ local SHAMAN_CASTER = {
 ns.SETS.SHAMAN = {
     shared = {
         Rot("Shaman Rotation", "Your whole leveling rotation: keep pressing it",
-          "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. One Lightning Bolt pulls the enemy to you. Then you fight with your weapon and the button uses Earth Shock every time it's ready (Flame Shock first, and Stormstrike, once you know them). The button shows the spell that comes next, with its cooldown. All of those are instant, so you can move, nothing interrupts them, and your weapon never stops swinging. Elemental and Restoration keep casting Lightning Bolt between the shocks. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          "Press it again and again through the fight. It targets the nearest enemy if you have none and starts attacking. One Lightning Bolt pulls the enemy to you. Then you fight with your weapon and the button uses Earth Shock every time it's ready, and puts up Lightning Shield while you wait for the second one. Stormstrike joins in once you know it, and Flame Shock goes first from level 18: before that, Earth Shock does more in a normal fight. The button shows the spell that comes next, with its cooldown. All of those are instant, so you can move, nothing interrupts them, and your weapon never stops swinging. Elemental and Restoration keep casting Lightning Bolt between the shocks. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Lightning Bolt" }, {
             -- 0.38.0: Lightning Bolt only pulls; then the weapon and the
             -- shocks. Before, four Bolts stood between two Earth Shocks. In
@@ -535,8 +548,17 @@ ns.SETS.SHAMAN = {
             head = { "/targetenemy [noharm][dead]", "/startattack [harm,nodead]" },
             -- One Bolt: the second ended 3 to 4 seconds into the fight, with
             -- the enemy already hitting (31 Dec 2026).
-            opener = { "Lightning Bolt", "Flame Shock", "Stormstrike", "Earth Shock", "Earth Shock",
-                "Stormstrike", "Earth Shock", "Earth Shock", "Stormstrike", "Earth Shock", "Earth Shock" },
+            -- 0.39.0: Flame Shock only from level 18. Rank 1 does 25 and 28
+            -- more over 12 seconds; Earth Shock did 36 to 41 at once, they
+            -- share a cooldown, and a fight ended about 7 seconds after the
+            -- first shock (52 saved fights, 31 Dec 2026), so it gained
+            -- nothing, and loses from 14 on (Earth Shock rank 3: 65 to 69).
+            -- Rank 2, at 18: 51 and 48 more.
+            -- Lightning Shield goes in the wait after the first shock: in 22
+            -- of 57 fights it did nothing, and those did 14.1 damage a
+            -- second against 15.6 with a hit or two of it.
+            opener = { "Lightning Bolt", { "Flame Shock", "Earth Shock", level = 18 }, "Stormstrike", "Lightning Shield",
+                "Earth Shock", "Earth Shock", "Stormstrike", "Earth Shock", "Earth Shock", "Stormstrike", "Earth Shock" },
             -- The button shows the next spell and its cooldown. That needs a
             -- sequence without conditions: with [harm,nodead] it was a red
             -- question mark whenever there was no target, so 0.32.9 pinned
@@ -545,7 +567,7 @@ ns.SETS.SHAMAN = {
             cond = false,
             -- Casters by talent: one round with the shocks two Bolts apart
             -- (they share a cooldown).
-            was = { SHAMAN_BEFORE },
+            was = { SHAMAN_BEFORE, SHAMAN_038 },
             bySpec = { [262] = SHAMAN_CASTER, [264] = SHAMAN_CASTER },
           }),
         M("Lightning Bolt", "Lightning Bolt on mouseover or target",
@@ -1097,27 +1119,55 @@ ns.SETS.WARRIOR = {
     },
 }
 
+-- Rogue Rotation before 0.39.1, to know one the game puts back.
+local ROGUE_039 = {
+    head = { "/targetenemy [noharm][dead]", "/startattack [nostealth,harm,nodead]", "/cast [stealth,harm,nodead] Cheap Shot" },
+    filler = { "Hemorrhage", "Sinister Strike" }, repeats = 4, finish = "Eviscerate",
+    cond = "nostealth,harm,nodead",
+}
+
 -- Rogue: trees Assassination, Combat, Subtlety.
 ns.SETS.ROGUE = {
     shared = {
         Rot("Rogue Rotation", "Your whole leveling rotation: keep pressing it",
-          "Press it again and again through the fight. It targets the nearest enemy if you have none. From Stealth it opens with Cheap Shot; then four Sinister Strikes (Hemorrhage instead once your talents give it) build combo points and Eviscerate spends them. It starts over after each fight, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
+          "Press it again and again through the fight. With no enemy targeted, the first press picks the nearest one. From Stealth it opens with Cheap Shot (Sinister Strike until you learn it); then three Sinister Strikes (Hemorrhage instead once your talents give it) build combo points and Eviscerate spends them. It starts over on each new enemy, and only uses the spells you've learned: MacroKit writes it again as you level, train or respec.",
           { "Sinister Strike" }, {
-            head = { "/targetenemy [noharm][dead]", "/startattack [nostealth,harm,nodead]", "/cast [stealth,harm,nodead] Cheap Shot" },
+            -- /targetenemy goes last (after): in front, the press that picks
+            -- an enemy also strikes, and the new target then starts the
+            -- sequence over before that strike is counted (Forever's
+            -- CastSequenceManager.lua). 8 of 14 Eviscerates came after four
+            -- strikes instead of three that way (21 fights, 1 Jan 2027).
+            head = { "/startattack [nostealth,harm,nodead]", "/cast [stealth] Cheap Shot" },
+            after = { "/targetenemy [noharm][dead]" },
             -- Not Ghostly Strike (a long cooldown: the round would wait on
             -- it) or Mutilate (two daggers, two combo points a press).
-            filler = { "Hemorrhage", "Sinister Strike" }, repeats = 4, finish = "Eviscerate",
-            cond = "nostealth,harm,nodead",
+            -- Three, not four (60 saved fights at levels 1 to 6, 31 Dec 2026):
+            -- a fight lasted 11 seconds, 7 of 60 got to a fourth, and
+            -- Eviscerate did 26 after three against 11 for one more strike.
+            filler = { "Hemorrhage", "Sinister Strike" }, repeats = 3, finish = "Eviscerate",
+            -- No harm here: without a target the button was a red question
+            -- mark.
+            cond = "nostealth",
+            -- Before Cheap Shot (and so nothing for Stealth) the sequence
+            -- itself opens: with nostealth it did nothing there.
+            condBefore = { "Cheap Shot", false },
+            -- Forever keeps combo points on the enemy they were built on
+            -- (Blizzard_UnitFrame/Camelot/TargetBoundComboPointBar.lua). With
+            -- reset=combat alone a second enemy in the same fight got the
+            -- step the first one left off at, often Eviscerate without a
+            -- point, and the macro stuck there (31 Dec 2026).
+            reset = "target/combat",
+            was = { ROGUE_039 },
           }),
         -- Offered, not added by itself since 0.32.0 (Rogue Rotation opens and
         -- strikes, and Subtlety has 18 already).
-        Manual(M("Opener", "Ambush from stealth, else Sinister Strike",
-          "Your first attack button, from level 1: with no enemy targeted it targets the nearest one. Uses Ambush while you are in stealth (level 18, from behind, with a dagger), otherwise Sinister Strike, so one button opens and then keeps building combo points.",
+        LearnedOnly(Manual(M("Opener", "Ambush from stealth, else Sinister Strike",
+          "Your first attack button, from level 1: with no enemy targeted it targets the nearest one. Uses Ambush while you are in stealth (level 18, from behind, with a dagger), otherwise Sinister Strike, so one button opens and then keeps building combo points. Until you learn Ambush it uses Sinister Strike from stealth too; MacroKit adds Ambush when you learn it.",
           { "Sinister Strike" }, [[
 #showtooltip
 /targetenemy [noharm][dead]
 /startattack [nostealth,harm,nodead]
-/cast [stealth] Ambush; Sinister Strike]])),
+/cast [stealth] Ambush; Sinister Strike]]))),
         M("Stun", "Cheap Shot from stealth, else Kidney Shot",
           "Uses Cheap Shot while you are in stealth, otherwise Kidney Shot (a finisher, level 30).",
           { "Cheap Shot" }, [[

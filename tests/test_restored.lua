@@ -52,6 +52,15 @@ MACROS[at].body = FULL:gsub("^#showtooltip", "#showtooltip Lightning Bolt")
 ns.UpgradeMacros()
 check(Has("Lightning Bolt, Earth Shock, Earth Shock"), "the last version's text is brought up to date without a record: " .. Body())
 
+-- 0.38.0's text at level 10, Flame Shock just learned, becomes 0.39.0's.
+UnitLevel = function() return 10 end
+Learn("Flame Shock", "Lightning Shield")
+ns.ForgetSpellbook()
+ns.char.past, ns.char.pastLooked, ns.char.written[NAME] = nil, nil, nil
+MACROS[at].body = HEAD .. "/castsequence reset=combat Lightning Bolt, Flame Shock, Earth Shock, Earth Shock, Earth Shock, Earth Shock, Earth Shock, Earth Shock"
+ns.UpgradeMacros()
+check(Has("Lightning Bolt, Earth Shock, Lightning Shield, Earth Shock") and not Has("Flame Shock"), "0.38.0's text is brought up to date: " .. Body())
+
 -- With no record at all: a line of your own is never taken for MacroKit's.
 ns.char.past, ns.char.pastLooked = nil, nil
 MACROS[at].body = OLD .. "/say mine"

@@ -1,5 +1,22 @@
 # MacroKit
 
+## 0.39.1
+
+- **Fixed: Rogue Rotation got stuck on a second enemy.** Combo points stay on the enemy you built them on, but the macro carried on where it was, often at Eviscerate with no points to spend. It now starts over with Sinister Strike on each new enemy.
+- With no enemy targeted, the first press of Rogue Rotation picks the nearest one and the next press strikes.
+- **Rogue Rotation uses Eviscerate after three Sinister Strikes instead of four.** Most fights while leveling were over before the fourth, so Eviscerate never came. It hits much harder than one more Sinister Strike.
+- Rogue Rotation shows the next attack's picture without a target too, instead of a red question mark.
+- **Fixed: a new rogue's buttons did nothing in Stealth.** Opener waited for Ambush (level 18) and Rogue Rotation for Cheap Shot, and showed a red question mark until then. Now both open with Sinister Strike from Stealth until you learn the better attack, and MacroKit puts that one in when you do.
+  - The macros on your bars change by themselves. If you changed the text yourself, it is left alone.
+
+## 0.39.0
+
+- **Shaman Rotation puts up Lightning Shield for you.** It goes up right after the first shock, while you wait for the next one, so it costs no time. You no longer need to press it in a fight.
+- **Earth Shock stays the first shock until level 18.** Flame Shock's first rank does most of its damage slowly, and a normal fight is over before it's done. From level 18 its second rank is strong enough, and it goes first.
+  - For a long fight below 18, add the **Flame Shock** macro from the list and press that instead of the first Earth Shock. The two share a cooldown.
+- Elemental and Restoration keep their own rotation.
+- MacroKit changes the macro on your bar by itself. If you changed its text yourself, it is left alone.
+
 ## 0.38.0
 
 - **Shaman Rotation plays much smoother.** One Lightning Bolt pulls the enemy to you, and then you fight with your weapon while the button uses Earth Shock every time it's ready.

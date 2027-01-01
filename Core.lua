@@ -409,6 +409,8 @@ function ns.BodyFor(macro)
     if macro.rotation then
         local _, specID = ns.ClassAndSpec()
         body = ns.RotationBody(macro.rotation, ns.Learned, specID, nil, ns.WandEquipped())
+    elseif macro.learnedOnly then
+        body = ns.LearnedBody(body)
     end
     -- A spell that takes another's place once learned (Ret Rotation's
     -- Seal of Command); UpgradeMacros then rewrites a macro MacroKit added.
@@ -458,11 +460,14 @@ function ns.WandEquipped()
     return ok and classID == 2 and subclassID == 19
 end
 
+-- level: the entry's first spell only from that level on (Flame Shock).
 local function FirstLearned(entry, learned, base)
     if type(entry) == "string" then return learned(entry) and entry or nil end
     if base then return entry[#entry] end     -- the plain one (Sinister Strike)
-    for _, spell in ipairs(entry or {}) do
-        if learned(spell) then return spell end
+    local level = entry and entry.level and UnitLevel and tonumber(UnitLevel("player"))
+    for index, spell in ipairs(entry or {}) do
+        local early = index == 1 and level and level < entry.level
+        if not early and learned(spell) then return spell end
     end
 end
 
@@ -477,6 +482,16 @@ local function LearnedLine(line, learned)
     end
     if #keep == 0 then return nil end
     return verb .. " " .. table.concat(keep, "; ")
+end
+
+-- learnedOnly macros (the rogue's Opener): a /cast line without the spells
+-- not learned yet. "[stealth] Ambush; Sinister Strike" did nothing in
+-- Stealth before level 18: the game stops at Ambush, known or not (a level
+-- 3 rogue's question mark, 31 Dec 2026).
+function ns.LearnedBody(body)
+    local lines = {}
+    for line in (body .. "\n"):gmatch("([^\n]*)\n") do lines[#lines + 1] = LearnedLine(line, ns.Learned) or line end
+    return table.concat(lines, "\n")
 end
 
 -- The macro's text for spells known by learned(name), in spec specID.
@@ -528,6 +543,9 @@ function ns.RotationBody(recipe, learned, specID, base, hasWand)
     -- cond = false: no conditions, so the button can show the next spell
     -- without a target too (with one it can't, it's a red question mark).
     local cond = recipe.cond == nil and "harm,nodead" or recipe.cond
+    -- condBefore: other conditions until a spell is learned (a rogue's
+    -- builders work from Stealth too until Cheap Shot opens from it).
+    if recipe.condBefore and not learned(recipe.condBefore[1]) then cond = recipe.condBefore[2] end
     local afterLines = {}
     for _, entry in ipairs(recipe.after or {}) do
         local line, ok = entry, true
@@ -565,7 +583,9 @@ function ns.RotationBody(recipe, learned, specID, base, hasWand)
         local brackets = conds and ("[" .. conds .. "] ") or ""
         if #list == 1 then return "/cast " .. brackets .. list[1] end
         -- reset = false: no reset=combat (room for one more filler).
-        local reset = recipe.reset == false and "" or "reset=combat "
+        -- reset = "target/combat": also on a new enemy (a rogue's combo
+        -- points stay on the one they were built on).
+        local reset = recipe.reset == false and "" or ("reset=" .. (recipe.reset or "combat") .. " ")
         return "/castsequence " .. brackets .. reset .. table.concat(list, ", ")
     end
     local function Build(n)
@@ -1509,7 +1529,7 @@ function ns.UpgradeMacros(refresh)
             if written and Clean(written) ~= wanted then KeepPast(macro.name, written) end
             ns.char.written[macro.name] = body
             if ns.char.editedNoted then ns.char.editedNoted[macro.name] = nil end
-            if macro.rotation then rewritten[#rewritten + 1] = macro.name else updated[#updated + 1] = macro.name end
+            if macro.rotation or macro.learnedOnly then rewritten[#rewritten + 1] = macro.name else updated[#updated + 1] = macro.name end
         elseif untouched and not (InCombatLockdown and InCombatLockdown()) then
             ns.Print("Couldn't rewrite " .. macro.name .. " just now. MacroKit tries again after your next level, training or /reload.")
         elseif macro.rotation and Clean(current) ~= Clean(body) and not (ns.char.editedNoted or {})[macro.name] then
