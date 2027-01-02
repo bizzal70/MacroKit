@@ -1181,7 +1181,27 @@ function ns.ExtraWhy(name)
     local set = ns.SETS[ns.ClassAndSpec()]
     local extra = set and set.extras and set.extras[name]
     if not extra or (extra.till and ns.Learned(extra.till)) then return nil end
-    return extra.why
+    if not extra.cast then return extra.why end
+    -- Only while the macro that does it is in your macros, or can be added
+    -- and you didn't remove it, and really casts the spell: its text goes
+    -- by your level, talents and your own changes.
+    local spell = ns.GameName(extra.cast) or extra.cast
+    for _, macro in ipairs(ns.Wanted() or {}) do
+        local does = macro.name == extra.by or (not extra.by and macro.name:find(" Rotation$") ~= nil)
+        if does and macro.name ~= name then
+            local status, body = ns.Status(macro), nil
+            if status == "have" then
+                local ok, _, _, text = pcall(GetMacroInfo, GetMacroIndexByName(macro.name))
+                body = ok and type(text) == "string" and text or nil
+            elseif status == "ready" and not ns.char.skipped[macro.name] then
+                body = ns.BodyFor(macro)
+            end
+            if body and (body:find(extra.cast, 1, true) or body:find(spell, 1, true)) then
+                return extra.why or (macro.name .. " already does this")
+            end
+        end
+    end
+    return nil
 end
 
 -- Adds a single macro, from the window. Returns whether it was added.

@@ -103,7 +103,7 @@ Fire("CHARACTER_POINTS_CHANGED")
 RunAfters()
 local class, spec = ns.ClassAndSpec()
 check(spec == 70 and ns.char.lastSpec == 70, "learning Seal of Command shows the character is Retribution")
-check(Has("Command") and not Has("Tank Up"), "and Retribution's macros are added, no other spec's")
+check(Has("Ret Rotation") and not Has("Command") and not Has("Tank Up"), "and Retribution's macros are added, no other spec's")
 
 -- With automatic adding off, new macros are announced once, not added.
 SlashCmdList.MACROKIT("auto off")

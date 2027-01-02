@@ -1317,14 +1317,17 @@ ns.SETS.ROGUE.groups = {
     { title = "When in trouble", "Gouge", "Evasion", "Interrupt", "Stun", "Sprint", "Blind", "Vanish", "Feint" },
     { title = "More damage", "Riposte", "Burst", "Mutilate", "Cold Eviscerate", "Ghostly Strike", "Premeditation", "Death Mark", "Shank", "Bleed" },
 }
--- Macros you can do without, and why (short: it stands on the row). Never
--- added by themselves or by Add all. With a spell in `till`, only until
--- that's learned.
+-- Macros you can do without. Never added by themselves or by Add all.
+--   cast   only while a rotation macro you have (or can add) casts this;
+--          that is then the reason, unless `why` gives another
+--   by     the same for the macro of this name instead of a rotation
+--   till   only until this spell is learned
+--   why    the reason (short: it stands on the row)
 ns.SETS.ROGUE.extras = {
-    ["Opener"] = { why = "Rogue Rotation already does this", till = "Ambush" },
-    ["Finisher"] = { why = "Rogue Rotation already does this" },
-    ["Slice and Dice"] = { why = "Uses the rotation's combo points" },
-    ["Hemorrhage"] = { why = "Rogue Rotation already does this" },
+    ["Opener"] = { cast = "Sinister Strike", till = "Ambush" },
+    ["Finisher"] = { cast = "Eviscerate" },
+    ["Slice and Dice"] = { cast = "Eviscerate", why = "Uses the rotation's combo points" },
+    ["Hemorrhage"] = { cast = "Hemorrhage" },
     ["Missing Buff"] = { why = "Rogues only have tracking for it" },
 }
 
@@ -1901,3 +1904,164 @@ ns.SETS.WARLOCK = {
         },
     },
 }
+
+---------------------------------------------------------------------------
+-- The other classes' groups and extras (0.41.0; the rogue's are above).
+-- Mage and druid have no rotation macro, so they have no extras.
+---------------------------------------------------------------------------
+
+ns.SETS.PALADIN.groups = {
+    { title = "Every fight", "Ret Rotation", "Prot Rotation", "Holy Strike", "Judgement", "Seal", "Crusader Seal", "Command", "Command 2" },
+    { title = "Before a fight", "Tank Up", "Righteous Fury", "Might", "Missing Buff" },
+    { title = "When in trouble", "Stun", "Bubble", "Lay on Hands", "Bulwark", "Taunt", "Repent", "Protect Ally", "Freedom" },
+    { title = "Healing and helping", "Heal", "Quick Heal", "Holy Shock", "Big Heal", "Vigil", "Oath", "Dispel", "Rez" },
+    { title = "More damage", "Execute", "Exorcism", "Consecration" },
+}
+ns.SETS.PALADIN.extras = {
+    ["Holy Strike"] = { cast = "Holy Strike" },
+    ["Judgement"] = { cast = "Judgement" },
+    ["Seal"] = { cast = "Seal of Righteousness" },
+    ["Crusader Seal"] = { cast = "Seal of the Crusader" },
+    ["Command"] = { cast = "Seal of Command" },
+    ["Command 2"] = { why = "Same as Crusader Seal" },
+    ["Consecration"] = { cast = "Consecration" },
+}
+
+ns.SETS.WARRIOR.groups = {
+    { title = "Every fight", "Warrior Rotation", "Charge", "Strike", "Mortal Strike", "Bloodthirst", "Shield Slam" },
+    { title = "When it lights up", "Victory Rush", "Overpower", "Execute", "Revenge" },
+    { title = "Before a fight", "Shout", "Charge Revenge", "Charge Rage", "Missing Buff" },
+    { title = "When in trouble", "Interrupt", "Hamstring", "Taunt", "Demo Shout", "Shield Block", "Last Stand", "Berserker Rage" },
+    { title = "More damage", "Tank Group", "Sunder", "Tank Fill", "Thunder Clap", "Rend", "Cleave", "Slam", "Bloodrage", "Sweeping", "Spearing", "Whirlwind", "Death Wish", "Recklessness" },
+}
+ns.SETS.WARRIOR.extras = {
+    ["Charge"] = { cast = "Charge", till = "Intercept" },
+    ["Strike"] = { cast = "Heroic Strike" },
+    ["Rend"] = { cast = "Rend" },
+    ["Mortal Strike"] = { cast = "Mortal Strike" },
+    ["Bloodthirst"] = { cast = "Bloodthirst" },
+    ["Shield Slam"] = { cast = "Shield Slam" },
+    ["Shield Block"] = { cast = "Shield Block" },
+    ["Bloodrage"] = { cast = "Bloodrage" },
+    ["Tank Fill"] = { cast = "Sunder Armor" },
+    ["Charge Revenge"] = { cast = "Revenge" },
+    ["Charge Rage"] = { cast = "Revenge" },
+    ["Thunder Clap"] = { cast = "Thunder Clap", by = "Tank Group" },
+}
+
+ns.SETS.HUNTER.groups = {
+    { title = "Every fight", "Hunter Rotation", "Shoot", "Mark", "Sting", "Scorpid Sting", "Arcane Shot" },
+    { title = "Before a fight", "Aspect", "Cheetah", "Monkey", "Missing Buff" },
+    { title = "Your pet", "Pet", "Pet Attack", "Pet Back", "Pet Stay", "Intimidation" },
+    { title = "When in trouble", "Melee", "Wing Clip", "Concussive", "Trap", "Frost Trap", "Explosive Trap", "Scatter Shot", "Feign Death", "Disengage", "Deterrence" },
+    { title = "More damage", "Aimed Shot", "Multi-Shot", "Sniper Shot", "Bestial Wrath", "Hawk", "Lacerate", "Counterattack", "Strider Kick" },
+}
+ns.SETS.HUNTER.extras = {
+    ["Shoot"] = { cast = "/startattack" },
+    ["Mark"] = { cast = "Hunter's Mark" },
+    ["Sting"] = { cast = "Serpent Sting" },
+    ["Arcane Shot"] = { cast = "Arcane Shot" },
+}
+
+ns.SETS.PRIEST.groups = {
+    { title = "Every fight", "Priest Rotation", "Smite", "Mind Blast", "SW: Pain", "Mind Flay", "Wand" },
+    { title = "Before a fight", "Shadowform", "Fortitude", "Group Fortitude", "Fear Ward", "Missing Buff" },
+    { title = "When in trouble", "Shield", "Silence" },
+    { title = "Healing and helping", "Flash Heal", "Renew", "Big Heal", "Penance", "Focus Heal", "Mending", "Group Heal", "Dispel", "Cure", "Power Infusion", "Rez" },
+    { title = "More damage", "SW: Death", "Plague", "Holy Fire", "Vamp Embrace" },
+}
+ns.SETS.PRIEST.extras = {
+    ["Smite"] = { cast = "Smite" },
+    ["Mind Blast"] = { cast = "Mind Blast" },
+    ["SW: Pain"] = { cast = "Shadow Word: Pain" },
+    ["Wand"] = { cast = "Shoot" },
+}
+
+ns.SETS.SHAMAN.groups = {
+    { title = "Every fight", "Shaman Rotation", "Lightning Bolt", "Flame Shock", "Stormstrike" },
+    { title = "Before a fight", "Totems", "Totem Set 2", "Totem Set 3", "Totems to Me", "Recall", "Shield", "Water Shield", "Missing Buff" },
+    { title = "When in trouble", "Interrupt", "Frost Shock", "Earthbind", "Purge", "Ghost Wolf" },
+    { title = "Healing and helping", "Heal", "Quick Heal", "Chain Heal", "Riptide", "Swift Heal", "Mana Tide", "Cure", "Cure Disease", "Rez" },
+    { title = "More damage", "Fire Nova", "Chain Lightning", "Mastery Bolt", "Farseer" },
+}
+ns.SETS.SHAMAN.extras = {
+    ["Lightning Bolt"] = { cast = "Lightning Bolt" },
+    ["Flame Shock"] = { cast = "Flame Shock" },
+    ["Stormstrike"] = { cast = "Stormstrike" },
+    ["Shield"] = { cast = "Lightning Shield" },
+}
+
+ns.SETS.MAGE.groups = {
+    { title = "Main attacks", "Fireball", "Frostbolt", "Missiles", "Frostfire", "Arcane Blast", "Wand" },
+    { title = "Before a fight", "Intellect", "Group Intellect", "Conjure", "Conjure Food", "Missing Buff" },
+    { title = "When in trouble", "Sheep", "Sheep Focus", "Frost Nova", "Blink", "Counterspell", "Ice Barrier", "Ice Block", "Cold Snap", "Evocation", "Slow Fall", "Decurse" },
+    { title = "More damage", "Fire Blast", "Pyroblast", "Ice Lance", "Blast Wave", "Flamestrike", "Combustion", "Burst", "Quick Blast", "Arcane Wrath" },
+}
+
+ns.SETS.WARLOCK.groups = {
+    { title = "Every fight", "Lock Rotation", "Shadow Bolt", "Immolate", "Corruption", "Agony", "Wand" },
+    { title = "Your demon", "Pet Attack", "Pet Back", "Pet Stay", "Quick Demon", "Quick Succubus", "Quick Felhunter", "Soul Link", "Sacrifice" },
+    { title = "Before a fight", "Missing Buff" },
+    { title = "When in trouble", "Fear", "Death Coil", "Howl", "Banish", "Life Tap", "Drain Life", "Exhaustion" },
+    { title = "More damage", "Drain", "Curse", "Curse Elements", "Curse Tongues", "Siphon Life", "Big Agony", "Wrack", "Conflagrate", "Shadowburn", "Incinerate", "Havoc", "Rain of Fire", "Hellfire" },
+}
+ns.SETS.WARLOCK.extras = {
+    ["Shadow Bolt"] = { cast = "Shadow Bolt" },
+    ["Immolate"] = { cast = "Immolate" },
+    ["Corruption"] = { cast = "Corruption" },
+    ["Agony"] = { cast = "Bane of Agony" },
+    ["Wand"] = { cast = "Shoot" },
+}
+
+ns.SETS.DRUID.groups = {
+    { title = "Main attacks", "Wrath", "Moonfire", "Insect Swarm", "Lacerate", "Primal Bite" },
+    { title = "Before a fight", "Mark", "Group Mark", "Thorns", "Moonkin", "Faerie Fire", "Feral Charge", "Missing Buff" },
+    { title = "When in trouble", "Roots", "Hibernate" },
+    { title = "Healing and helping", "Heal", "Rejuv", "Regrowth", "Swiftmend", "Wild Growth", "Swift Heal", "Innervate", "Decurse", "Cure Poison", "Battle Rez", "Rez" },
+    { title = "More damage", "Hurricane" },
+}
+
+-- Names that say what it does for the controller versions, instead of
+-- "Seal 2" (0.41.0). By class, macro and the key it stands for.
+local PET_BACK = { name = "Pet Back", desc = "Calls your demon back to you", body = "#showtooltip\n/petfollow" }
+local PET_STAY = { name = "Pet Stay", desc = "Tells your demon to stay where it is", body = "#showtooltip\n/petstay" }
+for class, macros in pairs({
+    PALADIN = {
+        ["Seal"] = { shift = { name = "Crusader Seal", desc = "Puts up Seal of the Crusader" } },
+        ["Tank Up"] = { shift = { name = "Righteous Fury", desc = "Puts up Righteous Fury" } },
+    },
+    WARRIOR = {
+        ["Strike"] = { shift = { name = "Cleave", desc = "Cleave: hits two enemies" } },
+        ["Shout"] = { shift = { name = "Demo Shout", desc = "Demoralizing Shout" } },
+    },
+    HUNTER = { ["Sting"] = { shift = { name = "Scorpid Sting", desc = "Scorpid Sting on mouseover or target" } } },
+    PRIEST = { ["Fortitude"] = { shift = { name = "Group Fortitude", desc = "Prayer of Fortitude for your group" } } },
+    SHAMAN = {
+        ["Cure"] = { shift = { name = "Cure Disease", desc = "Cure Disease on a friend or you" } },
+        ["Totems"] = { shift = { name = "Totem Set 2", desc = "Drops your second totem set" },
+            ctrl = { name = "Totem Set 3", desc = "Drops your third totem set" } },
+        ["Recall"] = { shift = { name = "Totems to Me", desc = "Totemic Call: brings your totems to you" } },
+        ["Shield"] = { shift = { name = "Water Shield", desc = "Puts up Water Shield" } },
+    },
+    MAGE = {
+        ["Sheep"] = { shift = { name = "Sheep Focus", desc = "Polymorph on your focus" } },
+        ["Intellect"] = { shift = { name = "Group Intellect", desc = "Arcane Brilliance for your group" } },
+        ["Conjure"] = { shift = { name = "Conjure Food", desc = "Conjures food" } },
+    },
+    WARLOCK = {
+        ["Pet Attack"] = { shift = PET_BACK, ctrl = PET_STAY },
+        ["Curse"] = { shift = { name = "Curse Elements", desc = "Curse of the Elements" },
+            ctrl = { name = "Curse Tongues", desc = "Curse of Tongues" } },
+        ["Drain"] = { shift = { name = "Drain Life", desc = "Drain Life" } },
+        ["Quick Demon"] = { shift = { name = "Quick Succubus", desc = "Fel Domination, then a Succubus" },
+            ctrl = { name = "Quick Felhunter", desc = "Fel Domination, then a Felhunter" } },
+    },
+    DRUID = { ["Mark"] = { shift = { name = "Group Mark", desc = "Gift of the Wild for your group" } } },
+}) do
+    local set = ns.SETS[class]
+    local function Name(list)
+        for _, macro in ipairs(list) do macro.pad = macro.pad or macros[macro.name] end
+    end
+    Name(set.shared)
+    for _, list in pairs(set.specs) do Name(list) end
+end

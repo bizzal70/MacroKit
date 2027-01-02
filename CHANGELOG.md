@@ -1,5 +1,12 @@
 # MacroKit
 
+## 0.41.0
+
+- **Every class's macros are now listed by when you press them,** like the rogue's: Every fight, Before a fight, When in trouble, Healing and helping, More damage. Hunters and warlocks have a group for their pet, warriors one for attacks that light up. Mages and druids have no rotation macro, so their list starts with Main attacks.
+- **Extras you can skip, for every class with a rotation macro:** a single-spell macro is listed there while your rotation really casts that spell, at your level and with your talents. If you remove the rotation, those macros go back to their normal place. **Remove extras** takes out the ones you have. Nothing is removed unless you press it twice.
+- MacroKit no longer adds those extras by itself.
+- **Clearer names for the controller macros:** for example Seal 2 is now Crusader Seal, Strike 2 is Cleave, Conjure 2 is Conjure Food and Totems 2 is Totem Set 2. The ones you have are renamed and keep their place on your bars.
+
 ## 0.40.0
 
 - **A rogue's macros are listed by when you press them:** Every fight, Before a fight, When in trouble and More damage. Rogue Rotation is first.

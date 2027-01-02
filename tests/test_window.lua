@@ -114,7 +114,7 @@ local function Heads()
     for _, head in ipairs(parts.list.heads) do if head.__shown then found[#found + 1] = head.text.__text end end
     return table.concat(found, ", ")
 end
-check(Heads() == "Ready to add (5), In your macros (1), Not learned yet (8)", "the list has three headings with counts: " .. Heads())
+check(Heads() == "Every fight (3), Before a fight (2), Healing and helping (1), Not learned yet (8)", "the list goes by when you press each: " .. Heads())
 check(#Rows() == 14 and RowFor("Judgement") and RowFor("Missing Buff") and RowFor("Quick Heal"), "every macro is listed, ready or not")
 local strike, heal = RowFor("Holy Strike"), RowFor("Heal")
 check(strike.add.__shown and strike.add.label.__text == "Add", "a macro that can be added has an Add button")
@@ -170,7 +170,7 @@ Click(details.second)
 check(Has("Holy Strike") and details.second.label.__text == "Press again", "Remove in the details asks for a second press")
 Click(details.second)
 check(not Has("Holy Strike") and ns.char.skipped["Holy Strike"], "and then removes just that one")
-check(Heads() == "Ready to add (4), In your macros (1), You removed (1), Not learned yet (8)",
+check(Heads() == "Every fight (2), Before a fight (2), Healing and helping (1), You removed (1), Not learned yet (8)",
     "a removed macro is listed apart, not counted as ready to add: " .. Heads())
 check(RowFor("Holy Strike").status.__text:find("Removed", 1, true) and RowFor("Holy Strike").add.label.__text == "Add",
     "its row says Removed and still has Add")
@@ -244,23 +244,23 @@ check(ns.char.auto == true and auto.tick.__shown == true and Has("Seal") and Has
 Click(auto)
 check(ns.char.auto == false and auto.tick.__shown == false, "and it turns off again")
 -- Controller versions: Shift choices as macros of their own.
-check(not Has("Seal 2") and not RowFor("Seal 2"), "controller versions are never added by themselves, and are hidden with no controller")
+check(not Has("Crusader Seal") and not RowFor("Crusader Seal"), "controller versions are never added by themselves, and are hidden with no controller")
 check(parts.ticks.pad.tick.__shown == false, "the controller versions tick starts off without a controller")
 Click(parts.ticks.pad)
-check(ns.db.padVersions == true and parts.ticks.pad.tick.__shown == true and RowFor("Seal 2") ~= nil, "ticking it lists Seal 2")
-local seal2 = RowFor("Seal 2")
+check(ns.db.padVersions == true and parts.ticks.pad.tick.__shown == true and RowFor("Crusader Seal") ~= nil, "ticking it lists Crusader Seal")
+local seal2 = RowFor("Crusader Seal")
 seal2.__scripts.OnClick(seal2)
-check(details.name.__text == "Seal 2" and details.how.__text:find("Shift held", 1, true), "Seal 2's details say it is Seal's Shift choice")
+check(details.name.__text == "Crusader Seal" and details.how.__text:find("Shift held", 1, true), "Crusader Seal's details say it is Seal's Shift choice")
 Click(seal2.add)
-local index = GetMacroIndexByName("Seal 2")
+local index = GetMacroIndexByName("Crusader Seal")
 local _, _, body = GetMacroInfo(index)
 check(index and index > 0 and body:find("Seal of the Crusader", 1, true) and not body:find("Seal of Righteousness", 1, true)
     and not body:find("mod:", 1, true), "its Add makes a macro that always casts the Shift choice: " .. tostring(body))
 seal = RowFor("Seal")
 seal.__scripts.OnClick(seal)
-check(details.note.__text:find("On a controller, add Seal 2 instead.", 1, true), "Seal's details point a controller player at Seal 2")
+check(details.note.__text:find("On a controller, add Crusader Seal instead.", 1, true), "Seal's details point a controller player at Crusader Seal")
 Click(parts.ticks.pad)
-check(ns.db.padVersions == false and RowFor("Seal 2") ~= nil, "unticked, one already added still shows with your macros")
+check(ns.db.padVersions == false and RowFor("Crusader Seal") ~= nil, "unticked, one already added still shows with your macros")
 -- 0.25.0: the dim and seal chat switches, once slash commands only.
 local dimTick, sealTick = parts.ticks.dim, parts.ticks.seals
 check(dimTick.tick.__shown == true, "the gray-out tick starts on")
@@ -294,7 +294,7 @@ for i = #MACROS, 1, -1 do DeleteMacro(i) end
 ns.char.view = "shared"
 Fire("SPELLS_CHANGED")
 RunAfters()
-check(Heads() == "Ready to add (1), Not learned yet (13)", "with no spells known, only Missing Buff (which needs none) is ready: " .. Heads())
+check(Heads() == "Before a fight (1), Not learned yet (13)", "with no spells known, only Missing Buff (which needs none) is ready: " .. Heads())
 
 -- A class with no macros yet.
 CLASS = "MONK"

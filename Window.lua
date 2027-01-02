@@ -34,7 +34,7 @@ end
 --   List        every macro of the class and spec, under three headings:
 --               Ready to add, In your macros, Not learned yet. Each row has
 --               its own Add or To bar button. A class with groups in Data.lua
---               (the rogue, 0.40.0) has them by when you press them instead,
+--               (all of them since 0.41.0) has them by when you press them instead,
 --               then the extras you can skip, each with why.
 --   Details     the chosen macro (or the one under the mouse or the
 --               controller's cursor): what it does, its text, what it needs,
@@ -295,7 +295,7 @@ function Refresh()
     local onBars = ns.MacrosOnBars and ns.MacrosOnBars() or {}
     local ready, have, later, pad, removed, bars = {}, {}, {}, {}, {}, 0
     local showPad = ns.PadVersionsShown()
-    -- By when you press them, for a class that has that (the rogue).
+    -- By when you press them, for a class that has that.
     local set = ns.SETS[select(2, UnitClass("player"))]
     local groups, groupOf, grouped, skip = set and set.groups, {}, {}, {}
     for index, group in ipairs(groups or {}) do
@@ -490,7 +490,7 @@ local function BuildOptions()
     y = y - 40
     -- Shift and Ctrl choices as macros of their own, for a controller.
     ticks.pad = L.Tick(options, "Controller versions of Shift and Ctrl choices",
-        "In Forever a controller can't hold Shift or Ctrl for a macro, so macros like Seal 2 or Pick Pocket do the other choice on a button of their own.",
+        "In Forever a controller can't hold Shift or Ctrl for a macro, so macros like Crusader Seal or Pick Pocket do the other choice on a button of their own.",
         function()
             ns.db.padVersions = not ns.PadVersionsShown()
             ns.RefreshWindow()

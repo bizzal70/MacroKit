@@ -34,7 +34,7 @@ RunAfters()
 local _, spec, how = ns.ClassAndSpec()
 check(spec == 70 and how == "talent points", "five points in Retribution make the character Retribution, read from the talent points")
 check(Said(before):find("Your talents show you are Retribution", 1, true), "and it says so: " .. Said(before))
-check(Has("Command") and Has("Repent") and not Has("Tank Up"), "Retribution's macros are added")
+check(Has("Ret Rotation") and not Has("Command") and Has("Repent") and not Has("Tank Up"), "Retribution's macros are added")
 
 -- A respec into Protection.
 Spend(0, 11, 0)
@@ -45,10 +45,10 @@ RunAfters()
 check(select(2, ns.ClassAndSpec()) == 66, "after a respec into Protection, the spec follows")
 check(Said(before):find("Talents changed: you are now Protection (was Retribution)", 1, true), "and it says so: " .. Said(before))
 check(Has("Tank Up") and Has("Taunt"), "Protection's macros are added")
-check(Has("Command") and Has("Repent"), "Retribution's are not deleted by themselves")
-check(Said(before):find("3 macros from your old spec no longer fit: Command, Repent, Ret Rotation", 1, true), "but are pointed out: " .. Said(before))
+check(Has("Ret Rotation") and Has("Repent"), "Retribution's are not deleted by themselves")
+check(Said(before):find("2 macros from your old spec no longer fit: Repent, Ret Rotation", 1, true), "but are pointed out: " .. Said(before))
 local stale = ns.StaleMacros()
-check(#stale == 3 and stale[1] == "Command" and stale[2] == "Repent" and stale[3] == "Ret Rotation", "MacroKit knows which of its macros belong to the old spec")
+check(#stale == 2 and stale[1] == "Repent" and stale[2] == "Ret Rotation", "MacroKit knows which of its macros belong to the old spec")
 
 -- The window shows them with a Clear button.
 SlashCmdList.MACROKIT("")
@@ -60,12 +60,12 @@ end
 IN_COMBAT = true
 Fire("PLAYER_REGEN_DISABLED")
 clear.__scripts.OnClick(clear)
-check(Has("Command") and clear.active == false, "in combat the Clear button is grayed out and does nothing")
+check(Has("Ret Rotation") and clear.active == false, "in combat the Clear button is grayed out and does nothing")
 IN_COMBAT = false
 Fire("PLAYER_REGEN_ENABLED")
 RunAfters()
 clear.__scripts.OnClick(clear)
-check(not Has("Command") and not Has("Repent") and Has("Tank Up") and Has("Holy Strike"), "Clear deletes only the old spec's macros")
+check(not Has("Ret Rotation") and not Has("Repent") and Has("Tank Up") and Has("Holy Strike"), "Clear deletes only the old spec's macros")
 check(not MacroKitWindowNotice.__shown, "and the notice goes")
 SlashCmdList.MACROKIT("")
 

@@ -29,8 +29,8 @@ New here? **How to use**, at the top of the window (or `/macrokit how`), is one 
 
 - **Top:** your class, in its color, and a **Spec** menu: Every spec (the macros all specs share), Holy, Protection or Retribution. It follows your talents; before you have any, pick your spec there. You can also pick another spec to look at its macros.
 - **Counts** along the top: how many macros are ready to add, in your macros, on your bars and not learned yet, and how full your 18 character macro slots are.
-- **The list,** under three headings: **Ready to add** (an **Add** button on each), **In your macros** (a **To bar** button that puts it on the first empty button of your action bars; *On your bars* once it's there) and **Not learned yet** (each says which spell it waits on, and moves up by itself once you learn it, even with the window open).
-  - **A rogue's list goes by when you press each one:** Every fight, Before a fight, When in trouble, More damage. Under **Extras you can skip** are the ones you can do without, each with why; MacroKit never adds those by itself. **Remove extras** at the bottom takes out the ones you have: the first press says which, the second removes them. Extras you changed yourself stay.
+- **The list,** by when you press each macro, with **Not learned yet** at the end (each says which spell it waits on, and moves up by itself once you learn it, even with the window open). A macro you can add has an **Add** button; one in your macros has **To bar**, which puts it on the first empty button of your action bars; *On your bars* once it's there.
+  - **The list goes by when you press each one:** for most classes Every fight, Before a fight, When in trouble, Healing and helping, More damage. Under **Extras you can skip** are the ones you can do without, each with why; MacroKit never adds those by itself. **Remove extras** at the bottom takes out the ones you have: the first press says which, the second removes them. Extras you changed yourself stay.
 - **The details,** beside the list: the macro you chose, or the one under your mouse or controller cursor. What it does, its text, what it still needs, and its buttons (Add, To bar, Pick up, and **Remove** for one MacroKit added: press it twice). Nothing has to be hovered, so it reads the same with a mouse, a finger or a controller.
 - **At the bottom:** **Add all ready** (the controller's **Y**) and **Remove MacroKit's macros** (press it twice). **Options** (top right) has adding new macros by themselves, the missing-buffs row and where it sits, button tooltips, the minimap button, **Controller versions**, graying out buttons with nothing to cast, and (paladins) the chat line when the Crusader wasn't judged. The buttons are grayed out in combat, when the game does not allow changing macros.
 
@@ -39,7 +39,7 @@ Classes without macros yet are told so. The window remembers where you drag it a
 ## Getting a macro onto your action bar
 
 1. Click the MacroKit button on the minimap (or type `/macrokit`).
-2. Find the macro in the list. If it says *Ready to add*, click **Add**: it goes into your macro list and then says *In your macros*.
+2. Find the macro in the list. If it has an **Add** button, click it: the macro goes into your macro list and then says *In your macros*.
 3. Click **To bar**: it goes on the first empty button of your action bars. Or drag the line from the MacroKit window onto any action bar slot (or click it once to pick it up, then click the slot).
 4. You can also open the game's own macro window with `/macro`: MacroKit's macros are on the **character** tab, and you drag them from there the same way.
 
@@ -47,7 +47,7 @@ With "Add new macros by themselves" ticked, step 2 is done for you. It starts of
 
 ### Shift and Ctrl on a controller
 
-Some macros do a second thing while Shift or Ctrl is held (Seal, Strike, Sap, Trap and more). In Forever a controller can't hold Shift or Ctrl for a macro: the game's controller layout uses the stick presses itself (L3 is auto-run). So each of these macros also comes as a **controller version**: **Seal 2** always does what Seal does with Shift held, **Frost Trap** and **Explosive Trap** what Trap does with Shift or Ctrl held. With a controller on they're listed under *Controller versions* (or tick it in **Options**); add the ones you want and put each on a button next to the first.
+Some macros do a second thing while Shift or Ctrl is held (Seal, Strike, Sap, Trap and more). In Forever a controller can't hold Shift or Ctrl for a macro: the game's controller layout uses the stick presses itself (L3 is auto-run). So each of these macros also comes as a **controller version**: **Crusader Seal** always does what Seal does with Shift held, **Frost Trap** and **Explosive Trap** what Trap does with Shift or Ctrl held. With a controller on they're listed beside the first one (or tick **Controller versions** in **Options**); add the ones you want and put each on a button next to the first.
 
 Once a macro is on your bar, hovering its button shows the spell's tooltip as usual, with MacroKit's explanation of what the macro does underneath. Turn that off with `/macrokit tooltips`.
 

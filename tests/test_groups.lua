@@ -1,4 +1,4 @@
--- The rogue's list by when you press each macro, and its extras (0.40.0).
+-- The list by when you press each macro, and the extras (0.40.0, 0.41.0).
 EditMacro = function(index, name, icon, body)
     assert(not IN_COMBAT, "EditMacro in combat")
     if name then MACROS[index].name = name end
@@ -16,15 +16,57 @@ SlashCmdList.MACROKIT("auto off")
 ns.db.howToDue = nil
 ns.db.padVersions = true
 
--- Every rogue macro has a place, and every name in the groups is a macro.
-do
-    local set, names, placed = ns.SETS.ROGUE, { ["Missing Buff"] = true }, {}
+-- Every macro of every class has a place, and every name in the groups
+-- and extras is a macro of that class.
+for class, set in pairs(ns.SETS) do
+    local names, placed = { ["Missing Buff"] = true }, {}
     for _, macro in ipairs(set.shared) do names[macro.name] = true end
-    for _, list in pairs(set.specs) do for _, macro in ipairs(list) do names[macro.name] = true end end
+    for _, list in pairs(set.specs) do for _, macro in ipairs(list) do names[macro.name] = true
+        assert(not macro.name:find(" %d$") or macro.name:find("^Totem Set") or macro.name == "Command 2", class .. ": a numbered name: " .. macro.name) end end
+    for _, macro in ipairs(set.shared) do assert(not macro.name:find(" %d$") or macro.name:find("^Totem Set"), class .. ": a numbered name: " .. macro.name) end
     for _, group in ipairs(set.groups) do for _, name in ipairs(group) do
-        check(names[name] and not placed[name], "grouped once, and a real macro: " .. name); placed[name] = true end end
-    for name in pairs(set.extras) do check(names[name], "an extra is a real macro: " .. name); placed[name] = true end
-    for name in pairs(names) do check(placed[name], "has a place: " .. name) end
+        assert(names[name] and not placed[name], class .. ": not a macro, or twice: " .. name); placed[name] = true end end
+    for name in pairs(set.extras or {}) do assert(names[name], class .. ": no such extra: " .. name); placed[name] = true end
+    for name in pairs(names) do assert(placed[name], class .. ": no place for " .. name) end
+    check(true, class .. ": every macro has its place, under a name that says what it does")
+end
+
+-- An extra is only one while a rotation here really casts its spell.
+do
+    local function As(class, spec, ...) CLASS, SPEC = class, spec; KNOWN = {}; Learn(...) end
+    local function Extras()
+        local found = {}
+        for name in pairs(ns.SETS[CLASS].extras or {}) do if ns.ExtraWhy(name) then found[#found + 1] = name end end
+        table.sort(found)
+        return table.concat(found, ", ")
+    end
+    local function Is(want, what) local got = Extras(); check(got == want, what .. ": " .. got) end
+    As("WARRIOR", 71, "Heroic Strike", "Battle Stance", "Charge", "Rend")
+    Is("Charge, Rend, Strike", "an Arms warrior at 10")
+    As("WARRIOR", 73, "Heroic Strike", "Battle Stance", "Charge", "Rend", "Defensive Stance", "Shield Block", "Revenge", "Sunder Armor", "Bloodrage")
+    check(ns.ExtraWhy("Shield Block") and ns.ExtraWhy("Tank Fill") and not ns.ExtraWhy("Strike") and not ns.ExtraWhy("Rend") and not ns.ExtraWhy("Sunder"),
+        "a Protection warrior's rotation casts others: " .. Extras())
+    As("PALADIN", nil, "Seal of Righteousness", "Seal of the Crusader", "Judgement", "Holy Strike")
+    Is("Command 2", "a paladin with no spec has no rotation, so needs them all")
+    As("PALADIN", 65, "Seal of Righteousness", "Seal of the Crusader", "Judgement", "Holy Strike")
+    Is("Command 2", "nor does a Holy one")
+    As("PALADIN", 70, "Seal of Righteousness", "Seal of the Crusader", "Judgement", "Holy Strike")
+    Is("Command 2, Crusader Seal, Holy Strike, Judgement, Seal", "a Retribution paladin's rotation does them")
+    ns.char.skipped["Ret Rotation"] = true
+    Is("Command 2", "not when you removed the rotation")
+    ns.char.skipped["Ret Rotation"] = nil
+    As("HUNTER", nil, "Auto Shot", "Hunter's Mark", "Serpent Sting")
+    Is("", "a hunter too young for the rotation")
+    Learn("Arcane Shot")
+    Is("Arcane Shot, Mark, Shoot, Sting", "and with it")
+    As("PRIEST", nil, "Smite")
+    Is("Smite", "a level 1 priest")
+    As("WARLOCK", nil, "Shadow Bolt", "Corruption")
+    Is("Corruption, Shadow Bolt", "a level 4 warlock: no Immolate yet")
+    As("SHAMAN", nil, "Lightning Bolt", "Earth Shock", "Lightning Shield")
+    Is("Lightning Bolt, Shield", "a level 8 shaman: Flame Shock isn't in it yet")
+    for _, class in ipairs({ "MAGE", "DRUID" }) do CLASS = class; check(#ns.ExtrasHere() == 0 and not ns.ExtraWhy("Fireball"), class .. ": no extras") end
+    As("ROGUE", nil, "Sinister Strike", "Eviscerate", "Stealth", "Sap", "Pick Pocket", "Gouge", "Evasion", "Sprint", "Slice and Dice")
 end
 
 -- Macros from 0.39.1: the numbered names become their own.
@@ -77,5 +119,3 @@ check(not ns.ExtraWhy("Opener") and Heads():find("Before a fight (4)", 1, true),
 IN_COMBAT = true
 ns.RemoveExtras()
 IN_COMBAT = false
-CLASS = "PALADIN"
-check(ns.ExtraWhy("Opener") == nil and ns.ExtraWhy("Missing Buff") == nil and #ns.ExtrasHere() == 0, "other classes have no extras")
