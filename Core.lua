@@ -1136,8 +1136,9 @@ ns.BUFF_MACRO = {
     body = '/run print("MacroKit: no buffs missing")',
 }
 -- wanted: the missing buffs if already worked out (saves doing it twice).
+-- Also returns the missing buff it casts, or nil when nothing is missing.
 function ns.BuffMacroBody(wanted)
-    local body
+    local body, missing
     if ns.db and ns.db.buffReminder == false then
         body = '/run print("MacroKit: Missing Buff needs the missing-buffs row on (/macrokit buffs)")'
     else
@@ -1148,7 +1149,8 @@ function ns.BuffMacroBody(wanted)
         -- Dec 2026) used to get the line, and the press did nothing.
         local soonest = not (first and first.spell) and ns.SoonestBuff and ns.SoonestBuff()
         if first and first.spell then
-            body = "#showtooltip\n/cast [@player] " .. first.spell
+            missing = first.spell
+            body = "#showtooltip\n/cast [@player] " .. missing
         elseif soonest then
             body = "#showtooltip\n/cast [@player] " .. soonest
         else
@@ -1156,7 +1158,7 @@ function ns.BuffMacroBody(wanted)
         end
     end
     ns.BUFF_MACRO.body = body
-    return body
+    return body, missing
 end
 
 -- The first spell a macro needs that this character does not know.
@@ -1218,7 +1220,7 @@ function ns.AddOne(macro)
     local body = macro == ns.BUFF_MACRO and ns.BuffMacroBody() or ns.BodyFor(macro)
     local icon = macro.icon or ICON
     if macro == ns.BUFF_MACRO then
-        icon = body:find("^/run") and ns.BUFF_DONE_ICON or ICON
+        icon = select(2, ns.BuffMacroBody()) and ICON or ns.BUFF_DONE_ICON
         ns.char.buffIcon = icon == ICON and "dynamic" or "fixed"
     end
     local ok, index = pcall(CreateMacro, macro.name, icon, body, true)
@@ -1227,6 +1229,7 @@ function ns.AddOne(macro)
         ns.char.made[macro.name] = true
         ns.char.written[macro.name] = body
         ns.char.skipped[macro.name] = nil
+        if macro == ns.BUFF_MACRO then ns.UpdateBuffMacro() end
         ns.Print("Added " .. macro.name .. ". Click To bar to put it on your action bar, or drag it there.")
         ns.RefreshWindow()
         return true
@@ -1270,6 +1273,7 @@ function ns.Install(quiet, auto)
             if not ok and macro.icon then ok, index = pcall(CreateMacro, macro.name, ICON, body, true) end
             if ok and index then
                 added[#added + 1] = macro.name
+                if macro == ns.BUFF_MACRO then ns.char.buffIcon = nil end
                 ns.char.made[macro.name] = true
                 ns.char.written[macro.name] = body
                 free = free - 1
@@ -1594,13 +1598,18 @@ end
 -- (the game does not allow macro changes in a fight), and only while it is
 -- the macro MacroKit added.
 function ns.UpdateBuffMacro(wanted)
-    if InCombatLockdown() or not ns.char or not ns.char.made[BUFF_MACRO] or type(EditMacro) ~= "function" then return end
+    if InCombatLockdown() or not ns.char then return end
+    if not ns.char.made[BUFF_MACRO] or type(EditMacro) ~= "function" then ns.BuffLook(nil); return end
     local okIndex, index = pcall(GetMacroIndexByName, BUFF_MACRO)
-    if not okIndex or type(index) ~= "number" or index == 0 then return end
-    local body = ns.BuffMacroBody(wanted)
-    -- Nothing to cast: a fixed icon (all buffed), else the question mark
+    if not okIndex or type(index) ~= "number" or index == 0 then ns.BuffLook(nil); return end
+    local body, missing = ns.BuffMacroBody(wanted)
+    -- Gray with nothing missing, glowing with something (Dim.lua). By what
+    -- is missing, not by the text: with nothing missing it still casts the
+    -- buff that runs out first, for one that drops in a fight.
+    ns.BuffLook(missing or false)
+    -- Nothing missing: a fixed icon (all buffed), else the question mark
     -- so the button shows the buff it casts.
-    local kind = body:find("^/run") and "fixed" or "dynamic"
+    local kind = missing and "dynamic" or "fixed"
     local icon = ns.char.buffIcon ~= kind and (kind == "fixed" and ns.BUFF_DONE_ICON or ICON) or nil
     local okInfo, _, _, current = pcall(GetMacroInfo, index)
     if not icon and okInfo and type(current) == "string" and Clean(current) == Clean(body) then return end

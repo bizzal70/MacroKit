@@ -153,6 +153,8 @@ local function Light(button, on)
     end
 end
 
+M.Light = Light      -- Dim.lua: Missing Buff while a buff is missing
+
 ---------------------------------------------------------------------------
 -- Looking
 ---------------------------------------------------------------------------
@@ -192,7 +194,7 @@ function M.Look()
                 end
             end
         end
-        Light(button, show)
+        Light(button, show or ns.BuffGlows(button))
     end
     if not enemy then for name in pairs(lit) do Note(name, false, "no enemy") end end
     return any, preview or enemy

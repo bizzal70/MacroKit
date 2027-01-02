@@ -520,7 +520,7 @@ local function BuildOptions()
     Half(ticks.button, 1)
     -- These two were slash commands only before 0.25.0. Both apply at once:
     -- dim greys or lights up the buttons straight away.
-    ticks.dim = L.Tick(options, "Gray out buttons with nothing to cast", nil,
+    ticks.dim = L.Tick(options, "Gray idle buttons, glow on Missing Buff", nil,
         function() SlashCmdList.MACROKIT("dim"); ns.RefreshWindow() end)
     Half(ticks.dim, 2)
     -- Turning it on lights the buttons for a moment, to show what it looks like.

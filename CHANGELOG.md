@@ -1,5 +1,11 @@
 # MacroKit
 
+## 0.41.1
+
+- **Missing Buff shows at a glance whether you need it.** With nothing missing, its button is a gray placeholder. With a buff missing, it shows that buff with a glowing outline. Before, it looked ready all the time.
+  - Pressing it while it's gray still casts the buff that runs out first, in case one drops in a fight.
+  - The tick for it in Options is "Gray idle buttons, glow on Missing Buff".
+
 ## 0.41.0
 
 - **Every class's macros are now listed by when you press them,** like the rogue's: Every fight, Before a fight, When in trouble, Healing and helping, More damage. Hunters and warlocks have a group for their pet, warriors one for attacks that light up. Mages and druids have no rotation macro, so their list starts with Main attacks.

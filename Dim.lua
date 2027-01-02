@@ -9,6 +9,8 @@ local addonName, ns = ...
 -- fight); the button still works and still says why when pressed.
 -- In Forever a macro button's action id is not the macro's index, so the
 -- macro is found by the button's text (its name).
+-- 0.41.1: Missing Buff goes by whether a buff is missing (ns.BuffLook), not
+-- by its text, and glows while one is.
 --
 -- 0.25.0, for a handheld's frame rate: the names of this addon's macros that
 -- have nothing to do are read once per macro change (UPDATE_MACROS), so a
@@ -36,6 +38,7 @@ local BARS = {
 local buttons, seen = {}, {}
 ns.ActionButtons = buttons             -- Moment.lua lights them up
 local idleNames, anyIdle = {}, false   -- this addon's macros with nothing to do, by name
+local buffLook, glowing = nil, {}      -- Missing Buff: see ns.BuffLook below
 local macrosChanged = true             -- read the macros again before the next refresh
 
 local function Plain(value)
@@ -75,23 +78,43 @@ local function ReadMacros()
     idleNames, anyIdle = names, any
 end
 
+-- The name of the macro in a slot, or nil.
+local function MacroIn(slot)
+    if not slot or not GetActionInfo then return nil end
+    local ok, kind = pcall(GetActionInfo, slot)
+    if not ok or Plain(kind) ~= "macro" then return nil end
+    local okName, name = pcall(GetActionText, slot)
+    name = okName and Plain(name)
+    return type(name) == "string" and name or nil
+end
+
 -- Whether the action in a slot is one of this addon's macros with nothing to do.
 function ns.IdleSlot(slot)
     if macrosChanged then ReadMacros() end
-    if not anyIdle or not slot or not GetActionInfo then return false end
-    local ok, kind = pcall(GetActionInfo, slot)
-    if not ok or Plain(kind) ~= "macro" then return false end
-    local okName, name = pcall(GetActionText, slot)
-    name = okName and Plain(name)
-    return type(name) == "string" and idleNames[name] == true
+    if not anyIdle and buffLook ~= false then return false end
+    local name = MacroIn(slot)
+    if not name then return false end
+    if name == ns.BUFF_MACRO.name and buffLook ~= nil then return buffLook == false end
+    return idleNames[name] == true
+end
+
+-- The glow on Missing Buff while a buff is missing (Moment.lua draws it,
+-- and leaves the ones lit here alone).
+function ns.BuffGlows(button) return glowing[button] == true end
+local function Glow(button)
+    local want = On() and type(buffLook) == "string" and MacroIn(SlotOf(button)) == ns.BUFF_MACRO.name
+    if not want and not glowing[button] then return end
+    glowing[button] = want or nil
+    ns.Moment.Light(button, want)
 end
 
 local function Apply(entry)
     if macrosChanged then ReadMacros() end
     local button = entry.button
+    Glow(button)
     local mine = OWNERS[button] == addonName
     -- Nothing idle and nothing of ours to light up: no work at all.
-    if not anyIdle and not mine then return end
+    if not anyIdle and buffLook ~= false and not mine then return end
     if On() and ns.IdleSlot(SlotOf(button)) then
         OWNERS[button] = addonName
         entry.icon:SetDesaturated(true)
@@ -158,6 +181,24 @@ local function Soon()
     local function Run() pending = false; ns.RefreshDim() end
     if C_Timer then C_Timer.After(0.2, Run) else Run() end
 end
+
+-- How Missing Buff looks: the missing buff's name (glowing), false for
+-- nothing missing (gray), nil when it isn't MacroKit's or isn't there.
+function ns.BuffLook(look)
+    if look == buffLook then return end
+    buffLook = look
+    ns.RefreshDim()
+end
+-- In a fight the macro can't be changed: once its buff is cast, it has
+-- nothing more to do until the fight is over.
+local cast = CreateFrame("Frame")
+cast:SetScript("OnEvent", function(_, _, unit, _, id)
+    if unit ~= "player" or type(buffLook) ~= "string" or not InCombatLockdown() or Plain(id) == nil then return end
+    local ok, name = pcall(C_Spell.GetSpellName, id)
+    if ok and Plain(name) == buffLook then ns.BuffLook(false) end
+end)
+pcall(cast.RegisterUnitEvent, cast, "UNIT_SPELLCAST_SUCCEEDED", "player")
+
 local function FindAndRefresh() pcall(Find); ns.RefreshDim() end
 
 local firstWorld = true
