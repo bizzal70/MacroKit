@@ -1185,17 +1185,21 @@ ns.SETS.ROGUE = {
           { "Stealth" }, [[
 #showtooltip Stealth
 /cast !Stealth]]),
-        M("Sap", "Sap on mouseover or target; Shift to Pick Pocket",
+        Pad(M("Sap", "Sap on mouseover or target; Shift to Pick Pocket",
           "Saps the humanoid under your mouse, else your target. In Forever Sap no longer takes you out of stealth, so hold Shift and press again to Pick Pocket them while they are out.",
           { "Sap" }, [[
 #showtooltip
-/cast [mod:shift,@mouseover,harm,nodead][mod:shift] Pick Pocket; [@mouseover,harm,nodead][] Sap]]),
-        M("Finisher", "Eviscerate; Shift for Slice and Dice",
+/cast [mod:shift,@mouseover,harm,nodead][mod:shift] Pick Pocket; [@mouseover,harm,nodead][] Sap]]), {
+            shift = { name = "Pick Pocket", desc = "Pick Pocket on mouseover or target",
+                how = "Picks the pocket of the enemy under your mouse, else your target, while you are in stealth. For a controller, which can't hold Shift for Sap's other choice in Forever." } }),
+        Pad(M("Finisher", "Eviscerate; Shift for Slice and Dice",
           "Spends your combo points on Eviscerate. Hold Shift for Slice and Dice instead (level 10).",
           { "Eviscerate" }, [[
 #showtooltip
 /startattack [harm,nodead]
-/cast [mod:shift] Slice and Dice; Eviscerate]]),
+/cast [mod:shift] Slice and Dice; Eviscerate]]), {
+            shift = { name = "Slice and Dice", desc = "Combo points for faster attacks",
+                how = "Spends your combo points on Slice and Dice: 30% faster attacks, for 15 seconds with three points. Rogue Rotation saves the same points for Eviscerate, so after this one it has to build them again. Worth it in a long fight." } }),
         M("Shank", "Starts attacking and uses Shank",
           "Turns on your auto-attack and uses Shank, new in Forever (level 24): a cheap off-hand stab that gives you Energy back and cannot miss. It needs an off-hand weapon. 10 second cooldown.",
           { "Shank" }, [[
@@ -1302,6 +1306,26 @@ ns.SETS.ROGUE = {
 /cast [@mouseover,harm,nodead][] Death Mark]]),
         },
     },
+}
+
+-- 0.40.0: the window lists them by when you press them, not by where they
+-- stand (a level 10 rogue had ten macros in one flat list, three of them
+-- doing what the rotation does).
+ns.SETS.ROGUE.groups = {
+    { title = "Every fight", "Rogue Rotation" },
+    { title = "Before a fight", "Stealth", "Opener", "Sap", "Pick Pocket" },
+    { title = "When in trouble", "Gouge", "Evasion", "Interrupt", "Stun", "Sprint", "Blind", "Vanish", "Feint" },
+    { title = "More damage", "Riposte", "Burst", "Mutilate", "Cold Eviscerate", "Ghostly Strike", "Premeditation", "Death Mark", "Shank", "Bleed" },
+}
+-- Macros you can do without, and why (short: it stands on the row). Never
+-- added by themselves or by Add all. With a spell in `till`, only until
+-- that's learned.
+ns.SETS.ROGUE.extras = {
+    ["Opener"] = { why = "Rogue Rotation already does this", till = "Ambush" },
+    ["Finisher"] = { why = "Rogue Rotation already does this" },
+    ["Slice and Dice"] = { why = "Uses the rotation's combo points" },
+    ["Hemorrhage"] = { why = "Rogue Rotation already does this" },
+    ["Missing Buff"] = { why = "Rogues only have tracking for it" },
 }
 
 -- Hunter: trees Beast Mastery, Marksmanship, Survival.

@@ -30,6 +30,7 @@ New here? **How to use**, at the top of the window (or `/macrokit how`), is one 
 - **Top:** your class, in its color, and a **Spec** menu: Every spec (the macros all specs share), Holy, Protection or Retribution. It follows your talents; before you have any, pick your spec there. You can also pick another spec to look at its macros.
 - **Counts** along the top: how many macros are ready to add, in your macros, on your bars and not learned yet, and how full your 18 character macro slots are.
 - **The list,** under three headings: **Ready to add** (an **Add** button on each), **In your macros** (a **To bar** button that puts it on the first empty button of your action bars; *On your bars* once it's there) and **Not learned yet** (each says which spell it waits on, and moves up by itself once you learn it, even with the window open).
+  - **A rogue's list goes by when you press each one:** Every fight, Before a fight, When in trouble, More damage. Under **Extras you can skip** are the ones you can do without, each with why; MacroKit never adds those by itself. **Remove extras** at the bottom takes out the ones you have: the first press says which, the second removes them. Extras you changed yourself stay.
 - **The details,** beside the list: the macro you chose, or the one under your mouse or controller cursor. What it does, its text, what it still needs, and its buttons (Add, To bar, Pick up, and **Remove** for one MacroKit added: press it twice). Nothing has to be hovered, so it reads the same with a mouse, a finger or a controller.
 - **At the bottom:** **Add all ready** (the controller's **Y**) and **Remove MacroKit's macros** (press it twice). **Options** (top right) has adding new macros by themselves, the missing-buffs row and where it sits, button tooltips, the minimap button, **Controller versions**, graying out buttons with nothing to cast, and (paladins) the chat line when the Crusader wasn't judged. The buttons are grayed out in combat, when the game does not allow changing macros.
 
@@ -112,7 +113,7 @@ Each class has macros for every spec, plus a few for each talent tree. Choose a 
 
 **Rogue**
 
-- Every spec: Rogue Rotation, Stun, Interrupt, Stealth, Sap, Finisher, Shank, Blind, Gouge, Evasion, Vanish, Sprint. Offered, added only when you ask: Opener.
+- Every spec: Rogue Rotation, Stealth, Sap, Gouge, Evasion, Interrupt, Stun, Sprint, Blind, Vanish, Feint, Shank, Bleed. Extras, added only when you ask: Opener, Finisher (and for a controller, Slice and Dice and Pick Pocket).
 - Assassination: Mutilate, Cold Eviscerate.
 - Combat: Burst, Riposte.
 - Subtlety: Hemorrhage, Ghostly Strike, Premeditation, Death Mark.

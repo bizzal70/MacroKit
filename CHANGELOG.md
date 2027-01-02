@@ -1,5 +1,12 @@
 # MacroKit
 
+## 0.40.0
+
+- **A rogue's macros are listed by when you press them:** Every fight, Before a fight, When in trouble and More damage. Rogue Rotation is first.
+- **Extras you can skip** has the ones a rogue can do without, and why: Opener (until you learn Ambush), Finisher, Slice and Dice, Hemorrhage and Missing Buff. MacroKit no longer adds Finisher by itself.
+- **Remove extras** at the bottom takes out the ones you have. The first press says which, the second removes them. Extras you changed yourself stay.
+- **Clearer names for the rogue's controller macros:** Finisher 2 is now Slice and Dice, and Sap 2 is now Pick Pocket. The ones you have are renamed and keep their place on your bars.
+
 ## 0.39.1
 
 - **Fixed: Rogue Rotation got stuck on a second enemy.** Combo points stay on the enemy you built them on, but the macro carried on where it was, often at Eviscerate with no points to spend. It now starts over with Sinister Strike on each new enemy.

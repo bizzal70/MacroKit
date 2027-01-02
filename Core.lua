@@ -1176,6 +1176,14 @@ function ns.Status(macro)
     return "ready"
 end
 
+-- Why this character can do without a macro (Data.lua's extras), or nil.
+function ns.ExtraWhy(name)
+    local set = ns.SETS[ns.ClassAndSpec()]
+    local extra = set and set.extras and set.extras[name]
+    if not extra or (extra.till and ns.Learned(extra.till)) then return nil end
+    return extra.why
+end
+
 -- Adds a single macro, from the window. Returns whether it was added.
 function ns.AddOne(macro)
     if InCombatLockdown() then
@@ -1226,8 +1234,9 @@ function ns.Install(quiet, auto)
     if auto then free = free - RESERVE end
     for _, macro in ipairs(list) do
         local missing = MissingSpell(macro)
-        if macro.extra or ns.char.skipped[macro.name] or (auto and macro.manual) then
-            -- Only added when asked, one at a time: a controller version, or
+        if macro.extra or ns.char.skipped[macro.name] or (auto and macro.manual) or ns.ExtraWhy(macro.name) then
+            -- Only added when asked, one at a time: a controller version, an
+            -- extra you can do without, or
             -- one you removed (Add all and adding by itself leave it out).
         elseif Exists(macro.name) then
             kept[#kept + 1] = macro.name
@@ -1470,6 +1479,7 @@ function ns.UpgradeMacros(refresh)
         if pcall(EditMacro, index, macro.name) then
             ns.char.made[macro.name], ns.char.made[old] = true, nil
             ns.char.written[macro.name], ns.char.written[old] = ns.char.written[old], nil
+            ns.char.skipped[macro.name], ns.char.skipped[old] = ns.char.skipped[old], nil
             updated[#updated + 1] = old .. " (now " .. macro.name .. ")"
         end
     end
@@ -1603,6 +1613,35 @@ function ns.Remove()
     end
 end
 
+-- The extras in your macros that MacroKit added and you haven't changed.
+function ns.ExtrasHere()
+    local found = {}
+    for _, macro in ipairs(ns.Wanted() or {}) do
+        if ns.char.made[macro.name] and ns.ExtraWhy(macro.name) and Exists(macro.name) then
+            local ok, _, _, body = pcall(GetMacroInfo, GetMacroIndexByName(macro.name))
+            local written = ns.char.written[macro.name]
+            if ok and type(body) == "string" and written and Clean(body) == Clean(written) then found[#found + 1] = macro.name end
+        end
+    end
+    return found
+end
+
+function ns.RemoveExtras()
+    if InCombatLockdown() then
+        ns.Print("Macros cannot be removed in combat.")
+        return
+    end
+    local gone = {}
+    for _, name in ipairs(ns.ExtrasHere()) do
+        if pcall(DeleteMacro, GetMacroIndexByName(name)) then
+            gone[#gone + 1] = name
+            ns.char.made[name], ns.char.written[name] = nil, nil
+        end
+    end
+    if #gone > 0 then ns.Print("Removed " .. table.concat(gone, ", ") .. ". They stay in /macrokit if you want one back.") end
+    ns.RefreshWindow()
+end
+
 -- Deletes one macro MacroKit added (from the window), and keeps adding by
 -- itself from bringing it back. Returns whether it went.
 function ns.RemoveOne(name)
@@ -1632,7 +1671,7 @@ function ns.List()
             local missing = MissingSpell(macro)
             local status
             if Exists(macro.name) then status = "|cff40ff40in your macros|r"
-            elseif macro.manual then status = "|cffffd100add it from /macrokit if you want it|r"
+            elseif macro.manual or ns.ExtraWhy(macro.name) then status = "|cffffd100add it from /macrokit if you want it|r"
             elseif missing then status = "|cff999999needs " .. missing .. "|r"
             else status = "|cffffd100will be added|r" end
             ns.Print("  " .. macro.name .. " - " .. status)
@@ -1664,7 +1703,8 @@ function ns.ReadyNames()
     local names = {}
     for _, macro in ipairs(ns.Wanted() or {}) do
         -- Missing Buff is always ready; it isn't counted or added by itself.
-        if not macro.manual and not macro.extra and not (ns.char.skipped and ns.char.skipped[macro.name]) and ns.Status(macro) == "ready" then
+        if not macro.manual and not macro.extra and not (ns.char.skipped and ns.char.skipped[macro.name]) and not ns.ExtraWhy(macro.name)
+            and ns.Status(macro) == "ready" then
             names[#names + 1] = macro.name
         end
     end
@@ -1959,7 +1999,7 @@ function MacroKit_Offers()
             for index, spell in ipairs(macro.spells or {}) do spells[index] = spell end
             out[#out + 1] = { name = macro.name, desc = macro.desc, spells = spells,
                 status = okStatus and status or nil, needs = okStatus and missing or nil,
-                manual = macro.manual and true or nil,
+                manual = (macro.manual or ns.ExtraWhy(macro.name)) and true or nil,
                 rotation = (macro.rotation or tostring(macro.name):find(" Rotation$")) and true or nil,
                 skipped = ns.char.skipped and ns.char.skipped[macro.name] and true or nil,
                 body = okBody and body or macro.body }

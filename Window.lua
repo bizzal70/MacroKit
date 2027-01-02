@@ -33,7 +33,9 @@ end
 --               from an old spec, no spec found yet.
 --   List        every macro of the class and spec, under three headings:
 --               Ready to add, In your macros, Not learned yet. Each row has
---               its own Add or To bar button.
+--               its own Add or To bar button. A class with groups in Data.lua
+--               (the rogue, 0.40.0) has them by when you press them instead,
+--               then the extras you can skip, each with why.
 --   Details     the chosen macro (or the one under the mouse or the
 --               controller's cursor): what it does, its text, what it needs,
 --               and its buttons.
@@ -44,11 +46,11 @@ local ACCENT = { 0.85, 0.63, 0.40 }
 local MENU_ROW = 26
 
 local window, list, details, menu, specButton, optionsButton, options
-local addAllButton, removeButton
+local addAllButton, removeButton, extrasButton
 local menuRows = {}
 local ticks = {}
 local chosen, hovered          -- the chosen macro's name; the macro under the mouse
-local removeArmed, removeOneArmed = false, nil
+local removeArmed, removeOneArmed, extrasArmed = false, nil, false
 local shownMacros = {}         -- name -> macro, as last listed
 
 local function ClassColour(class)
@@ -170,6 +172,8 @@ local function ShowDetails(macro)
         info.grey = true
         info.note = "It's ready as soon as you learn " .. tostring(missing) .. " (from your class trainer, or your talents)."
     end
+    local why = ns.ExtraWhy(macro.name)
+    if why then info.note = "You can skip this one. " .. why .. ". " .. (info.note or "") end
     local shift = ShiftHint(macro)
     if shift then info.note = shift .. " " .. (info.note or "") end
     L.ShowDetails(details, info)
@@ -241,7 +245,7 @@ local function Fill(row, macro, onBars, inCombat)
     row.icon:SetDesaturated(where == "needs")
     row.name:SetText(macro.name)
     row.name:SetTextColor(where == "needs" and 0.65 or 1, where == "needs" and 0.65 or 1, where == "needs" and 0.65 or 1)
-    row.desc:SetText(macro.desc or "")
+    row.desc:SetText(ns.ExtraWhy(macro.name) or macro.desc or "")
     row.tag:SetText(ns.char.fresh[macro.name] and "|cffff5050New|r" or "")
     row.mode = nil
     if where == "ready" then
@@ -291,20 +295,37 @@ function Refresh()
     local onBars = ns.MacrosOnBars and ns.MacrosOnBars() or {}
     local ready, have, later, pad, removed, bars = {}, {}, {}, {}, {}, 0
     local showPad = ns.PadVersionsShown()
+    -- By when you press them, for a class that has that (the rogue).
+    local set = ns.SETS[select(2, UnitClass("player"))]
+    local groups, groupOf, grouped, skip = set and set.groups, {}, {}, {}
+    for index, group in ipairs(groups or {}) do
+        grouped[index] = {}
+        for place, name in ipairs(group) do groupOf[name] = { index, place } end
+    end
+    local other = {}
+    local function Group(macro)
+        if not groups then return end
+        local at = groupOf[macro.name]
+        if ns.ExtraWhy(macro.name) then skip[#skip + 1] = macro
+        elseif at then table.insert(grouped[at[1]], macro)
+        else other[#other + 1] = macro end
+    end
     for _, macro in ipairs(macros or {}) do
         local where = Where(macro, onBars)
         if macro.extra and (where == "ready" or where == "needs") then
             -- A controller version not added: listed on its own, only when
             -- it can be added.
-            if showPad and where == "ready" then pad[#pad + 1] = macro end
+            if showPad and where == "ready" then pad[#pad + 1] = macro; Group(macro) end
         elseif where == "ready" and ns.char.skipped[macro.name] then
             -- One you removed: listed apart, not counted as ready, and left
             -- out of Add all, so cleaning up stays cleaned up.
             removed[#removed + 1] = macro
-        elseif where == "ready" then ready[#ready + 1] = macro
+        elseif where == "ready" and ns.ExtraWhy(macro.name) then Group(macro)
+        elseif where == "ready" then ready[#ready + 1] = macro; Group(macro)
         elseif where == "needs" then later[#later + 1] = macro
         else
             have[#have + 1] = macro
+            Group(macro)
             if where == "bars" then bars = bars + 1 end
         end
     end
@@ -318,9 +339,18 @@ function Refresh()
             shownMacros[macro.name] = macro
         end
     end
-    Section("Ready to add", ready)
-    Section("In your macros", have)
-    Section("Controller versions", pad)
+    if groups then
+        for index, group in ipairs(groups) do
+            table.sort(grouped[index], function(a, b) return groupOf[a.name][2] < groupOf[b.name][2] end)
+            Section(group.title, grouped[index])
+        end
+        Section("Other", other)
+        Section("Extras you can skip", skip)
+    else
+        Section("Ready to add", ready)
+        Section("In your macros", have)
+        Section("Controller versions", pad)
+    end
     Section("You removed", removed)
     Section("Not learned yet", later)
     local rows = list:Set(entries, function(row, macro) Fill(row, macro, onBars, inCombat) end)
@@ -350,7 +380,11 @@ function Refresh()
     local stale = macros and ns.StaleMacros() or {}
     local left = macros and ns.LeftoverMacros() or {}
     local full = ns.FreeSlots() <= 0
-    if #left > 0 then
+    local extras = groups and ns.ExtrasHere() or {}
+    if #extras == 0 then extrasArmed = false end
+    if extrasArmed then
+        L.SetNotice(window, "Press again to remove: " .. table.concat(extras, ", ") .. ".")
+    elseif #left > 0 then
         local names = {}
         for index, macro in ipairs(left) do if index <= 4 then names[index] = macro.name end end
         L.SetNotice(window, ("%d macro%s here %s for another class (%s%s)."):format(#left, #left > 1 and "s" or "", #left > 1 and "are" or "is",
@@ -403,6 +437,11 @@ function Refresh()
     removeButton:SetActive(next(ns.char.made) ~= nil and not inCombat)
     removeButton:ClearAllPoints()
     removeButton:SetPoint("LEFT", addAllButton, "RIGHT", L.GAP, 0)
+    -- The extras' button stands where the hint is, while there are any.
+    extrasButton:SetShown(#extras > 0)
+    extrasButton:SetLabel(extrasArmed and "Press again to remove" or ("Remove extras (" .. #extras .. ")"))
+    extrasButton:SetActive(not inCombat)
+    window.foot.hint:SetShown(#extras == 0)
 
     -- Options, when open.
     if options and options:IsShown() then
@@ -451,7 +490,7 @@ local function BuildOptions()
     y = y - 40
     -- Shift and Ctrl choices as macros of their own, for a controller.
     ticks.pad = L.Tick(options, "Controller versions of Shift and Ctrl choices",
-        "In Forever a controller can't hold Shift or Ctrl for a macro, so macros like Seal 2 or Sap 2 do the other choice on a button of their own.",
+        "In Forever a controller can't hold Shift or Ctrl for a macro, so macros like Seal 2 or Pick Pocket do the other choice on a button of their own.",
         function()
             ns.db.padVersions = not ns.PadVersionsShown()
             ns.RefreshWindow()
@@ -627,6 +666,21 @@ local function CreateWindow()
             if removeArmed then removeArmed = false; ns.RefreshWindow() end
         end)
     end, nil, 150, 34)
+    -- Says which ones (the notice line), then asks for a second press.
+    extrasButton = L.Button(window.foot, "Remove extras", function()
+        if extrasArmed then
+            extrasArmed = false
+            ns.RemoveExtras()
+            return
+        end
+        extrasArmed = true
+        Refresh()
+        C_Timer.After(6, function()
+            if extrasArmed then extrasArmed = false; ns.RefreshWindow() end
+        end)
+    end, nil, 150, 34)
+    extrasButton:SetPoint("LEFT", removeButton, "RIGHT", L.GAP, 0)
+    extrasButton:Hide()
     window.foot.hint:SetText("Drag a row to your bars, or press To bar.\nEvery macro casts your highest rank.")
     window.foot.hint:SetPoint("LEFT", removeButton, "RIGHT", L.GAP, 0)
     BuildOptions()
